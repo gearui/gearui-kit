@@ -6,6 +6,27 @@
 当前版本：`1.0.0`，2026-10-29 从 tag `v1.0.0` 发布至
 Maven Central。发布时仍开放的门禁项见 CHANGELOG 与 RELEASE_1.0_TODO 的「已知限制」。
 
+## 1.1.0-beta1 候选验收（2026-11-25）
+
+候选库来自 `75fd75c0`，由 `publishToMavenLocal` 写入独立的本地 Maven 仓库。
+下游验收使用 `privchat-app@acf253f5` 和 `privchat-ui@a1931ca` 的临时检出，
+禁用两处 Kit composite substitution，并显式依赖 `com.gearui:gearui-kit:1.1.0-beta1`。
+
+- **Android 组合路径通过**（Galaxy S22，Android 15，Debug Sample）。底栏 → Picker 五项通过：打开、模态背景隐藏、取消保留广州、确认改为深圳、系统返回先关浮层；每种关闭只记一次。另通过表单对话框、Picker、ActionSheet 和 BottomSheet 共 15 项，其中对话框第一次返回只收键盘。
+  复跑命令：`python3 scripts/acceptance/interactions.py android <serial> --only navigation_picker,dialog,picker,actionsheet,bottomsheet`。
+  模态隔离验证使用 `uiautomator dump --compressed`，未压缩树仍可能包含被排除的背景节点。
+- **读屏焦点**：Android Sample 在原生模态层挂载后、隐藏背景前捕获原焦点。挂载前的 `rootView` 可能只是浮层自身，无法从背景找到触发者。
+  Android 14 模拟器用触摸探索服务和 `UiAutomation.findFocus(FOCUS_ACCESSIBILITY)` 观察到「选择城市 → 城市选择器 → 选择城市」。
+  真人朗读与 VoiceOver 焦点还需单独验收。
+- **iOS 组合路径通过**（iPhone 17 Pro 模拟器，iOS 27）。XCUITest 分别通过 `testBottomNavPicker` 和 `testDialogInputAndDismiss`，覆盖模态背景隐藏与恢复、取消保留原值、确认提交新值及回调计数，以及键盘弹出时确认按钮可点击、确认后键盘退出。
+  iPhone 16 Pro Max 真机已连接，Xcode 开发描述文件不含该设备，真机验收仍开放。
+- **PrivChat Android 候选制品**：`dependencyInsight` 确认解析到 `gearui-kit-android:1.1.0-beta1`，`assembleLocalDebug` 成功。Android 14 模拟器安装后进入本地版登录页，前台进程存活，进程的 AndroidRuntime 日志无启动崩溃。
+  使用仓库的隔离 IM/PG/Redis 夹具和新注册的测试账号，进入消息页、关闭首次通知对话框，从真实底栏切到「我」并打开设置和外观页。
+  登录页的语言 ActionSheet 可打开，系统返回关闭浮层并保留登录页。测试只连接本地夹具。
+- **PrivChat iOS 候选制品**：同一隔离制品配置完成 `:privchat:linkPodDebugFrameworkIosSimulatorArm64`，生成 arm64 模拟器的 `PrivChat.framework`。运行时验收在 iOS Sample 上完成，PrivChat iOS 宿主尚未安装运行。
+
+设备和构建日志保存在本机 `build/acceptance/1.1-75fd75c0/`。候选制品仅写入本地 Maven 仓库。
+
 ## 1. 1.0.0 目标
 
 1. **冻结的公开 API。** Token 与组件 API 在 `binary-compatibility-validator`

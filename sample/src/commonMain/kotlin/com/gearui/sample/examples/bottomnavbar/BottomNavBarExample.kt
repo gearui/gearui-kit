@@ -10,6 +10,7 @@ import com.gearui.components.bottomnavbar.BottomNavBar
 import com.gearui.components.bottomnavbar.BottomNavItem
 import com.gearui.components.bottomnavbar.BottomNavAction
 import com.gearui.components.bottomnavbar.rememberHideOnScroll
+import com.gearui.components.picker.Picker
 import com.gearui.components.button.Button
 import com.gearui.components.button.ButtonShape
 import com.gearui.components.button.ButtonTheme
@@ -44,6 +45,46 @@ fun BottomNavBarExample(
         component = component,
         onBack = onBack
     ) {
+        ExampleSection(title = "底栏与选择器", surface = SectionSurface.Plain) {
+            var selectedTab by remember { mutableStateOf("messages") }
+            var pickerOpen by remember { mutableStateOf(false) }
+            var city by remember { mutableStateOf("广州") }
+            var confirmations by remember { mutableStateOf(0) }
+            var dismissals by remember { mutableStateOf(0) }
+            val cities = listOf("广州", "深圳")
+            BottomNavBar(
+                items = listOf(
+                    BottomNavItem(id = "messages", label = "消息", icon = Icons.chats),
+                    BottomNavItem(id = "contacts", label = "通讯录", icon = Icons.addressBook),
+                ),
+                selectedId = selectedTab,
+                onSelect = { selectedTab = it },
+                accessory = null,
+                trailingAction = BottomNavAction(Icons.magnifyingGlass, "选择城市") { pickerOpen = true },
+            )
+            Text("当前城市：$city")
+            Text("确认：$confirmations，关闭：$dismissals")
+            Picker.Single(
+                visible = pickerOpen,
+                title = "城市选择器",
+                data = cities,
+                selectedIndex = cities.indexOf(city),
+                onConfirm = { _, value ->
+                    city = value
+                    confirmations++
+                    pickerOpen = false
+                },
+                onCancel = {
+                    dismissals++
+                    pickerOpen = false
+                },
+                onDismiss = {
+                    dismissals++
+                    pickerOpen = false
+                },
+            )
+        }
+
         // The bar is a surface itself, so every section shows it on the page background.
         ExampleSection(
             title = "基础用法",

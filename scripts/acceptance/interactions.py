@@ -241,6 +241,39 @@ def picker(p):
     check("picker", "confirm writes the value", p.wait(lambda: p.shown("单列 · 地区, 广州市", True) and not p.shown("选择地区", True)))
 
 
+def navigation_picker(p):
+    p.open("bottom-navbar", "BottomNavBar")
+    trigger = "选择城市"
+    title = "城市选择器"
+    p.tap(trigger, exact=True)
+    check("navigation_picker", "bottom bar action opens the picker", p.wait(lambda: p.shown(title, True)))
+    def modal_isolated():
+        if p.d.platform == "android":
+            labels = {label for label, _ in p.d.nodes(p.d.dump(compressed=True))}
+            return title in labels and trigger not in labels
+        return p.shown(title, True) and not p.shown(trigger, True)
+    check("navigation_picker", "modal hides the bottom bar trigger from accessibility",
+          p.wait(modal_isolated))
+    p.tap("深圳", exact=True)
+    p.tap("取消", exact=True)
+    check("navigation_picker", "cancel returns to the bar and reports once", p.wait(
+        lambda: not p.shown(title, True) and p.shown(trigger, True)
+        and p.shown("当前城市：广州", True) and p.shown("确认：0，关闭：1", True)))
+    p.tap(trigger, exact=True)
+    p.wait(lambda: p.shown(title, True))
+    p.tap("深圳", exact=True)
+    p.tap("确定", exact=True)
+    check("navigation_picker", "confirm returns without a second dismiss callback", p.wait(
+        lambda: not p.shown(title, True) and p.shown(trigger, True)
+        and p.shown("当前城市：深圳", True) and p.shown("确认：1，关闭：1", True)))
+    if p.d.platform == "android":
+        p.tap(trigger, exact=True)
+        p.wait(lambda: p.shown(title, True))
+        p.back()
+        check("navigation_picker", "Back closes the picker before leaving the page", p.wait(
+            lambda: not p.shown(title, True) and p.shown(trigger, True) and p.shown("确认：1，关闭：2", True)))
+
+
 def datepicker(p):
     p.open("datepicker", "DatePicker")
     p.tap("请选择日期", exact=True)
@@ -285,6 +318,10 @@ def dialog(p):
     if up is not None:
         check("dialog", "keyboard comes up for the dialog's input", up)
     p.type("abc")
+    if p.d.platform == "android":
+        p.back()
+        check("dialog", "first Back hides the keyboard and leaves the dialog open",
+              p.wait(lambda: not p.keyboard_up() and p.shown("重命名", True)))
     p.tap("确定", exact=True)
     check("dialog", "confirm writes and closes", p.wait(lambda: p.shown("已重命名", True) and not p.shown("重命名", True)))
     if up is not None:
@@ -412,7 +449,7 @@ def keyboard(p):
             p.back()
 
 
-FAMILIES = {f.__name__: f for f in (form, picker, datepicker, cascader, dropdowns, keyboard, dialog, actionsheet, bottomsheet, popup)}
+FAMILIES = {f.__name__: f for f in (form, picker, navigation_picker, datepicker, cascader, dropdowns, keyboard, dialog, actionsheet, bottomsheet, popup)}
 
 
 def main():

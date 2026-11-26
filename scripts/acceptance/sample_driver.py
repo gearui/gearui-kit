@@ -121,13 +121,14 @@ class Android:
         if "Status: ok" not in out or "Error" in out:
             raise DriverError(f"launch {route}: {out.strip().splitlines()[-1] if out.strip() else 'no output'}")
 
-    def dump(self):
+    def dump(self, compressed=False):
         """The current accessibility tree, freshly dumped (never a leftover file)."""
         remote = "/sdcard/gearui-acceptance.xml"
         last = ""
         for _ in range(3):
             self.adb("shell", "rm", "-f", remote, what="clear old dump")
-            out = self.adb("shell", "uiautomator", "dump", remote, what="dump tree").decode()
+            flags = ("--compressed",) if compressed else ()
+            out = self.adb("shell", "uiautomator", "dump", *flags, remote, what="dump tree").decode()
             last = out.strip()
             if "dumped to" in out:
                 xml = self.adb("exec-out", "cat", remote, what="read dump").decode(errors="replace")

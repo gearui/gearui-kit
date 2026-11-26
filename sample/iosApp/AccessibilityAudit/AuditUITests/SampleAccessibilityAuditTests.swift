@@ -11,6 +11,55 @@ import XCTest
 /// and the test fails at the end if any page had one, so a single run reports all.
 /// Dynamic Type is audited separately (gate D3) and excluded here.
 final class SampleAccessibilityAuditTests: XCTestCase {
+    func testBottomNavPicker() {
+        let app = launchSample(route: "bottom-navbar")
+        let trigger = app.descendants(matching: .any)["选择城市"].firstMatch
+        let title = app.staticTexts["城市选择器"].firstMatch
+        XCTAssertTrue(trigger.waitForExistence(timeout: 15))
+        trigger.tap()
+        XCTAssertTrue(title.waitForExistence(timeout: 8))
+        XCTAssertTrue(trigger.waitForNonExistence(timeout: 5))
+        app.descendants(matching: .any)["深圳"].firstMatch.tap()
+        app.descendants(matching: .any)["取消"].firstMatch.tap()
+        XCTAssertTrue(trigger.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["当前城市：广州"].exists)
+        XCTAssertTrue(app.staticTexts["确认：0，关闭：1"].exists)
+
+        trigger.tap()
+        XCTAssertTrue(title.waitForExistence(timeout: 8))
+        app.descendants(matching: .any)["深圳"].firstMatch.tap()
+        app.descendants(matching: .any)["确定"].firstMatch.tap()
+        XCTAssertTrue(trigger.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["当前城市：深圳"].exists)
+        XCTAssertTrue(app.staticTexts["确认：1，关闭：1"].exists)
+    }
+
+    func testDialogInputAndDismiss() {
+        let app = launchSample(route: "dialog")
+        let trigger = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "表单对话框")).firstMatch
+        XCTAssertTrue(trigger.waitForExistence(timeout: 15))
+        trigger.tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        field.tap()
+        field.typeText("abc")
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+        let confirm = app.descendants(matching: .any)["确定"].firstMatch
+        XCTAssertTrue(confirm.isHittable)
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["已重命名"].firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
+    }
+
+    private func launchSample(route: String) -> XCUIApplication {
+        let app = XCUIApplication(bundleIdentifier: "com.gearui.kit.sample")
+        app.launchArguments = ["-route", route, "-theme", "light"]
+        app.launch()
+        return app
+    }
+
     func testEveryPage() throws {
         let routes: [(String, String)] = (ProcessInfo.processInfo.environment["GEARUI_ROUTES"] ?? "")
             .split(separator: ",").compactMap { pair in

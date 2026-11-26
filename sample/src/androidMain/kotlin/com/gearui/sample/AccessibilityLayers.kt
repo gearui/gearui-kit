@@ -23,9 +23,10 @@ import java.lang.ref.WeakReference
  */
 class AccessibilityLayers : IKuiklyRenderViewPropExternalHandler {
 
-    private class Layer(val view: View, val kind: String, val opener: WeakReference<View>?) {
+    private class Layer(val view: View, val kind: String) {
         /** Views this layer hid, with the importance they had before. */
         val hid = LinkedHashMap<View, Int>()
+        var opener: WeakReference<View>? = null
         var detachListener: View.OnAttachStateChangeListener? = null
     }
 
@@ -48,8 +49,7 @@ class AccessibilityLayers : IKuiklyRenderViewPropExternalHandler {
         if (old?.kind == kind) return
         if (old != null) close(old)
         if (kind != "modal" && kind != "hidden") return
-        val opener = if (kind == "modal") focusedView(view.rootView)?.let(::WeakReference) else null
-        val layer = Layer(view, kind, opener)
+        val layer = Layer(view, kind)
         layers += layer
         // The property is set before the view is attached, and a layer usually leaves by
         // being removed, which resets nothing: both ends ride on attachment.
@@ -66,6 +66,11 @@ class AccessibilityLayers : IKuiklyRenderViewPropExternalHandler {
             hide(layer, layer.view)
             return
         }
+        val moveFocus = touchExploration(layer.view)
+        if (moveFocus) {
+            // Before attachment rootView can be the modal itself, not the page.
+            layer.opener = focusedView(layer.view.rootView)?.let(::WeakReference)
+        }
         // Everything outside the modal: the siblings of each view from it up to the page.
         var node: View = layer.view
         while (true) {
@@ -77,7 +82,7 @@ class AccessibilityLayers : IKuiklyRenderViewPropExternalHandler {
             if (parent.id == android.R.id.content) break
             node = parent
         }
-        if (touchExploration(layer.view)) {
+        if (moveFocus) {
             // After its content is laid out: the property arrives before the children.
             layer.view.postDelayed({ if (layer in layers) firstReadable(layer.view)?.focusForAccessibility() }, FOCUS_DELAY_MS)
         }

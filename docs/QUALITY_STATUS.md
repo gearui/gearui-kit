@@ -7,6 +7,9 @@ gate, and what remains open. Current version: `1.0.0`, published to
 Maven Central on 2026-10-29 from tag `v1.0.0`. Gate items still open at release
 are listed as known limitations in the CHANGELOG and RELEASE_1.0_TODO.
 
+The [1.1.0-beta1 candidate acceptance record](./QUALITY_STATUS.zh-Hans.md)
+covers navigation and overlays, screen-reader focus, and local Maven artifact consumption by PrivChat.
+
 ## 1. The 1.0.0 Goal
 
 1. **Frozen public API.** Token and component APIs stable under

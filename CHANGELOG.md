@@ -102,6 +102,15 @@ Central is 1.0.0.
   and so did the row holding it. 1.0.0 made the tag's height a minimum (so large font scales
   no longer clip it) while its content still filled the available height.
 
+- KuiklyUI 2.33.1 (from 2.30.0), and the project's own Kotlin 2.4.21 (from 2.1.21). The two are
+  deliberately not aligned: Kuikly publishes no `-2.4.21` artifacts, so the coordinates keep the
+  upstream suffix (`com.tencent.kuikly-open:*:2.33.1-2.1.21`) and the newer compiler consumes
+  them. Apps move their Kuikly artifacts and the `OpenKuiklyIOSRender` tag to 2.33.1 with it.
+  HarmonyOS stays on the parallel build (Kotlin 2.0.21-KBA-010), and `@kuikly-open/render` stops
+  at 2.32.0 on ohpm, so the ohos render package cannot follow this bump. The PrivChat Local Debug
+  APK builds with Kotlin 2.4.21 and KSP 2.3.15, the Web artifacts resolve, and the iOS accessibility
+  patch gate passes against upstream `f6e33cae`. Full iOS, Web and HAP builds are pending verification.
+
 ## [1.0.0] - 2026-10-29
 
 The first stable release. The public API (`apiCheck` baseline), token schema and the

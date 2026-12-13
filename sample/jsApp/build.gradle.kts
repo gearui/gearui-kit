@@ -7,10 +7,10 @@ plugins {
 val kuiklyVersion = "${providers.gradleProperty("KUIKLY_VERSION").get()}-${providers.gradleProperty("KUIKLY_KOTLIN").get()}"
 
 kotlin {
-    js(IR) {
+    js {
         browser {
             webpackTask {
-                outputFileName = "jsApp.js"
+                mainOutputFileName.set("jsApp.js")
             }
             commonWebpackConfig {
                 // Export nothing; see webpack.config.d/output.js for why this

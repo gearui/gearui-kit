@@ -1,8 +1,7 @@
 plugins {
-    // Kotlin version must match KuiklyUI's Kotlin version (2.1.21)
-    kotlin("multiplatform") version "2.1.21" apply false
-    kotlin("plugin.serialization") version "2.1.21" apply false
-    kotlin("plugin.compose") version "2.1.21" apply false
+    kotlin("multiplatform") version "2.4.21" apply false
+    kotlin("plugin.serialization") version "2.4.21" apply false
+    kotlin("plugin.compose") version "2.4.21" apply false
     // Android Gradle Plugin
     id("com.android.library") version "8.13.2" apply false
     id("com.android.application") version "8.13.2" apply false

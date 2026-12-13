@@ -1,3 +1,6 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     kotlin("multiplatform")
     kotlin("plugin.compose")
@@ -11,18 +14,13 @@ val kuiklyVersion = "${providers.gradleProperty("KUIKLY_VERSION").get()}-${provi
 
 kotlin {
     androidTarget {
-        compilations.all {
-            kotlinOptions {
-                jvmTarget = "1.8"
-                freeCompilerArgs += listOf(
-                    "-Xjvm-default=all",
-                    "-opt-in=kotlin.RequiresOptIn"
-                )
-            }
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_1_8)
+            jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)
         }
     }
 
-    js(IR) {
+    js {
         browser()
     }
 
@@ -30,14 +28,8 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
-    targets.all {
-        compilations.all {
-            kotlinOptions {
-                freeCompilerArgs += listOf(
-                    "-opt-in=kotlin.RequiresOptIn"
-                )
-            }
-        }
+    compilerOptions {
+        optIn.add("kotlin.RequiresOptIn")
     }
 
     sourceSets {
@@ -53,7 +45,6 @@ kotlin {
         }
 
         androidMain.dependencies {
-            // 1.10.0 common metadata requires Kotlin 2.3.20; Kuikly uses 2.1.21.
             implementation("androidx.annotation:annotation:1.9.1")
         }
 

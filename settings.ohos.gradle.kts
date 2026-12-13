@@ -2,7 +2,7 @@
 //
 // ohos cannot be added as a target to the normal build: the KuiklyUI artifacts
 // that carry ohosArm64 are published against Kotlin 2.0.21-KBA-010, a Tencent
-// distribution, while the main build runs stock Kotlin 2.1.21. KuiklyUI itself
+// distribution, while the main build runs stock Kotlin 2.4.21. KuiklyUI itself
 // solves this with parallel build files per Kotlin version, and this mirrors
 // that — the ordinary build is untouched, and ohos is driven explicitly:
 //

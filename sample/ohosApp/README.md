@@ -16,8 +16,8 @@ adapted from the KuiklyUI repository's `ohosApp`.
 
 It cannot be a target of the normal build. The KuiklyUI artifacts carrying
 `ohosArm64` are published against **Kotlin 2.0.21-KBA-010** (a Tencent
-distribution) while the main build runs stock Kotlin 2.1.21 — and the
-`compose:2.30.0-2.1.21` this project uses has **no `ohosArm64` variant at all**.
+distribution) while the main build runs stock Kotlin 2.4.21 — and the
+`compose:2.33.1-2.1.21` this project uses has **no `ohosArm64` variant at all**.
 KuiklyUI solves this with parallel build files per Kotlin version; this
 repository mirrors that:
 

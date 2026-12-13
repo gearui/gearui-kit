@@ -287,7 +287,7 @@ sample 的做法见 `SampleThreadAdapter`。
 | Web（H5） | Chromium 内核浏览器 | 示例每个页面在明暗两种主题下加载、滚动、缩放正常（Playwright，Chromium） | 键盘操作与焦点顺序；Safari/WebKit |
 | HarmonyOS | — | 端到端构建通过（Kit、NAPI 胶水、HAP） | 真机或模拟器运行 |
 
-工具链：Kotlin **2.1.21**（必须与 KuiklyUI 一致）、KuiklyUI **2.30.0**、Compose Multiplatform **1.7.3**。
+工具链：Kotlin **2.4.21**、KuiklyUI **2.33.1**、Compose Multiplatform **1.7.3**。KuiklyUI 的 Maven 坐标带上游编译器后缀（`2.33.1-2.1.21`），它标记的是 Kuikly **自身被编译时**用的 Kotlin 版本，不是我们的。不要把两者"对齐"；较新的 Kotlin 可以消费较旧版本的产物。
 
 **有限支持（各处说法一致）：**
 

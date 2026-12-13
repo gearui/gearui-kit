@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 import org.gradle.api.tasks.Copy
 
 plugins {
@@ -6,7 +8,7 @@ plugins {
     kotlin("plugin.compose")
     id("com.android.application")
     id("org.jetbrains.compose")
-    id("com.google.devtools.ksp") version "2.1.21-2.0.1"
+    id("com.google.devtools.ksp") version "2.3.15"
 }
 
 apply(from = rootProject.file("gradle/sample-build-info.gradle.kts"))
@@ -16,19 +18,17 @@ val kuiklyVersion = "${providers.gradleProperty("KUIKLY_VERSION").get()}-${provi
 
 kotlin {
     androidTarget {
-        compilations.all {
-            kotlinOptions {
-                jvmTarget = "1.8"
-            }
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_1_8)
         }
     }
 
     // iOS targets
-    js(IR) {
-        moduleName = "gearui_sample"
+    js {
+        outputModuleName.set("gearui_sample")
         browser {
             webpackTask {
-                outputFileName = "gearui_sample.js"
+                mainOutputFileName.set("gearui_sample.js")
             }
             commonWebpackConfig {
                 // 只导出入口函数，不挂全局对象（与官方 demo 一致）

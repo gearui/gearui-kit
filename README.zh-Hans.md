@@ -289,6 +289,8 @@ sample 的做法见 `SampleThreadAdapter`。
 
 工具链：Kotlin **2.4.21**、KuiklyUI **2.33.1**、Compose Multiplatform **1.7.3**。KuiklyUI 的 Maven 坐标带上游编译器后缀（`2.33.1-2.1.21`），它标记的是 Kuikly **自身被编译时**用的 Kotlin 版本，不是我们的。不要把两者"对齐"；较新的 Kotlin 可以消费较旧版本的产物。
 
+Web 应用还需在最终链接模块应用 [Compose JS 兼容脚本](./sample/jsApp/README.zh-Hans.md#kotlin-2421-与-compose-js-173)，Maven 不会自动传递该配置。
+
 **有限支持（各处说法一致）：**
 
 - **不支持从右到左（RTL）语言。** KuiklyUI 不传递布局方向。

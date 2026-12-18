@@ -1,0 +1,39 @@
+// Apply to a Kotlin/JS executable or browser-test project. Only the linker
+// consumes the repaired copies. Maven artifacts and the Gradle cache stay intact.
+def tool = new File(buildscript.sourceFile.parentFile, 'RepairComposeJs.java')
+def compiler = configurations.create('composeJsRepairCompiler')
+dependencies.add(compiler.name, 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.4.21')
+def output = layout.buildDirectory.dir('compose-js/1.7.3')
+def affected = ['runtime', 'animation-core', 'foundation', 'ui', 'ui-text']
+    .collect { it + '-js-1.7.3.klib' }
+def inputsToRepair = configurations.named('jsRuntimeClasspath').get().filter { it.name in affected }
+def repair = tasks.register('repairComposeJs', JavaExec) {
+    inputs.file(tool)
+    inputs.files(inputsToRepair).withPathSensitivity(PathSensitivity.NAME_ONLY)
+    outputs.dir(output)
+    classpath = compiler
+    mainClass.set(tool.absolutePath)
+    doFirst {
+        if (!inputsToRepair.files.any { it.name == 'runtime-js-1.7.3.klib' }) {
+            throw new GradleException('Re-evaluate Compose JS compatibility after changing runtime versions')
+        }
+        args output.get().asFile, *inputsToRepair.files.toList()
+    }
+}
+
+// KGP finishes wiring link libraries after project evaluation. Preserve the
+// original providers (including builtBy edges) for every other dependency.
+gradle.projectsEvaluated {
+    tasks.configureEach { link ->
+        if (link.name.endsWith('ExecutableKotlinJs')) {
+            def original = files(link.libraries.from.toList())
+            link.dependsOn(repair)
+            link.libraries.setFrom(original.elements.map { entries ->
+                entries.collect { entry ->
+                    def file = entry.asFile
+                    file.name in affected ? output.get().file(file.name).asFile : file
+                }
+            })
+        }
+    }
+}

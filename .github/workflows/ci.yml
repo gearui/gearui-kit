@@ -109,13 +109,22 @@ jobs:
       # commonMain for JS, so a browser-only breakage would only surface when
       # someone happened to try it.
       - name: Build web host
-        run: ./gradlew --no-daemon :sample:jsApp:jsBrowserDevelopmentWebpack
+        run: ./gradlew --no-daemon :sample:jsApp:jsBrowserDevelopmentExecutableDistribution
 
       - name: Run browser regression tests
         run: |
           export CHROME_BIN="$(command -v google-chrome)"
           test -n "$CHROME_BIN"
           ./gradlew --no-daemon :gearui-kit:jsBrowserTest
+          npm install --prefix "$RUNNER_TEMP/gearui-web" --ignore-scripts --no-audit --no-fund playwright@1.59.1
+          export PLAYWRIGHT_PATH="$RUNNER_TEMP/gearui-web/node_modules/playwright"
+          python3 -m http.server 18982 --bind 127.0.0.1 --directory sample/jsApp/build/dist/js/developmentExecutable &
+          server=$!
+          trap 'kill "$server"' EXIT
+          base=http://127.0.0.1:18982
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS "$base/" >/dev/null
+          node scripts/acceptance/web_interactions.mjs "$base"
+          node scripts/acceptance/web_overlay_resize.mjs "$base"
 
   api-compat-check:
     name: Public API Compatibility (SPEC 4.2)

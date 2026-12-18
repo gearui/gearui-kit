@@ -64,3 +64,21 @@ sample 每个页面在明暗两种主题下都能加载、滚动、缩放（`scr
 （2026-10-28 复核）。键盘操作、焦点顺序和 Safari/WebKit 尚未验收。
 
 开发版 bundle 为 23MB，production 体积尚未测量。
+
+## Kotlin 2.4.21 与 Compose JS 1.7.3
+
+旧版 AtomicFU 生成的部分 getter 在 Kotlin 2.4.21 链接后返回 undefined，导致首次读取 Snapshot 时页面无法启动。Kit 浏览器测试和 Sample 业务包已应用 [compat.gradle](../../gradle/compose-js/compat.gradle)。独立 Web 应用须复制整个 `gradle/compose-js` 目录，并在**最终链接 Compose 的 JS 模块**的 `build.gradle.kts` 末尾加上以下配置。Maven 依赖不会传递这段构建逻辑。
+
+```kotlin
+apply(from = rootProject.file("gradle/compose-js/compat.gradle"))
+```
+
+使用 JDK 17。脚本核对 IR 的 SHA-256 和修复数量，只修改 build 下的 JS KLIB 副本。升级 Kotlin、Kuikly 或 Compose 时先移除该配置，复跑浏览器单测与以下页面验收。若仍失败，重新分析新版本 IR，避免直接放宽校验。
+
+启动 Sample 后在仓库根目录运行。需要 Playwright 1.59.1 和 Chromium，可用 PLAYWRIGHT_PATH 指定 playwright 包目录，用 CHROME_BIN 指定浏览器路径。
+
+```bash
+./gradlew :gearui-kit:jsBrowserTest
+node scripts/acceptance/web_interactions.mjs http://localhost:8081
+node scripts/acceptance/web_overlay_resize.mjs http://localhost:8081
+```

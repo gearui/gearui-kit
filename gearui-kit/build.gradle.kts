@@ -172,3 +172,5 @@ kotlin.targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarge
         }
     }
 }
+
+apply(from = rootProject.file("gradle/compose-js/compat.gradle"))

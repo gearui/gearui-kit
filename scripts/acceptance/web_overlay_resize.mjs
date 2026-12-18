@@ -86,7 +86,7 @@ const CASES = [
   },
 ];
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
 let failures = 0;
 const fail = (c, what) => { failures++; console.log(`FAIL|${c.name}|${what}`); };
 

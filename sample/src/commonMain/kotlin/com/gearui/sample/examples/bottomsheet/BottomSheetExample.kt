@@ -5,6 +5,8 @@ import androidx.compose.runtime.*
 import com.gearui.components.bottomsheet.BottomSheet
 import com.gearui.components.bottomsheet.BottomSheetItem
 import com.gearui.components.bottomsheet.BottomSheetState
+import com.gearui.components.button.Button
+import com.gearui.components.dialog.ConfirmDialog
 import com.gearui.components.cell.Cell
 import com.gearui.components.cellgroup.CellGroup
 import com.gearui.components.icon.Icons
@@ -42,6 +44,11 @@ fun BottomSheetExample(
     var disabledSheetVisible by remember { mutableStateOf(false) }
     var customCancelSheetVisible by remember { mutableStateOf(false) }
 
+    var nestedVisible by remember { mutableStateOf(false) }
+    var confirmVisible by remember { mutableStateOf(false) }
+    var dialogCloses by remember { mutableIntStateOf(0) }
+    var sheetCloses by remember { mutableIntStateOf(0) }
+
     // Result
     var selectedAction by remember { mutableStateOf("") }
 
@@ -58,6 +65,7 @@ fun BottomSheetExample(
             SheetRows(
                 listOf(
                     SheetRow("基础面板", "简单的选项列表") { basicSheetState.show() },
+                    SheetRow("嵌套面板", "在面板内打开确认框") { nestedVisible = true },
                     SheetRow("带标题面板", "可以添加标题和描述信息") { titleSheetState.show() },
                     SheetRow("带图标面板", "选项可以带有图标") { iconSheetState.show() },
                     SheetRow("危险操作面板", "危险操作项会高亮显示") { dangerSheetState.show() },
@@ -66,6 +74,31 @@ fun BottomSheetExample(
                     SheetRow("多选项面板", "支持多个选项") { manyItemsSheetState.show() },
                     SheetRow("自定义取消面板", "cancelText 自定义取消按钮的文字") { customCancelSheetVisible = true },
                 )
+            )
+
+            if (sheetCloses > 0) {
+                Text("确认框关闭 $dialogCloses 次，面板关闭 $sheetCloses 次", style = Theme.typography.bodySmall)
+            }
+            BottomSheet(
+                visible = nestedVisible,
+                title = "嵌套返回演示",
+                onDismiss = {
+                    nestedVisible = false
+                    sheetCloses++
+                },
+            ) {
+                Button(text = "打开内层确认框", onClick = { confirmVisible = true })
+            }
+            val closeDialog = {
+                confirmVisible = false
+                dialogCloses += 1
+            }
+            ConfirmDialog(
+                visible = confirmVisible,
+                title = "关闭确认框？",
+                message = "关闭后仍可在底部面板中操作。",
+                onConfirm = closeDialog,
+                onCancel = closeDialog,
             )
 
             if (selectedAction.isNotEmpty()) {

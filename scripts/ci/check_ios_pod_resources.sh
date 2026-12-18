@@ -4,7 +4,7 @@ set -euo pipefail
 # Rule: the iOS sample project must keep its "[CP] Copy Pods Resources" build
 # phase.
 #
-# gearui_sample.podspec declares
+# sample.podspec declares
 #     spec.resources = ['build/compose/cocoapods/compose-resources']
 # and the Gradle task syncSharedAssetsToPodResources fills that directory —
 # but only as a finalizer of :sample:syncFramework. Run `pod install` before a
@@ -25,10 +25,15 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PBXPROJ="$ROOT_DIR/sample/iosApp/GearUISample.xcodeproj/project.pbxproj"
-PODSPEC="$ROOT_DIR/sample/gearui_sample.podspec"
+PODSPEC="$ROOT_DIR/sample/sample.podspec"
 
 if [[ ! -f "$PBXPROJ" ]]; then
   echo "Missing Xcode project: $PBXPROJ"
+  exit 1
+fi
+
+if [[ ! -r "$PODSPEC" ]]; then
+  echo "Missing or unreadable podspec: $PODSPEC" >&2
   exit 1
 fi
 

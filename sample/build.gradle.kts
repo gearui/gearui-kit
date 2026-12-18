@@ -153,3 +153,5 @@ val syncSharedAssetsToPodResources by tasks.registering(Copy::class) {
 tasks.matching { it.name == "syncFramework" }.configureEach {
     finalizedBy(syncSharedAssetsToPodResources)
 }
+
+apply(from = rootProject.file("gradle/compose-js/compat.gradle"))

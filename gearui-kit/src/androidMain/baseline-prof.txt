@@ -1,0 +1,30 @@
+# Android startup and scrolling. Keep the profile scoped to shared hot paths.
+# Match class names so Kotlin value-class method suffixes can change.
+HSPLcom/gearui/AppKt;->**(**)**
+HSPLcom/gearui/theme/Theme;->**(**)**
+HSPLcom/gearui/components/cell/CellKt;->**(**)**
+HSPLcom/gearui/components/cellgroup/CellGroupKt;->**(**)**
+HSPLcom/gearui/foundation/interaction/FocusReturnKt;->**(**)**
+HSPLcom/gearui/foundation/list/RowClickableKt;->**(**)**
+HSPLcom/gearui/foundation/material/SurfaceDecorationKt;->**(**)**
+HSPLcom/gearui/foundation/motion/RowPressFeedbackKt;->**(**)**
+HSPLcom/gearui/foundation/primitives/IconKt;->**(**)**
+HSPLcom/gearui/foundation/primitives/TextKt;->**(**)**
+HSPLcom/gearui/foundation/typography/FontAdapterKt;->**(**)**
+HSPLcom/gearui/foundation/typography/LineHeightKt;->**(**)**
+
+# Kuikly composition, layout and bridge classes observed in ART's hot set.
+HSPLcom/tencent/kuikly/compose/ui/node/KNode;->**(**)**
+HSPLcom/tencent/kuikly/compose/ui/node/LayoutNode;->**(**)**
+HSPLcom/tencent/kuikly/compose/ui/node/LayoutNodeLayoutDelegate$MeasurePassDelegate;->**(**)**
+HSPLcom/tencent/kuikly/compose/ui/node/NodeChain;->**(**)**
+HSPLcom/tencent/kuikly/compose/ui/node/NodeCoordinator;->**(**)**
+HSPLcom/tencent/kuikly/core/base/AbstractBaseView;->**(**)**
+HSPLcom/tencent/kuikly/core/base/Props;->**(**)**
+HSPLcom/tencent/kuikly/core/base/ViewContainer;->**(**)**
+HSPLcom/tencent/kuikly/core/manager/BridgeManager;->**(**)**
+HSPLcom/tencent/kuikly/core/nvi/serialization/json/JSONStringer;->**(**)**
+HSPLcom/tencent/kuikly/core/render/android/core/KuiklyRenderCore;->**(**)**
+HSPLcom/tencent/kuikly/core/render/android/css/ktx/KuiklyRenderExtensionKt;->**(**)**
+HSPLcom/tencent/kuikly/core/render/android/css/ktx/KRCSSViewExtensionKt;->**(**)**
+HSPLcom/tencent/kuikly/core/render/android/layer/KuiklyRenderLayerHandler;->**(**)**

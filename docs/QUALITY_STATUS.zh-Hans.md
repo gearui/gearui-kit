@@ -42,6 +42,23 @@ Maven Central。发布时仍开放的门禁项见 CHANGELOG 与 RELEASE_1.0_TODO
 - Android 16 模拟器的 dependencyInsight 命中 `com.gearui:gearui-kit-android:1.1.0-local.2`，KSP 和 APK 构建成功。安装后冷启动到登录页，未使用账号。
 - iPhone 17 模拟器（iOS 27.2）完成 Pod 安装，KuiklyUI 2.33.1 无障碍补丁 6 项测试共 31 个断言通过。分别执行 `:pulsekit:syncFramework`（`-Pnetonstream.local=false`）与 `:privchat:syncFramework`，目标为 iphonesimulator / arm64 / Debug。用已生成的两个框架构建 PrivChat，Xcode 成功，安装后启动并确认进程保持运行。未覆盖真机地图或登录后的业务流程。
 
+### R4 · PrivChat 跨帧反压与显示间隔复核
+
+复用下节 12 条 Android 16 Perfetto 记录，共 2,109 帧。[分组数据](./RELEASE_1.1_R4_PACING.json) 中 b/c 对应独立入口原版/缓存第 5–8 轮，orig/new 对应正常导航原版/缓存第 1–2 轮。各组按轮次排序。没有新增设备采样。
+
+| SF 结束间隔 P95（ms） | 全部相邻帧 | 同一手势内 | 手势内超过 33.33 ms |
+| --- | ---: | ---: | ---: |
+| 独立原版 | 41.055 | 27.147 | 16/643 |
+| 独立缓存 | 45.339 | 28.122 | 21/643 |
+| 正常原版 | 30.401 | 19.894 | 3/358 |
+| 正常缓存 | 29.229 | 19.913 | 3/369 |
+
+每轮按触摸事件时间相隔超过 150 ms 划分 8 次滑动，按预期帧起点归入最近已开始的手势。保留手势内所有长间隔。独立入口每组 671 个间隔中，28 个跨手势间隔全部超过 33.33 ms，占总数 4.17%，使原 P95 对尾部极敏感。手势内差距缩至 0.975 ms，四对中仍有三对变差。SF 结束时间仅为显示节奏代理。
+
+按上一帧提交后的 dequeue 阻塞至少 4 ms 分组（诊断阈值）。原版 83 次中 79 次下一帧标记 Buffer Stuffing，缓存版 163 次中 161 次。缓存组此时下一帧 UI 开始到 DrawFrame 平均 5.000 ms，短等待组为 3.755 ms。dequeue 与该窗口平均重叠 3.513 ms，不能将重叠视为全部阻塞。两组各只有 2 个长显示间隔紧跟明显等待。16 → 21 个长间隔中，预期帧起点间隔超过 25 ms 的有 4 → 8 个。下一步在真机区分输入供帧、应用调度与合成延迟。未证明反压直接造成 P95 回退，未加入人为限帧或放开正式包缓存。
+
+复跑使用 GearUI `3a983be` 的 android_scroll.sql 重新导出每条 CSV，按下节宿主包名替换。执行 `python3 scripts/perf/android_pacing.py b{5,6,7,8}.csv`。PrivChat `5d323c85` 也会自动汇总。旧字段保留，禁止混合新旧数据。
+
 ### R4 · 2026-12-19 PrivChat Android 下游接入
 
 **范围。** GearUI `0cfd014`、privchat-ui `5cea149`、SDK `76109ae` 源码组合构建。PrivChat 从 `a4410d19` 到 `d41c1e28`，在 MainActivity 同时注册 `GearShadowV1` 并传入 `gearuiShadowV1=nine`，图块共享范围限于单个渲染宿主。宿主实现与 Sample 除包名外一致，修改协议时需同步。其他宿主保持原来的默认行为。

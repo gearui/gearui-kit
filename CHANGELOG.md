@@ -5,6 +5,9 @@
 Main is `1.1.0-beta1` (not published; consumed from source). The latest release on Maven
 Central is 1.0.0.
 
+- **List** now observes scroll position for overlay dismissal only while a
+  scroll-dismissible overlay is active. [Android system traces](./docs/RELEASE_1.1_R4_SCROLL.json)
+  show no consistent scrolling latency improvement on the emulator.
 - **Android** — the Kit AAR now ships a [Baseline Profile](./gearui-kit/src/androidMain/baseline-prof.txt)
   for common row, text and Kuikly layout paths. With matching dex metadata,
   median Activity startup fell from 430.5 to 362.5 ms on the test emulator.

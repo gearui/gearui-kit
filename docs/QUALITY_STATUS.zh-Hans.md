@@ -42,6 +42,44 @@ Maven Central。发布时仍开放的门禁项见 CHANGELOG 与 RELEASE_1.0_TODO
 - Android 16 模拟器的 dependencyInsight 命中 `com.gearui:gearui-kit-android:1.1.0-local.2`，KSP 和 APK 构建成功。安装后冷启动到登录页，未使用账号。
 - iPhone 17 模拟器（iOS 27.2）完成 Pod 安装，KuiklyUI 2.33.1 无障碍补丁 6 项测试共 31 个断言通过。分别执行 `:pulsekit:syncFramework`（`-Pnetonstream.local=false`）与 `:privchat:syncFramework`，目标为 iphonesimulator / arm64 / Debug。用已生成的两个框架构建 PrivChat，Xcode 成功，安装后启动并确认进程保持运行。未覆盖真机地图或登录后的业务流程。
 
+### R4 · 2026-12-19 Android 滚动系统跟踪
+
+**本轮判定。** `44ff485` 让 List 仅在有浮层需要随滚动关闭时订阅位置变化。空栈、仅模态浮层和下拉浮层退出期间不再读取每次偏移。打开下拉浮层时记录当前位置，后续移动才触发关闭。新增测试验证两次打开、移动、关闭、停止读取的过程。Android 409/409，Chrome 与 iOS 模拟器各 408/408，Python 164/164，25 项 Shell 检查、lintDebug 和 apiCheck 通过。确认消除了无效读取，**未证实 P95 改善**。
+
+**实测。** 同一 Android 16 arm64 模拟器，1080 × 2400，420 dpi，Apple M1 Max，宿主 GPU。benchmark APK 配匹配的 .dm，检查 speed-profile / install-dm。每轮在 Performance 页从联系人 0 开始，连续 10 次 320 ms 单向滑动，不开应用内录制。a–d 为探索采样，每版安装一次测两轮，a 的起始行位置偏低。e–h 每轮全新安装，按旧、新、新、旧顺序复验。见[逐轮统计、制品及跟踪摘要](./RELEASE_1.1_R4_SCROLL.json)。时间单位为 ms。
+
+| 轮次 | 版本 | 末行 | 帧数 | 应用 P95 | SF 结束间隔 P95 | 缓冲积压 | 应用超期 | SF CPU 超期 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| a | `3efb15b` | 43 | 232 | 24.74 | 31.75 | 149 | 12 | 0 |
+| b | `3efb15b` | 42 | 235 | 8.20 | 18.11 | 16 | 1 | 0 |
+| c | `44ff485` | 43 | 225 | 29.53 | 30.11 | 199 | 15 | 3 |
+| d | `44ff485` | 42 | 237 | 8.93 | 18.33 | 57 | 1 | 0 |
+| e | `3efb15b` | 42 | 234 | 9.01 | 18.46 | 16 | 1 | 0 |
+| f | `44ff485` | 42 | 235 | 10.07 | 18.59 | 7 | 2 | 1 |
+| g | `44ff485` | 41 | 212 | 47.41 | 37.05 | 58 | 15 | 13 |
+| h | `3efb15b` | 42 | 233 | 9.14 | 18.71 | 18 | 3 | 1 |
+
+应用 P95 取 FrameTimeline 实际 SurfaceFrame 的持续时间。SF 间隔取对应 SurfaceFlinger DisplayFrame 的结束时间差，包括手势间隔。两者均使用向上取整排名，与上次 gfxinfo 和 framestats 口径不同。1,843 个显示帧中有 1,810 个带 Prediction Error，模拟器显示时序不宜外推为真机延迟。
+
+**等待发生在哪里。** 按 vsync ID 关联 doFrame、DrawFrames 与应用帧，按显示令牌匹配 SF。1,843 帧全部匹配，RenderThread 调度状态覆盖完整，未报告跟踪数据丢失。所有帧的 dequeueBuffer 都在同一 DrawFrames 的 queueBuffer 返回后开始。等待发生在当前缓冲区提交后，会占用后续绘制时间。以下为逐帧均值，22 帧同时有两种标记。调度时间与绘制子阶段重叠，不可相加。
+
+| 样本 | 帧数 | doFrame 较预计开始晚 | doFrame 至 DrawFrames 开始 | RT 执行 | RT 就绪待调度 | dequeue 内睡眠或阻塞 | flush commands |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 全部 | 1843 | 1.84 | 3.31 | 4.42 | 0.49 | 2.81 | 1.93 |
+| Buffer Stuffing | 520 | 3.20 | 5.45 | 6.05 | 1.17 | 9.93 | 3.24 |
+| App Deadline Missed | 50 | 8.02 | 11.52 | 17.32 | 4.38 | 0.80 | 11.74 |
+
+g 轮新包应用 P95 47.41 ms，15 个应用超期帧平均晚启动 12.19 ms，从 doFrame 至开始绘制 18.35 ms。flush commands 平均 11.82 ms，抗锯齿凸路径操作 AAFlatteningConvexPathOp 平均累计 5.68 ms。该轮另有 13 个 SF CPU 超期帧。数据同时指向调度和绘制压力，未能隔离到特定组件或证明新代码引发回退。下一步在真机对照完全相同的滚动内容，分别跟踪路径绘制与合成，确认能否减少重复路径处理。保留抗锯齿和系统缓冲策略。
+
+**复跑。** 专用设备上安装匹配的 APK 与 .dm 后，在仓库根目录设置 ANDROID_SERIAL。脚本限定本轮屏幕尺寸。使用 Perfetto trace_processor v60.0，原始系统跟踪留在本机。
+
+```sh
+set -o pipefail
+bash scripts/perf/android_scroll.sh /tmp/scroll.perfetto-trace
+trace_processor query --format csv -f scripts/perf/android_scroll.sql /tmp/scroll.perfetto-trace |
+  python3 scripts/perf/android_scroll.py
+```
+
 ### R4 · 2026-12-19 Android 启动与 P95 排查
 
 **结论。** 上轮持续滚动 P95 从 97 增至 113 ms，当时位移为 124 和 84 行，且宿主负载走势相反。原始汇总没有逐帧时间戳，无法还原那一轮慢帧的确切原因。本轮在同一模拟器复测同一对 APK，控制位移并反转顺序，未发现方向一致的回退。[复测数据](./RELEASE_1.1_R4_ANDROID.json) 包含制品摘要、执行顺序、各段位移、帧数和尾部阶段。

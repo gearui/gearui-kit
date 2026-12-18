@@ -1,0 +1,665 @@
+{
+  "trace_processor": "Perfetto v60.0-94182a3dc",
+  "device": "Android 16 arm64 1080x2400 host GPU, speed-profile install-dm",
+  "artifacts": {
+    "3efb15b": {
+      "apk_sha256": "fec1f44d1d303866847efc94cde5a6c779723e7bd8bbe45da3fad33eea856c83",
+      "dm_sha256": "b9fa4291a69ddd913b340f4d2191c02bb6cfaa2c3bdb5fa583bc3caf82e4647d"
+    },
+    "44ff485": {
+      "apk_sha256": "01e8b9ab7167bacaa29cd4b4bbf892a83fd6a8904c2490a2d9c1b4b0ce85e7ce",
+      "dm_sha256": "03b82ad712c54cb0a2e9dd1ffad2d82005975a903682a295d4b6384912e9107c"
+    }
+  },
+  "trials": {
+    "a": {
+      "commit": "3efb15b",
+      "trace_sha256": "7dca7c3834210e83bb71cefb1b5b1701ab5f4e916c22e6de64ed0c31c3ae8590",
+      "last_row": 43,
+      "app_p95_ms": 24.742,
+      "sf_end_interval_p95_ms": 31.753,
+      "app_flags": {
+        "Prediction Error": 67,
+        "Prediction Error, App Deadline Missed": 9,
+        "Prediction Error, App Deadline Missed, Buffer Stuffing": 3,
+        "Prediction Error, Buffer Stuffing": 146,
+        "Unknown Jank": 7
+      },
+      "sf_flags": {
+        "Prediction Error": 232
+      },
+      "present": {
+        "Early Present": 74,
+        "Late Present": 158
+      },
+      "dequeue_after_queue": 232,
+      "all": {
+        "count": 232,
+        "mean_ms": {
+          "app_duration": 12.756,
+          "start_delay": 1.919,
+          "do_frame": 6.197,
+          "ui_to_draw": 4.383,
+          "draw": 13.132,
+          "convex": 1.798,
+          "prepare": 0.769,
+          "flush": 4.078,
+          "cpu": 6.104,
+          "runnable": 1.565,
+          "dequeue": 5.593,
+          "dequeue_blocked": 5.425,
+          "finish_gap": 18.049
+        }
+      },
+      "stuffed": {
+        "count": 149,
+        "mean_ms": {
+          "app_duration": 13.308,
+          "start_delay": 2.138,
+          "do_frame": 6.663,
+          "ui_to_draw": 4.932,
+          "draw": 16.243,
+          "convex": 1.772,
+          "prepare": 0.705,
+          "flush": 4.105,
+          "cpu": 5.927,
+          "runnable": 1.819,
+          "dequeue": 8.706,
+          "dequeue_blocked": 8.447,
+          "finish_gap": 23.404
+        }
+      },
+      "missed": {
+        "count": 12,
+        "mean_ms": {
+          "app_duration": 24.457,
+          "start_delay": 2.169,
+          "do_frame": 10.385,
+          "ui_to_draw": 7.095,
+          "draw": 16.446,
+          "convex": 3.546,
+          "prepare": 1.091,
+          "flush": 10.497,
+          "cpu": 10.484,
+          "runnable": 5.908,
+          "dequeue": 0.005,
+          "dequeue_blocked": 0.0,
+          "finish_gap": 15.324
+        }
+      },
+      "missed_and_stuffed": 3
+    },
+    "b": {
+      "commit": "3efb15b",
+      "trace_sha256": "07e68eadfdec32a8cdaefac51a4ae0a88cd6e7b314f4ace40385ddd2add41f19",
+      "last_row": 42,
+      "app_p95_ms": 8.199,
+      "sf_end_interval_p95_ms": 18.106,
+      "app_flags": {
+        "Prediction Error": 218,
+        "Prediction Error, App Deadline Missed": 1,
+        "Prediction Error, Buffer Stuffing": 16
+      },
+      "sf_flags": {
+        "Prediction Error": 235
+      },
+      "present": {
+        "Early Present": 218,
+        "Late Present": 17
+      },
+      "dequeue_after_queue": 235,
+      "all": {
+        "count": 235,
+        "mean_ms": {
+          "app_duration": 6.499,
+          "start_delay": 1.156,
+          "do_frame": 2.899,
+          "ui_to_draw": 2.091,
+          "draw": 4.307,
+          "convex": 0.502,
+          "prepare": 0.601,
+          "flush": 1.129,
+          "cpu": 3.306,
+          "runnable": 0.116,
+          "dequeue": 0.899,
+          "dequeue_blocked": 0.884,
+          "finish_gap": 12.676
+        }
+      },
+      "stuffed": {
+        "count": 16,
+        "mean_ms": {
+          "app_duration": 6.427,
+          "start_delay": 1.295,
+          "do_frame": 2.932,
+          "ui_to_draw": 2.14,
+          "draw": 16.348,
+          "convex": 0.511,
+          "prepare": 0.584,
+          "flush": 1.06,
+          "cpu": 3.184,
+          "runnable": 0.183,
+          "dequeue": 13.133,
+          "dequeue_blocked": 12.981,
+          "finish_gap": 28.092
+        }
+      },
+      "missed": {
+        "count": 1,
+        "mean_ms": {
+          "app_duration": 17.506,
+          "start_delay": 0.924,
+          "do_frame": 3.684,
+          "ui_to_draw": 2.589,
+          "draw": 14.623,
+          "convex": 0.438,
+          "prepare": 0.968,
+          "flush": 12.005,
+          "cpu": 14.393,
+          "runnable": 0.23,
+          "dequeue": 0.004,
+          "dequeue_blocked": 0.0,
+          "finish_gap": 17.723
+        }
+      },
+      "missed_and_stuffed": 0
+    },
+    "c": {
+      "commit": "44ff485",
+      "trace_sha256": "8b66bf90d724d15fcbd8b71af354f30c4f5ff16f338155fb7eb0f66cef8bb0e9",
+      "last_row": 43,
+      "app_p95_ms": 29.527,
+      "sf_end_interval_p95_ms": 30.11,
+      "app_flags": {
+        "Prediction Error, App Deadline Missed": 8,
+        "Prediction Error, Buffer Stuffing": 189,
+        "Prediction Error, App Deadline Missed, Buffer Stuffing": 4,
+        "Prediction Error": 17,
+        "SurfaceFlinger CPU Deadline Missed, Buffer Stuffing": 2,
+        "Buffer Stuffing": 2,
+        "App Deadline Missed, SurfaceFlinger Stuffing": 1,
+        "SurfaceFlinger CPU Deadline Missed, App Deadline Missed, Buffer Stuffing": 1,
+        "App Deadline Missed, Buffer Stuffing": 1
+      },
+      "sf_flags": {
+        "Prediction Error": 218,
+        "SurfaceFlinger CPU Deadline Missed": 3,
+        "None": 3,
+        "SurfaceFlinger Stuffing": 1
+      },
+      "present": {
+        "Late Present": 208,
+        "Early Present": 17
+      },
+      "dequeue_after_queue": 225,
+      "all": {
+        "count": 225,
+        "mean_ms": {
+          "app_duration": 12.608,
+          "start_delay": 2.376,
+          "do_frame": 6.217,
+          "ui_to_draw": 4.621,
+          "draw": 16.038,
+          "convex": 1.191,
+          "prepare": 0.947,
+          "flush": 2.661,
+          "cpu": 6.033,
+          "runnable": 0.793,
+          "dequeue": 9.478,
+          "dequeue_blocked": 9.199,
+          "finish_gap": 23.872
+        }
+      },
+      "stuffed": {
+        "count": 199,
+        "mean_ms": {
+          "app_duration": 12.411,
+          "start_delay": 2.43,
+          "do_frame": 6.204,
+          "ui_to_draw": 4.667,
+          "draw": 17.036,
+          "convex": 1.198,
+          "prepare": 0.905,
+          "flush": 2.626,
+          "cpu": 5.809,
+          "runnable": 0.813,
+          "dequeue": 10.716,
+          "dequeue_blocked": 10.401,
+          "finish_gap": 25.249
+        }
+      },
+      "missed": {
+        "count": 15,
+        "mean_ms": {
+          "app_duration": 37.297,
+          "start_delay": 7.571,
+          "do_frame": 17.495,
+          "ui_to_draw": 9.761,
+          "draw": 24.198,
+          "convex": 4.586,
+          "prepare": 2.999,
+          "flush": 11.426,
+          "cpu": 20.194,
+          "runnable": 2.663,
+          "dequeue": 1.36,
+          "dequeue_blocked": 1.341,
+          "finish_gap": 19.643
+        }
+      },
+      "missed_and_stuffed": 6
+    },
+    "d": {
+      "commit": "44ff485",
+      "trace_sha256": "2b15b3b76ade731eaf87f4a212b66ac79351d0f48d6a524d6209a776a2e9b51d",
+      "last_row": 42,
+      "app_p95_ms": 8.933,
+      "sf_end_interval_p95_ms": 18.326,
+      "app_flags": {
+        "Prediction Error": 179,
+        "Prediction Error, App Deadline Missed": 1,
+        "Prediction Error, Buffer Stuffing": 57
+      },
+      "sf_flags": {
+        "Prediction Error": 237
+      },
+      "present": {
+        "Early Present": 179,
+        "Late Present": 58
+      },
+      "dequeue_after_queue": 237,
+      "all": {
+        "count": 237,
+        "mean_ms": {
+          "app_duration": 6.529,
+          "start_delay": 1.242,
+          "do_frame": 3.225,
+          "ui_to_draw": 2.402,
+          "draw": 6.567,
+          "convex": 0.523,
+          "prepare": 0.617,
+          "flush": 1.199,
+          "cpu": 3.463,
+          "runnable": 0.159,
+          "dequeue": 3.013,
+          "dequeue_blocked": 2.945,
+          "finish_gap": 15.475
+        }
+      },
+      "stuffed": {
+        "count": 57,
+        "mean_ms": {
+          "app_duration": 6.604,
+          "start_delay": 1.116,
+          "do_frame": 3.44,
+          "ui_to_draw": 2.62,
+          "draw": 15.928,
+          "convex": 0.573,
+          "prepare": 0.596,
+          "flush": 1.233,
+          "cpu": 3.316,
+          "runnable": 0.373,
+          "dequeue": 12.488,
+          "dequeue_blocked": 12.237,
+          "finish_gap": 27.986
+        }
+      },
+      "missed": {
+        "count": 1,
+        "mean_ms": {
+          "app_duration": 21.338,
+          "start_delay": 0.671,
+          "do_frame": 3.309,
+          "ui_to_draw": 1.865,
+          "draw": 18.722,
+          "convex": 0.784,
+          "prepare": 1.191,
+          "flush": 15.452,
+          "cpu": 18.114,
+          "runnable": 0.608,
+          "dequeue": 0.005,
+          "dequeue_blocked": 0.0,
+          "finish_gap": 13.402
+        }
+      },
+      "missed_and_stuffed": 0
+    },
+    "e": {
+      "commit": "3efb15b",
+      "trace_sha256": "01718a29d65f263c00c9fc7b206ffdf7e50be98390c86e49a03097c6efbb2427",
+      "last_row": 42,
+      "load_1m": [
+        42.34,
+        40.1
+      ],
+      "app_p95_ms": 9.008,
+      "sf_end_interval_p95_ms": 18.462,
+      "app_flags": {
+        "Prediction Error": 217,
+        "Prediction Error, App Deadline Missed": 1,
+        "Prediction Error, Buffer Stuffing": 16
+      },
+      "sf_flags": {
+        "Prediction Error": 234
+      },
+      "present": {
+        "Early Present": 217,
+        "Late Present": 17
+      },
+      "dequeue_after_queue": 234,
+      "all": {
+        "count": 234,
+        "mean_ms": {
+          "app_duration": 6.992,
+          "start_delay": 1.229,
+          "do_frame": 3.148,
+          "ui_to_draw": 2.297,
+          "draw": 4.335,
+          "convex": 0.498,
+          "prepare": 0.657,
+          "flush": 1.109,
+          "cpu": 3.337,
+          "runnable": 0.147,
+          "dequeue": 0.867,
+          "dequeue_blocked": 0.847,
+          "finish_gap": 12.164
+        }
+      },
+      "stuffed": {
+        "count": 16,
+        "mean_ms": {
+          "app_duration": 7.127,
+          "start_delay": 1.178,
+          "do_frame": 3.288,
+          "ui_to_draw": 2.46,
+          "draw": 15.902,
+          "convex": 0.549,
+          "prepare": 0.683,
+          "flush": 1.069,
+          "cpu": 3.174,
+          "runnable": 0.338,
+          "dequeue": 12.61,
+          "dequeue_blocked": 12.39,
+          "finish_gap": 27.319
+        }
+      },
+      "missed": {
+        "count": 1,
+        "mean_ms": {
+          "app_duration": 16.377,
+          "start_delay": 2.5,
+          "do_frame": 2.763,
+          "ui_to_draw": 1.907,
+          "draw": 14.365,
+          "convex": 0.621,
+          "prepare": 0.529,
+          "flush": 11.753,
+          "cpu": 13.912,
+          "runnable": 0.453,
+          "dequeue": 0.004,
+          "dequeue_blocked": 0.0,
+          "finish_gap": 18.106
+        }
+      },
+      "missed_and_stuffed": 0
+    },
+    "f": {
+      "commit": "44ff485",
+      "trace_sha256": "b99f26ace2f23be9c2bf1dd40321fa5fd61ba8d96607c4e7ed0be12374ec825b",
+      "last_row": 42,
+      "load_1m": [
+        38.33,
+        37.19
+      ],
+      "app_p95_ms": 10.07,
+      "sf_end_interval_p95_ms": 18.587,
+      "app_flags": {
+        "Prediction Error": 226,
+        "Unknown Jank": 1,
+        "SurfaceFlinger CPU Deadline Missed, App Deadline Missed": 1,
+        "Prediction Error, App Deadline Missed, Buffer Stuffing": 1,
+        "Prediction Error, Buffer Stuffing": 6
+      },
+      "sf_flags": {
+        "Prediction Error": 234,
+        "SurfaceFlinger CPU Deadline Missed": 1
+      },
+      "present": {
+        "Early Present": 227,
+        "Late Present": 8
+      },
+      "dequeue_after_queue": 235,
+      "all": {
+        "count": 235,
+        "mean_ms": {
+          "app_duration": 7.092,
+          "start_delay": 1.681,
+          "do_frame": 3.612,
+          "ui_to_draw": 2.685,
+          "draw": 4.103,
+          "convex": 0.593,
+          "prepare": 0.679,
+          "flush": 1.416,
+          "cpu": 3.736,
+          "runnable": 0.218,
+          "dequeue": 0.164,
+          "dequeue_blocked": 0.148,
+          "finish_gap": 11.933
+        }
+      },
+      "stuffed": {
+        "count": 7,
+        "mean_ms": {
+          "app_duration": 30.777,
+          "start_delay": 14.059,
+          "do_frame": 15.925,
+          "ui_to_draw": 12.934,
+          "draw": 19.37,
+          "convex": 2.724,
+          "prepare": 1.783,
+          "flush": 7.812,
+          "cpu": 12.463,
+          "runnable": 1.929,
+          "dequeue": 5.238,
+          "dequeue_blocked": 4.979,
+          "finish_gap": 16.265
+        }
+      },
+      "missed": {
+        "count": 2,
+        "mean_ms": {
+          "app_duration": 65.678,
+          "start_delay": 15.856,
+          "do_frame": 16.205,
+          "ui_to_draw": 11.4,
+          "draw": 46.381,
+          "convex": 8.153,
+          "prepare": 1.13,
+          "flush": 26.869,
+          "cpu": 37.057,
+          "runnable": 9.324,
+          "dequeue": 0.013,
+          "dequeue_blocked": 0.0,
+          "finish_gap": 14.417
+        }
+      },
+      "missed_and_stuffed": 1
+    },
+    "g": {
+      "commit": "44ff485",
+      "trace_sha256": "135d18b440b89303e198b2eb4026edc5f8d44e831878a892e6917ae5b8e4dd3c",
+      "last_row": 41,
+      "load_1m": [
+        35.73,
+        39.52
+      ],
+      "app_p95_ms": 47.41,
+      "sf_end_interval_p95_ms": 37.046,
+      "app_flags": {
+        "Prediction Error": 147,
+        "SurfaceFlinger CPU Deadline Missed": 2,
+        "SurfaceFlinger CPU Deadline Missed, App Deadline Missed": 1,
+        "Prediction Error, App Deadline Missed, Buffer Stuffing": 6,
+        "Buffer Stuffing": 6,
+        "Prediction Error, Buffer Stuffing": 33,
+        "Prediction Error, App Deadline Missed": 3,
+        "SurfaceFlinger CPU Deadline Missed, Buffer Stuffing": 6,
+        "SurfaceFlinger CPU Deadline Missed, App Deadline Missed, Buffer Stuffing": 4,
+        "Buffer Stuffing, SurfaceFlinger Stuffing": 2,
+        "Unknown Jank": 1,
+        "App Deadline Missed, Buffer Stuffing": 1
+      },
+      "sf_flags": {
+        "Prediction Error": 190,
+        "SurfaceFlinger CPU Deadline Missed": 13,
+        "None": 7,
+        "SurfaceFlinger Stuffing": 2
+      },
+      "present": {
+        "Early Present": 148,
+        "Late Present": 64
+      },
+      "dequeue_after_queue": 212,
+      "all": {
+        "count": 212,
+        "mean_ms": {
+          "app_duration": 14.463,
+          "start_delay": 3.828,
+          "do_frame": 7.178,
+          "ui_to_draw": 5.793,
+          "draw": 9.045,
+          "convex": 1.294,
+          "prepare": 0.877,
+          "flush": 2.762,
+          "cpu": 6.022,
+          "runnable": 0.674,
+          "dequeue": 2.47,
+          "dequeue_blocked": 2.329,
+          "finish_gap": 14.661
+        }
+      },
+      "stuffed": {
+        "count": 58,
+        "mean_ms": {
+          "app_duration": 32.786,
+          "start_delay": 10.338,
+          "do_frame": 16.333,
+          "ui_to_draw": 13.795,
+          "draw": 21.903,
+          "convex": 3.039,
+          "prepare": 1.35,
+          "flush": 6.351,
+          "cpu": 11.465,
+          "runnable": 1.961,
+          "dequeue": 8.937,
+          "dequeue_blocked": 8.465,
+          "finish_gap": 22.544
+        }
+      },
+      "missed": {
+        "count": 15,
+        "mean_ms": {
+          "app_duration": 48.743,
+          "start_delay": 12.19,
+          "do_frame": 22.583,
+          "ui_to_draw": 18.35,
+          "draw": 23.438,
+          "convex": 5.675,
+          "prepare": 2.241,
+          "flush": 11.818,
+          "cpu": 18.065,
+          "runnable": 4.041,
+          "dequeue": 1.451,
+          "dequeue_blocked": 1.329,
+          "finish_gap": 19.955
+        }
+      },
+      "missed_and_stuffed": 11
+    },
+    "h": {
+      "commit": "3efb15b",
+      "trace_sha256": "dc8df175a7078169e93bd6bb2254c0cd1deff7a5a70b90fe6d4c9c90c72f6392",
+      "last_row": 42,
+      "load_1m": [
+        38.71,
+        33.62
+      ],
+      "app_p95_ms": 9.136,
+      "sf_end_interval_p95_ms": 18.714,
+      "app_flags": {
+        "Prediction Error": 211,
+        "Prediction Error, App Deadline Missed": 1,
+        "Prediction Error, Buffer Stuffing": 17,
+        "SurfaceFlinger CPU Deadline Missed": 1,
+        "App Deadline Missed": 1,
+        "Prediction Error, App Deadline Missed, Buffer Stuffing": 1,
+        "None": 1
+      },
+      "sf_flags": {
+        "Prediction Error": 230,
+        "SurfaceFlinger CPU Deadline Missed": 1,
+        "None": 2
+      },
+      "present": {
+        "Early Present": 211,
+        "Late Present": 21,
+        "On-time Present": 1
+      },
+      "dequeue_after_queue": 233,
+      "all": {
+        "count": 233,
+        "mean_ms": {
+          "app_duration": 6.782,
+          "start_delay": 1.484,
+          "do_frame": 3.512,
+          "ui_to_draw": 2.551,
+          "draw": 4.81,
+          "convex": 0.515,
+          "prepare": 0.722,
+          "flush": 1.2,
+          "cpu": 3.636,
+          "runnable": 0.257,
+          "dequeue": 0.941,
+          "dequeue_blocked": 0.916,
+          "finish_gap": 13.095
+        }
+      },
+      "stuffed": {
+        "count": 18,
+        "mean_ms": {
+          "app_duration": 7.973,
+          "start_delay": 3.417,
+          "do_frame": 4.956,
+          "ui_to_draw": 3.031,
+          "draw": 16.108,
+          "convex": 0.544,
+          "prepare": 1.665,
+          "flush": 1.183,
+          "cpu": 3.534,
+          "runnable": 1.026,
+          "dequeue": 11.735,
+          "dequeue_blocked": 11.548,
+          "finish_gap": 27.117
+        }
+      },
+      "missed": {
+        "count": 3,
+        "mean_ms": {
+          "app_duration": 38.933,
+          "start_delay": 14.315,
+          "do_frame": 22.015,
+          "ui_to_draw": 13.393,
+          "draw": 24.324,
+          "convex": 0.712,
+          "prepare": 6.234,
+          "flush": 6.425,
+          "cpu": 15.176,
+          "runnable": 9.148,
+          "dequeue": 0.006,
+          "dequeue_blocked": 0.0,
+          "finish_gap": 15.354
+        }
+      },
+      "missed_and_stuffed": 1
+    }
+  }
+}

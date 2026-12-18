@@ -8,6 +8,25 @@
 当前版本：`1.0.0`，2026-10-29 从 tag `v1.0.0` 发布至
 Maven Central。发布时仍开放的门禁项见 CHANGELOG 与 RELEASE_1.0_TODO 的「已知限制」。
 
+## 1.1 稳定性专项开发验证（2026-12-19）
+
+**暂不放行。** 代码 `3225800`，逐项记录见 [1.1 TODO](./RELEASE_1.1_TODO.zh-Hans.md)。本轮只在隔离 Maven 仓库验证。下列结果不覆盖真实读屏和生产设备。
+
+| 范围 | 结果与复跑方式 |
+| --- | --- |
+| Android / iOS | `./gradlew :gearui-kit:testDebugUnitTest` 406/406，`bash scripts/ios_native_tests.sh` 405/405。Android 16 模拟器与 iPhone 17 模拟器均通过草稿恢复流程。最后增加的嵌套焦点归属逻辑只通过了单测。 |
+| API / lint | `./gradlew :gearui-kit:apiCheck :gearui-kit:lintDebug` 成功。与 v1.0.0 快照对照未发现手写 API 删除。对比升级前的 1.1 基线，Android 有 3 个 Compose 合成 getter 更名、5 个无参构造新增，KLib 移除 88 行编译器生成的 stableprop 声明并新增 Input、AutoResizeTextarea、Text 重载。已更新快照。下游须重新编译。Lint 报告 0 错误、3 警告，但日志另有 Kotlin 元数据 2.4.0 与读取器预期 2.2.0 不匹配，仍需升级工具链复核。 |
+| 守卫 | Python 单测 149/149，Token、组件规范生成检查和 `scripts/ci/check_*.sh` 全部通过。 |
+| Web | `:sample:jsApp:jsBrowserDevelopmentExecutableDistribution` 成功。Chrome Headless 156 执行 `:gearui-kit:jsBrowserTest` 时 405 项中 68 项失败。打开 `?route=navigator-v1-demo&theme=light&lang=zh-Hans` 时，Compose 1.7.3 读取首个 Snapshot 即报 TypeError。禁用增量编译可复现。仅在 JS 试用 Runtime 1.8.2 可使该轮单测全过，但 Sample 访问 ProvidedValue 稳定性字段时触发 IrLinkageError，已撤销试验。键盘和焦点不能验收。 |
+| OHOS | `2.0.21-KBA-010` 与 `2.33.1-2.0.21-ohos` 保持不变。Sample 声明 `@kuikly-open/render` 为 `^2.30.0`，本机无 ohpm、hdc 或 DevEco，未验证实际解析版本、HAP 或设备。 |
+
+**下游复验方法。** 用 `./gradlew -Dmaven.repo.local="$repo" -PPOM_VERSION=1.1.0-local.2 :gearui-kit:publishToMavenLocal` 生成制品。隔离副本使用 privchat-app@e2e1320f、privchat-ui@a7f6366，均移除 Kit 的 includeBuild 并显式依赖本地版本。Android 使用相同的 Maven 路径运行 `:androidApp:dependencyInsight --configuration devDebugRuntimeClasspath --dependency com.gearui:gearui-kit` 与 `:androidApp:assembleDevDebug`。iOS 模拟器使用地图模式 none，PulseKit 关闭本地依赖替换以避开本地 neton-io 的 Kotlin 2.5.0 ABI。最终 `1.1.0-local.2` 验证通过，记录如下。
+
+- Android 16 模拟器的 dependencyInsight 命中 `com.gearui:gearui-kit-android:1.1.0-local.2`，KSP 和 APK 构建成功。安装后冷启动到登录页，未使用账号。
+- iPhone 17 模拟器（iOS 27.2）完成 Pod 安装，KuiklyUI 2.33.1 无障碍补丁 6 项测试共 31 个断言通过。分别执行 `:pulsekit:syncFramework`（`-Pnetonstream.local=false`）与 `:privchat:syncFramework`，目标为 iphonesimulator / arm64 / Debug。用已生成的两个框架构建 PrivChat，Xcode 成功，安装后启动并确认进程保持运行。未覆盖真机地图或登录后的业务流程。
+
+**Android 性能采集冒烟。** Android 16 arm64 模拟器，非 debuggable 的 benchmark 包，`CONTENT_RUNS=1 bash scripts/perf/android_perf.sh 2`。修复录制按钮定位和 UI 树读取占用录制窗口的问题后，TTID 两次中位数 3,885 ms，内容首帧单次 5,448 ms，20 次主题切换中位数 693.1 ms，应用内 80 个帧间隔 P95 168.6 ms，gfxinfo 39 帧 P95 350 ms，滚动后 PSS 89,510 KB。并行编译导致宿主重载，未与同机基线比较，不能作为性能达标证据。iOS 性能工具缺 idb，TalkBack 与 VoiceOver 尚未实听。
+
 ## 1.1.0-beta1 候选验收（2026-11-25）
 
 候选库来自 `75fd75c0`，由 `publishToMavenLocal` 写入独立的本地 Maven 仓库。

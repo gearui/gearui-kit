@@ -241,7 +241,24 @@ val LocalOverlayController = staticCompositionLocalOf<OverlayController> {
  * Events originate in component code and are consumed by the Overlay Runtime.
  */
 object OverlayManager {
-    private var controller: OverlayController? = null
+    private var controller by mutableStateOf<OverlayController?>(null)
+
+    // With no scroll-sensitive overlay, snapshotFlow tracks only the binding
+    // and overlay stack. It does not subscribe to changes in the list position.
+    internal suspend fun observeScroll(position: () -> Pair<Int, Int>) {
+        var previous: OverlayController? = null
+        snapshotFlow {
+            controller?.takeIf { host ->
+                host.items.any { it.options.dismissPolicy.scroll && !it.exiting.value }
+            }?.let { it to position() }
+        }.collect { sample ->
+            val host = sample?.first
+            // The first position after attaching a host or opening a dropdown
+            // is the baseline. Only subsequent changes represent movement.
+            if (host != null && host === previous) host.dispatchEvent(OverlayEvent.Scroll)
+            previous = host
+        }
+    }
 
     /**
      * Internal: binds the Controller

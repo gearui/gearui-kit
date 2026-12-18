@@ -1,5 +1,9 @@
 package com.gearui.overlay
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertEquals
@@ -10,6 +14,47 @@ import kotlin.test.assertTrue
  * which overlay, and when and how often the caller hears about it.
  */
 class OverlayContractTest {
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test fun positionIsObservedOnlyWhileADropdownCanDismiss() = runTest {
+        val offset = mutableStateOf(0)
+        var reads = 0
+        var closed = 0
+        fun flush() {
+            Snapshot.sendApplyNotifications()
+            testScheduler.runCurrent()
+        }
+        val job = backgroundScope.launch {
+            OverlayManager.observeScroll { reads++; 0 to offset.value }
+        }
+        try {
+            flush()
+            val (host, modal) = controllerWith(OverlayDismissPolicy.Modal)
+            OverlayManager.bind(host)
+            flush()
+            offset.value++
+            flush()
+            assertEquals(0, reads)
+            repeat(2) { cycle ->
+                host.show(options = OverlayOptions(dismissPolicy = OverlayDismissPolicy.Dropdown),
+                    onDismiss = { closed++ }) {}
+                flush()
+                assertEquals(cycle, closed)
+                offset.value++
+                flush()
+                assertEquals(cycle + 1, closed)
+                flush()
+                val idle = reads
+                offset.value++
+                flush()
+                assertEquals(idle, reads)
+            }
+            assertEquals(0, modal.single())
+        } finally {
+            job.cancel()
+            OverlayManager.unbind()
+        }
+    }
+
     private fun controllerWith(vararg policies: OverlayDismissPolicy): Pair<OverlayController, IntArray> {
         val controller = OverlayController()
         val calls = IntArray(policies.size)

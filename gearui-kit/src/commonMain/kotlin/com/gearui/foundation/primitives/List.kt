@@ -1,8 +1,6 @@
 package com.gearui.foundation.primitives
 
 import com.gearui.foundation.motion.collectIsShownPressedAsState
-import kotlinx.coroutines.flow.drop
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.*
 import com.tencent.kuikly.compose.foundation.layout.*
 import com.tencent.kuikly.compose.foundation.lazy.*
@@ -183,14 +181,8 @@ fun List(
 ) {
     val pressedRow = remember { mutableStateOf(NO_ROW) }
 
-    // Anchored overlays close when the list under them scrolls. This used to poll the
-    // offset every 16 ms for as long as the list was on screen — sixty wake-ups a
-    // second on the main thread for a list that was not moving. The scroll position
-    // is snapshot state, so observe it instead: nothing runs until it changes.
     LaunchedEffect(state) {
-        snapshotFlow { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }
-            .drop(1) // the position the list opened at is not a scroll
-            .collect { OverlayManager.notifyScroll() }
+        OverlayManager.observeScroll { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }
     }
 
     LazyColumn(

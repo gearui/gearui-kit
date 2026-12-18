@@ -19,7 +19,12 @@ Maven Central。发布时仍开放的门禁项见 CHANGELOG 与 RELEASE_1.0_TODO
 | 守卫 | Python 单测 149/149，Token、组件规范生成检查和 `scripts/ci/check_*.sh` 全部通过。 |
 | Web 单测与打包 | Chrome Headless 156 执行 `:gearui-kit:jsBrowserTest` 405/405，无跳过（修复前失败 68 项）。分别运行 `:sample:jsApp:jsBrowserDevelopmentExecutableDistribution`、`:sample:jsBrowserProductionWebpack` 成功。本机因 Node 下载 TLS 失败，使用系统 Node 26、npm 和离线 Gradle 缓存。 |
 | Web 页面 | [复跑命令](../sample/jsApp/README.zh-Hans.md)。开发宿主分别加载开发和生产业务包，草稿 abc 在 390 → 1024 → 390 缩放后保持焦点，可输入至 abcd。Tab 留在确认框内，Escape 保留草稿，放弃后页面只移除一次。BottomSheet → Dialog 两次 Escape 逐层恢复焦点，关闭计数各一次。开发包另通过 ComboBox、Select、Popover 的定位、滚动与回填。 |
-| OHOS | `2.0.21-KBA-010` 与 `2.33.1-2.0.21-ohos` 保持不变。Sample 声明 `@kuikly-open/render` 为 `^2.30.0`。2026-12-19 从 OHPM 获取 latest 为 `2.32.0`，下载 HAR 并通过 dist.integrity 校验，SHA-256 为 `8b64052bc1d413323b91e5f66a824ef9ed0bdf03e520efb657760cd149d0e041`。尚无 ohpm 安装结果。执行 `./gradlew -c settings.ohos.gradle.kts :sample:linkSharedDebugSharedOhosArm64`，Kit 和 Sample Kotlin 编译通过，链接时缺少 DevEco 的 OpenHarmony SDK。未生成可用共享库、HAP，未测真机。 |
+| OHOS | `3b31339` 保留 Kotlin `2.0.21-KBA-010` 和 KuiklyUI `2.33.1-2.0.21-ohos`。ohpm 5.0.2 从 `^2.30.0` 解析并安装 `@kuikly-open/render@2.32.0`。Kotlin 共享库、CMake/Ninja、ArkTS、OpenHarmony 未签名 HAP 均通过。未验证本轮 HarmonyOS 产品构建、签名、安装或运行。 |
+
+**R3 · 2026-12-19 构建证据。** macOS arm64、JDK 17、Node 26、OpenHarmony SDK 26.0.0.38、Hvigor 6.26.22。[环境与命令](../sample/ohosApp/README.zh-Hans.md)。SDK 的 x86_64 Ninja 在本机无法执行，独立工具目录使用 1.12.0 arm64。Kotlin 链接已在 API 20 和 26 分别执行。运行 `scripts/openharmony_sample.sh --offline --max-workers=3`，仅 Gradle 离线，ohpm 访问仓库。一次 libpag 请求重试后成功。临时工程设备类型为 default、tablet、2in1，最低 API 12、目标 API 24。36 个 Hvigor 任务全部执行。保留资源重名、ArkTS 和旧版图片适配接口警告，尚未真机确认影响。
+
+- `sample/build/outputs/openharmony/entry-default-unsigned.hap` 约 76 MiB，本次 SHA-256 为 `47fa3907f8eeb3fffbd544939d39be0fc333cf9ceddf04058e234b766a138b88`。校验 ZIP、bundleName、modules.abc、两份图片、六个 arm64 ELF 和本地 libshared.so 一致性。Python 测试 154/154，含 5 项 HAP 检查。
+- `hdc list targets` 为 `[Empty]`。R4 复查时 adb 无设备，Xcode 列出的 iPhone 离线。无同机 Release 性能和读屏实听证据，R5 暂不放行。
 
 **S1 · PrivChat 编辑页。** GearUI `c0908a4`，Android 16 arm64 只读模拟器，1080 × 2400、420 dpi。使用 privchat-app@a4410d19 的临时副本，DevDebug 直接依赖本地 Kit。在测试入口用 `PrivChatRouteHost` 推入 `WorkspaceRoute.ProjectEdit("42")`，通过 `WorkspaceRouteContent` 渲染原项目编辑页。测试用户和 transport 使用本地数据，只接受 GET /workspace/project/get/42（可编辑、版本 1、名称 Alpha）。未改动 ProjectEditorPage、草稿、退出决策或确认回调。未使用线上登录、保存或真实项目。
 

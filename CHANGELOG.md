@@ -5,6 +5,9 @@
 Main is `1.1.0-beta1` (not published; consumed from source). The latest release on Maven
 Central is 1.0.0.
 
+- **OpenHarmony** — added an isolated [SDK 26 sample build](./sample/ohosApp/README.md#openharmony-cli-build)
+  and checks for the packaged Kotlin library, native dependencies, assets and
+  ArkTS bytecode. The debug HAP is unsigned and has no device runtime evidence.
 - **Editing** — prevent keystrokes from changing the page's Input or Textarea
   while a modal that dismisses the keyboard is open. Cancelling a swipe exit
   preserves the draft and allows editing to resume.

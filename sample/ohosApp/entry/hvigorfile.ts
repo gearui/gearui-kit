@@ -19,7 +19,7 @@ export default {
  *
  * Both files come from the ohos configuration of the Gradle build, which is
  * separate because the KuiklyUI artifacts carrying ohosArm64 are published
- * against Kotlin 2.0.21-KBA-010 rather than the 2.1.21 the rest of the build
+ * against Kotlin 2.0.21-KBA-010 rather than the 2.4.21 the rest of the build
  * uses.
  */
 function requireKotlinArtifacts(): HvigorPlugin {
@@ -60,15 +60,7 @@ function requireKotlinArtifacts(): HvigorPlugin {
   }
 }
 
-/**
- * Stages the image assets the sample loads at runtime.
- *
- * Two source directories, matching what the other hosts do — the iOS pod
- * resources sync and the web bundle both take gearui-kit's icons plus the
- * sample's own files. Icons are loaded through coil3 from
- * `assets://icons/<name>.png`, so a missing directory shows as correctly sized
- * blank boxes rather than an error.
- */
+// Kit icons are vectors. Only the sample ships file-backed images.
 function copySampleAssets(): HvigorPlugin {
   return {
     pluginId: 'gearuiCopySampleAssets',
@@ -77,22 +69,13 @@ function copySampleAssets(): HvigorPlugin {
         name: 'gearui_copy_assets',
         run: () => {
           const entryDir = node.getNodePath();
-          const repoRoot = path.join(entryDir, '..', '..', '..');
-          const sources = [
-            path.join(repoRoot, 'gearui-kit', 'src', 'commonMain', 'assets'),
-            path.join(repoRoot, 'sample', 'src', 'commonMain', 'assets'),
-          ];
+          const sourceDir = path.join(entryDir, '..', '..', 'src', 'commonMain', 'assets');
           const destDir = path.join(
             entryDir, 'build', 'default', 'intermediates', 'res', 'default', 'resources', 'resfile');
 
           fs.mkdirSync(destDir, { recursive: true });
-          for (const sourceDir of sources) {
-            if (!fs.existsSync(sourceDir)) {
-              throw new Error(`assets directory not found: ${sourceDir}`);
-            }
-            fs.cpSync(sourceDir, destDir, { recursive: true, force: true });
-            console.log(`assets copied: ${sourceDir} -> ${destDir}`);
-          }
+          fs.cpSync(sourceDir, destDir, { recursive: true, force: true });
+          console.log(`assets copied: ${sourceDir} -> ${destDir}`);
         },
         dependencies: [`default@CompileResource`],
         postDependencies: [`default@CompileArkTS`]

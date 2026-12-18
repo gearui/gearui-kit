@@ -4,7 +4,7 @@
 
 加载 sample 的 Kotlin/Native 共享库的 DevEco Studio 工程，改编自 KuiklyUI 仓库的 `ohosApp`。
 
-> **状态：能构建，尚未跑起来。** `entry-default-unsigned.hap`（64MB）已经全链路产出
+> **状态：能构建，尚未跑起来。** `entry-default-unsigned.hap`已经全链路产出
 > ——Kotlin/Native → CMake NAPI 胶水 → ArkTS → HAP——里面 `libshared.so` 与
 > `libkuikly_entry.so` 都在。**没做到的是装上去并启动**：那需要模拟器镜像和已签名的 HAP，
 > 两者都要华为开发者账号（见[运行](#运行)）。所以 Compose 界面在鸿蒙上**从未被看见渲染过**。
@@ -28,13 +28,24 @@ sample/build.ohos.gradle.kts    产出 libshared.so
 sample 源码需要的任何东西，**两个构建文件里都得有**。这正是两者漂移的方式——所以生成
 `SampleBuildInfo` 的逻辑放在 `gradle/sample-build-info.gradle.kts`，两边各自 apply。
 
-## 构建
+## OpenHarmony 命令行构建
+
+在仓库根目录执行 `scripts/openharmony_sample.sh`。脚本在临时副本中使用 OpenHarmony SDK 26、modelVersion 6.0.0 和 default/tablet/2in1，沿用最低 API 12、目标 API 24。原工程保留 HarmonyOS 配置。脚本验证 ZIP、应用标识、ArkTS 字节码、示例图片和六个 arm64 库，并逐字节核对本地 libshared.so。输出为 `sample/build/outputs/openharmony/entry-default-unsigned.hap`，尚未签名。
+
+在 macOS arm64 上使用 JDK 17、Node 26、Python 3 和以下工具。工具根目录默认为 `~/Library/Caches/GearUI/openharmony-26`，可用 `GEARUI_OHOS_TOOLS` 修改。
+
+- `sdk/26.0.0` 包含 native、ets、js、previewer、toolchains。通过官方 SDK 管理工具接受许可。可用 `OHOS_BASE_SDK_HOME` 指向版本目录的父目录。SDK 26.0.0.38 的 Mac M1 包中 Ninja 为 x86_64，本次在独立缓存中使用 SDK 6.0.0.47 的 arm64 Ninja 1.12.0。
+- `ohpm/bin/ohpm` 或 PATH 中的 ohpm（实测 5.0.2）。本次实际解析 render 2.32.0。
+- 在工具根目录下的 `cli` 创建 npm 工程，在其 `.npmrc` 中配置 `@ohos:registry=https://repo.harmonyos.com/npm/`，执行 `npm install @ohos/hvigor@6.26.22 @ohos/hvigor-ohos-plugin@6.26.22`。已有安装可用 `HVIGOR_JS` 指向 `@ohos/hvigor/bin/hvigor.js` 的绝对路径。
+
+## DevEco 构建
 
 ```bash
 # 1. Kotlin/Native 共享库（在仓库根目录）
 ./gradlew -c settings.ohos.gradle.kts :sample:linkSharedDebugSharedOhosArm64
 
 # 2. 把 ArkTS 宿主需要的两个产物拷过去
+mkdir -p sample/ohosApp/entry/libs/arm64-v8a sample/ohosApp/entry/src/main/cpp/thirdparty/biz_entry
 cp sample/build/bin/ohosArm64/sharedDebugShared/libshared.so \
    sample/ohosApp/entry/libs/arm64-v8a/
 cp sample/build/bin/ohosArm64/sharedDebugShared/libshared_api.h \
@@ -107,9 +118,7 @@ fake-IP。如果改不了，用 `./fetch-deps.sh`：它通过 DoH 解析 CDN 真
   拉一个预编译的 so。那对他们的 demo 是对的，在这里很危险：下载的是**他们 demo 的二进制**，
   于是本地没构建时会静默产出一个能启动、能渲染、但根本不是本 sample 的 App。现在改为直接
   报错并给出构建命令。
-- **修了同一文件里的资源路径。** 它从 `../../demo/src/commonMain/assets` 拷（KuiklyUI 的目录
-  约定）。现在同时取 gearui-kit 的图标和 sample 自己的文件，与 iOS 的 pod 资源同步、Web 的
-  bundle 打包保持一致。
+- 资源任务读取 `sample/src/commonMain/assets`。Kit 使用矢量图标，无需独立图标目录。
 - **删掉 `CrashReport`。** 它 import 了本项目没有的 `../../ts-api/provider`，而且那是 Bugly
   崩溃上报，sample 没有理由带。`bugly` 依赖一并移除。
 - 删除 `publish.sh`——它发布的是 KuiklyUI 自己的 ohpm 包。
@@ -122,5 +131,5 @@ fake-IP。如果改不了，用 `./fetch-deps.sh`：它通过 DoH 解析 CDN 真
 
 - App 从未启动过，所以鸿蒙上**关于 UI 的一切都未经验证**。Web 那次需要一处平台特定修复
   （宿主的 UMD wrapper）才跑通，鸿蒙还没有经过等价的排查。
-- HAP 有 64MB，因为 `libshared.so` 是带完整调试信息的 57MB debug 产物。release 构建
+- HAP 有 76 MiB，因为 `libshared.so` 是带完整调试信息的 67 MiB debug 产物。release 构建
   （`linkSharedReleaseSharedOhosArm64`）尚未尝试。

@@ -5,7 +5,7 @@
 DevEco Studio project that loads the sample's Kotlin/Native shared library,
 adapted from the KuiklyUI repository's `ohosApp`.
 
-> **Status: builds, not yet run.** `entry-default-unsigned.hap` (64MB) is
+> **Status: builds, not yet run.** `entry-default-unsigned.hap` is
 > produced end to end — Kotlin/Native → CMake NAPI glue → ArkTS → HAP — and
 > contains both `libshared.so` and `libkuikly_entry.so`. What has *not* happened
 > is installing and launching it: that needs an emulator image and a signed HAP,
@@ -34,13 +34,24 @@ Anything the sample's sources need must exist in **both** build files. That is
 how the two drift apart, which is why the generated `SampleBuildInfo` lives in
 `gradle/sample-build-info.gradle.kts` and is applied by each.
 
-## Building
+## OpenHarmony CLI build
+
+Run `scripts/openharmony_sample.sh` at the repository root. It stages an OpenHarmony SDK 26 project with modelVersion 6.0.0 and default/tablet/2in1 devices, retaining minimum API 12 and target API 24. The HarmonyOS project stays intact. The script checks the ZIP, bundle name, ArkTS bytecode, sample images and six arm64 libraries, then compares the packaged libshared.so with the local build byte for byte. Output is `sample/build/outputs/openharmony/entry-default-unsigned.hap`.
+
+Tested on macOS arm64 with JDK 17, Node 26 and Python 3. Set `GEARUI_OHOS_TOOLS` to override the default tool directory `~/Library/Caches/GearUI/openharmony-26`.
+
+- Install native, ets, js, previewer and toolchains under `sdk/26.0.0` and accept the license through the official SDK manager. `OHOS_BASE_SDK_HOME` overrides the parent of the version directory. The Mac M1 SDK 26.0.0.38 archive shipped an x86_64 Ninja. The test used arm64 Ninja 1.12.0 from SDK 6.0.0.47 in an isolated cache.
+- Provide `ohpm/bin/ohpm` or ohpm on PATH. Version 5.0.2 resolved render 2.32.0.
+- Create an npm project under `cli` in the tool directory. Add `@ohos:registry=https://repo.harmonyos.com/npm/` to its `.npmrc` and run `npm install @ohos/hvigor@6.26.22 @ohos/hvigor-ohos-plugin@6.26.22`. For an existing install, point `HVIGOR_JS` at the absolute path of `@ohos/hvigor/bin/hvigor.js`.
+
+## DevEco build
 
 ```bash
 # 1. Kotlin/Native shared library (from the repository root)
 ./gradlew -c settings.ohos.gradle.kts :sample:linkSharedDebugSharedOhosArm64
 
 # 2. Copy the two artifacts the ArkTS host expects
+mkdir -p sample/ohosApp/entry/libs/arm64-v8a sample/ohosApp/entry/src/main/cpp/thirdparty/biz_entry
 cp sample/build/bin/ohosArm64/sharedDebugShared/libshared.so \
    sample/ohosApp/entry/libs/arm64-v8a/
 cp sample/build/bin/ohosArm64/sharedDebugShared/libshared_api.h \
@@ -124,10 +135,7 @@ versions.
   right for their demo and dangerous here: the download is *their* demo binary,
   so a missing local build would silently produce an app that launches, renders,
   and is not this sample at all. It now fails with instructions instead.
-- **Fixed the asset paths in the same file.** It copied from
-  `../../demo/src/commonMain/assets` (KuiklyUI's layout). It now takes both
-  gearui-kit's icons and the sample's own files, matching what the iOS pod
-  resources sync and the web bundle do.
+- Resource staging reads `sample/src/commonMain/assets`. Kit icons are vectors.
 - **Deleted `CrashReport`.** It imported `../../ts-api/provider`, which is not
   part of this project, and it is Bugly crash reporting the sample has no reason
   to ship. The `bugly` dependency went with it.
@@ -143,5 +151,5 @@ versions.
 - The app has never been launched, so **nothing about the UI is verified** on
   HarmonyOS. Web needed one platform-specific fix (the host's UMD wrapper)
   before it rendered; HarmonyOS has had no equivalent shakedown.
-- The HAP is 64MB because `libshared.so` is a 57MB debug binary with full debug
+- The HAP is 76 MiB because `libshared.so` is a 67 MiB debug binary with full debug
   info. A release build (`linkSharedReleaseSharedOhosArm64`) has not been tried.

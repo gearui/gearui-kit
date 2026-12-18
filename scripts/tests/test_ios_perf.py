@@ -34,3 +34,31 @@ class PerformanceTest(unittest.TestCase):
             probe_summary(LOG, 3, 1024)
         with self.assertRaises(ValueError):
             probe_summary(LOG, 2, None)
+
+    def test_external_probe_rejects_relaunch_and_missing_marks(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from perf import ios_perf
+
+        def xcode(cmd, **kwargs):
+            if "test-without-building" in cmd:
+                self.assertEqual(kwargs["env"]["TEST_RUNNER_GEARUI_ATTACH"], "1")
+                kwargs["stdout"].write(mark)
+
+        for executable, mark, expected in [
+            ("", LOG, RuntimeError),
+            ("/other.app/Sample", LOG, RuntimeError),
+            ("/Sample.app/Sample", "", ValueError),
+            ("/Sample.app/Sample", LOG, ValueError),
+            ("/Sample.app/Sample", LOG.splitlines()[1], None),
+        ]:
+            with self.subTest(executable=executable, mark=mark), TemporaryDirectory() as directory, \
+                    patch.object(ios_perf.subprocess, "run", side_effect=xcode), \
+                    patch.object(ios_perf.time, "sleep"), \
+                    patch.object(ios_perf, "run", side_effect=["/Sample.app", "sample: 42", executable]):
+                if expected:
+                    with self.assertRaises(expected):
+                        ios_perf.xctest(Path(directory), "sim", 1, external=True)
+                else:
+                    data = ios_perf.xctest(Path(directory), "sim", 1, external=True)
+                    self.assertEqual(data["startup_content"]["samples_ms"], [350])

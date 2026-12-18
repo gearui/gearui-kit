@@ -15,9 +15,18 @@ final class SamplePerformanceTests: XCTestCase {
             XCTAssertTrue(result.waitForExistence(timeout: timeout), prefix)
             return result
         }
+        // simctl starts the app before the test runner. Never relaunch it
+        // here: that would include XCTest setup in process-to-page timing.
+        let attach = ProcessInfo.processInfo.environment["GEARUI_ATTACH"] == "1"
         for _ in 0..<runs {
-            app.terminate()
-            app.launch()
+            if attach {
+                XCTAssertEqual(runs, 1)
+                XCTAssertNotEqual(app.state, .notRunning)
+                app.activate()
+            } else {
+                app.terminate()
+                app.launch()
+            }
             let search = app.textFields.firstMatch
             XCTAssertTrue(search.waitForExistence(timeout: 20))
             search.tap()
@@ -27,6 +36,7 @@ final class SamplePerformanceTests: XCTestCase {
             print("GEARUI|\(startup.label)")
         }
 
+        if attach { return }
         find("运行主题切换测试").tap()
         let theme = find("PERF theme n=20 ", timeout: 60)
         print("GEARUI|\(theme.label)")

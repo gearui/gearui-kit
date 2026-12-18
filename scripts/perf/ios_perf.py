@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Measure the sample's performance budgets on an iOS simulator.
 
-    python3 scripts/perf/ios_perf.py <simulator-udid> [--runs 5] [--xctest]
+    python3 scripts/perf/ios_perf.py <simulator-udid> [--runs 5] [--xctest | --simctl-startup]
 
-With --xctest, use Xcode and xcodegen instead of idb. Install the Release
+With --simctl-startup, launch outside XCTest and attach only to read each
+cold startup mark. With --xctest, measure the full page under XCTest.
+Both modes use Xcode and xcodegen instead of idb. Install the Release
 sample first. host_rss_kb is the last observed simulator process RSS on the
 Mac during the test, not the physical footprint on an iPhone.
 
@@ -205,17 +207,43 @@ def frames_summary(line):
             "max_ms": parse(line, "max"), "janky_pct": parse(line, "janky"), "raw": line}
 
 
-def xctest(root, udid, runs):
+def xctest(root, udid, runs, external=False):
     project = root / "sample/iosApp/AccessibilityAudit"
     app = run("xcrun", "simctl", "get_app_container", udid, APP, "app").strip()
     subprocess.run(["xcodegen", "generate", "--quiet"], cwd=project, check=True)
-    cmd = ["xcodebuild", "test", "-project", "GearUIAccessibilityAudit.xcodeproj",
-           "-scheme", "AuditUITests", "-destination", f"id={udid}",
-           "-derivedDataPath", str(root / ".build/DerivedData-perf"),
-           "-parallel-testing-enabled", "NO",
+    options = ["-project", "GearUIAccessibilityAudit.xcodeproj",
+               "-scheme", "AuditUITests", "-destination", f"id={udid}",
+               "-derivedDataPath", str(root / ".build/DerivedData-perf"),
+               "-parallel-testing-enabled", "NO"]
+    action = "test-without-building" if external else "test"
+    cmd = ["xcodebuild", action, *options,
            "-only-testing:AuditUITests/SamplePerformanceTests/testPerformancePage"]
     log = root / "build/ios-perf.log"
     log.parent.mkdir(exist_ok=True)
+    if external:
+        lines = []
+        with log.open("w") as output:
+            build = ["xcodebuild", "build-for-testing", *options]
+            subprocess.run(build, cwd=project, stdout=output, stderr=subprocess.STDOUT, check=True)
+        for i in range(runs):
+            launch = run("xcrun", "simctl", "launch", "--terminate-running-process",
+                         udid, APP, "-theme", "light", "-lang", "zh-Hans")
+            pid = int(launch.rsplit(":", 1)[1].strip())
+            time.sleep(3)
+            trial = log.with_name(f"ios-startup-{i}.log")
+            with trial.open("w") as output:
+                subprocess.run(cmd, cwd=project, stdout=output, stderr=subprocess.STDOUT, check=True,
+                               env=dict(os.environ, TEST_RUNNER_GEARUI_PERF_RUNS="1",
+                                        TEST_RUNNER_GEARUI_ATTACH="1"))
+            executable = run("ps", "-p", str(pid), "-o", "comm=", check=False).strip()
+            if not executable.startswith(app + "/"):
+                raise RuntimeError(f"Original process did not survive the probe, see {trial}")
+            marks = re.findall(r"GEARUI[|](PERF startup .+)", trial.read_text())
+            if len(marks) != 1:
+                raise ValueError(f"Expected one startup mark, see {trial}")
+            lines.extend(marks)
+        return {"launch": "simctl", "startup_content": startup_summary(lines, runs)}
+
     rss = None
     with log.open("w") as output, subprocess.Popen(
             cmd, cwd=project, stdout=output, stderr=subprocess.STDOUT,
@@ -247,7 +275,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("udid")
     parser.add_argument("--runs", type=int, default=5)
-    parser.add_argument("--xctest", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--xctest", action="store_true")
+    mode.add_argument("--simctl-startup", action="store_true")
     parser.add_argument("--sample-sha", help="Source revision of the installed sample (default: checkout HEAD)")
     args = parser.parse_args()
     if args.runs < 1:
@@ -256,8 +286,8 @@ def main():
     result = {"platform": "ios-simulator", "udid": args.udid,
               "sha": args.sample_sha or run("git", "-C", root, "rev-parse", "HEAD").strip(),
               "host_load_before": os.getloadavg()}
-    if args.xctest:
-        result.update(xctest(root, args.udid, args.runs))
+    if args.xctest or args.simctl_startup:
+        result.update(xctest(root, args.udid, args.runs, args.simctl_startup))
     else:
         sim = Sim(args.udid)
         result["startup_content"] = startup(sim, args.runs)

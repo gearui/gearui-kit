@@ -103,7 +103,10 @@ tap_text() {
 
 # ---- open the Performance page -------------------------------------------------
 open_perf() {
-  adb shell am force-stop "$PKG"; adb shell am start -W -n "$PKG/$ACT" >/dev/null; sleep 3
+  adb shell am force-stop "$PKG"
+  launch=$(adb shell am start -W -n "$PKG/$ACT" | tr -d '\r' | awk -F': ' '/^TotalTime/ {print $2}')
+  [[ "$launch" =~ ^[1-9][0-9]*$ ]] || { echo "missing TotalTime for content launch" >&2; exit 1; }
+  sleep 3
   tap_text "搜索组件名称" "Search"
   sleep 1; adb shell input text Performance; sleep 2
   tap_text "Performance," "性能基准"
@@ -114,7 +117,7 @@ open_perf() {
 # am start -W stops at the activity's first frame, which can still be empty; the
 # in-app mark runs to the first frame of the home screen's content. One cold start
 # per run, read back from the Performance page.
-contents=(); pages=()
+contents=(); pages=(); timings=()
 for _ in $(seq 1 "$CONTENT_RUNS"); do
   open_perf
   line=$(wait_text "PERF startup" "n/a" 10 || true)
@@ -124,9 +127,20 @@ for _ in $(seq 1 "$CONTENT_RUNS"); do
     exit 1
   fi
   contents+=("$v"); pages+=("$p")
+  timings+=("$launch" "$p" "$v")
 done
 page=$(python3 -c 'import statistics,sys; print(statistics.median(map(int,sys.argv[1:])))' "${pages[@]}")
 content=$(summary "${contents[@]}")
+# TotalTime is measured by ActivityManager. Only subtract the two process-relative marks.
+paired=$(python3 - "${timings[@]}" <<'PYTHON'
+import json, statistics, sys
+values = iter(map(int, sys.argv[1:]))
+runs = [dict(ttid_ms=t, page_ms=p, content_ms=c, page_to_content_ms=c-p)
+        for t, p, c in zip(values, values, values)]
+print(json.dumps(dict(samples=runs, page_to_content_median_ms=statistics.median(
+    row["page_to_content_ms"] for row in runs))))
+PYTHON
+)
 
 # The last cold start already left the Performance page open.
 
@@ -160,19 +174,32 @@ if (( y <= H/8 || y >= H*3/5 )); then
   echo "recorder outside the usable scroll area: $c" >&2
   exit 1
 fi
+# Reverse flings at row zero can hand the gesture to the enclosing page.
+# Drive forward only and verify that the nested list actually advanced.
+first_contact() {
+  local label
+  label=$(wait_text "联系人 " "…" 15) || return 1
+  [[ "$label" =~ ^联系人[[:space:]]+([0-9]+) ]] || return 1
+  echo "${BASH_REMATCH[1]}"
+}
+first=$(first_contact) || { echo "contact list not visible" >&2; exit 1; }
 adb shell dumpsys gfxinfo "$PKG" reset >/dev/null
 adb shell input tap $c
 list_y=$((y + H/4))
-end=$((SECONDS+5)); down=1
-while [ $SECONDS -lt $end ]; do
-  if [ $down = 1 ]; then adb shell input swipe $((W/2)) $((list_y+H/8)) $((W/2)) $((list_y-H/8)) 60
-  else adb shell input swipe $((W/2)) $((list_y-H/8)) $((W/2)) $((list_y+H/8)) 60; fi
-  down=$((1-down))
-done
+python3 - "$((W/2))" "$((list_y+H/8))" "$((list_y-H/8))" <<'PYTHON'
+import subprocess, sys, time
+x, low, high = sys.argv[1:]
+end = time.monotonic() + 5
+while time.monotonic() < end:
+    subprocess.run(["adb", "shell", "input", "swipe", x, low, x, high, "60"], check=True)
+PYTHON
 gfx=$(adb shell dumpsys gfxinfo "$PKG" | tr -d '\r')
 frames=$(wait_text "PERF frames n=" "too few" 30) || { echo "no usable frame recording" >&2; exit 1; }
 pss=$(adb shell dumpsys meminfo "$PKG" | awk '/TOTAL PSS:/ {print $3; exit}')
 [[ "$pss" =~ ^[1-9][0-9]*$ ]] || { echo "missing PSS" >&2; exit 1; }
+
+last=$(first_contact) || { echo "contact list left the viewport" >&2; exit 1; }
+(( last > first )) || { echo "contact list did not advance" >&2; exit 1; }
 
 total=$(echo "$gfx" | awk -F': ' '/Total frames rendered/ {print $2; exit}')
 janky=$(echo "$gfx" | awk -F': ' '/Janky frames:/ {print $2; exit}')
@@ -186,6 +213,17 @@ if [[ ! "$total" =~ ^[1-9][0-9]*$ || -z "$janky" || -z "$p95" ]]; then
   exit 1
 fi
 
+# These counters can overlap. Some Android versions omit individual counters.
+counters=$(python3 -c '
+import json, re, sys
+report = sys.stdin.read()
+def count(label):
+    hit = re.search(r"^Number " + label + r": (\d+)", report, re.M)
+    return int(hit[1]) if hit else None
+print(json.dumps(dict(slow_ui=count("Slow UI thread"), slow_upload=count("Slow bitmap uploads"),
+                      slow_draw=count("Slow issue draw commands"), missed_vsync=count("Missed Vsync"),
+                      missed_deadline=count("Frame deadline missed"))))
+' <<< "$gfx")
 model=$(adb shell getprop ro.product.model | tr -d '\r')
 release=$(adb shell getprop ro.build.version.release | tr -d '\r')
 debuggable=$(adb shell dumpsys package "$PKG" | tr -d '\r' | grep 'DEBUGGABLE' >/dev/null && echo true || echo false)
@@ -198,10 +236,12 @@ cat <<JSON
   "debuggable_build": $debuggable,
   "cold_start_ttid": $cold,
   "startup_content": $content,
+  "paired_startup": $paired,
   "startup_page_created_median_ms": $page,
   "theme": "$theme",
   "post_scroll_pss_kb": $pss,
-  "gfxinfo": {"total_frames": "$total", "janky": "$janky", "p50": "$p50", "p90": "$p90", "p95": "$p95", "p99": "$p99"},
+  "gfxinfo": {"counters": $counters, "total_frames": "$total", "janky": "$janky", "p50": "$p50", "p90": "$p90", "p95": "$p95", "p99": "$p99"},
+  "scroll": {"first_visible_before": $first, "first_visible_after": $last},
   "frames": "$frames"
 }
 JSON

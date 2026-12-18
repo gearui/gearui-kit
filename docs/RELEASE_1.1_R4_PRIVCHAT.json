@@ -1,0 +1,748 @@
+{
+  "date": "2026-12-19",
+  "gearui": "0cfd014",
+  "privchat_ui": "5cea149",
+  "sdk": "76109ae",
+  "app": {
+    "before": "a4410d19",
+    "after": "d41c1e28",
+    "harness": "591a7a2e",
+    "instructions": "privchat-app/scripts/verification/README-android-shadow.md",
+    "debug_only": "bad3db23"
+  },
+  "apk_sha256": {
+    "before": "e35c86c77b619237d7583221124b351a6a5fe01b418702c47d7490706fb2a475",
+    "after": "c2ca80f34626e6e17642db4910af4ceb7d7a320a44f2a330df7101144de52ae9",
+    "bench": "d8675ee64a897241b343bba4167b2c6877401c5add2e83367bb94155d0d26425",
+    "debug_only": "352a522e8b984d20b76c4642e39264a7ad3a3d052415428238a62b2e6f6927aa"
+  },
+  "device": "Android 16 API 36 arm64 read-only AVD, GPU host, 1080x1700 420 dpi, light, zh-CN, Apple M1 Max",
+  "method": "4 swipe pairs per trace. P95 nearest rank, pooled frames, SF end intervals within runs only. Convex ops are RenderThread Skia slices per frame. Memory in KiB, sampled once per minute, then 30s idle. Graphics=0 does not measure GPU storage. All duration means including slowest_5pct are in ms. Slowest group uses the 34 longest app durations per 675 frames.",
+  "normal": {
+    "scene": "LocalDebug, Me > Settings, same AVD, before then after, second AVD scrolling concurrently. Different process warmup. Debug diagnostic only.",
+    "traces": {
+      "before": {
+        "runs": [
+          {
+            "name": "r46orig1",
+            "frames": 185,
+            "app_p95_ms": 10.071,
+            "sf_interval_p95_ms": 30.401,
+            "convex_ops": 13.589,
+            "missed": 2,
+            "stuffed": 4,
+            "cpu_ms": 4.255,
+            "flush_ms": 2.546,
+            "dequeue_blocked_ms": 0.245
+          },
+          {
+            "name": "r46orig2",
+            "frames": 189,
+            "app_p95_ms": 10.445,
+            "sf_interval_p95_ms": 26.975,
+            "convex_ops": 13.503,
+            "missed": 2,
+            "stuffed": 8,
+            "cpu_ms": 4.581,
+            "flush_ms": 3.04,
+            "dequeue_blocked_ms": 0.455
+          }
+        ],
+        "frames": 374,
+        "app_p95_ms": 10.076,
+        "sf_interval_p95_ms": 30.401,
+        "convex_ops": 13.545,
+        "missed": 4,
+        "stuffed": 12
+      },
+      "after": {
+        "runs": [
+          {
+            "name": "r46new1",
+            "frames": 192,
+            "app_p95_ms": 7.287,
+            "sf_interval_p95_ms": 20.609,
+            "convex_ops": 3.99,
+            "missed": 0,
+            "stuffed": 0,
+            "cpu_ms": 2.747,
+            "flush_ms": 1.212,
+            "dequeue_blocked_ms": 0.0
+          },
+          {
+            "name": "r46new2",
+            "frames": 193,
+            "app_p95_ms": 8.326,
+            "sf_interval_p95_ms": 37.409,
+            "convex_ops": 3.43,
+            "missed": 2,
+            "stuffed": 3,
+            "cpu_ms": 3.136,
+            "flush_ms": 1.517,
+            "dequeue_blocked_ms": 0.018
+          }
+        ],
+        "frames": 385,
+        "app_p95_ms": 7.399,
+        "sf_interval_p95_ms": 29.229,
+        "convex_ops": 3.709,
+        "missed": 2,
+        "stuffed": 3
+      }
+    },
+    "memory": {
+      "before": [
+        {
+          "phase": "start",
+          "elapsed_s": 0.2,
+          "pairs": 0,
+          "top_y": 1292,
+          "bottom_y": null,
+          "pss_kib": 214401,
+          "native_kib": 47620,
+          "java_kib": 29700,
+          "graphics_kib": 0
+        },
+        {
+          "phase": "scroll",
+          "elapsed_s": 65.9,
+          "pairs": 51,
+          "top_y": 1292,
+          "bottom_y": 404,
+          "pss_kib": 216546,
+          "native_kib": 47720,
+          "java_kib": 25872,
+          "graphics_kib": 0
+        },
+        {
+          "phase": "scroll",
+          "elapsed_s": 125.3,
+          "pairs": 97,
+          "top_y": 1292,
+          "bottom_y": 404,
+          "pss_kib": 220051,
+          "native_kib": 47744,
+          "java_kib": 29400,
+          "graphics_kib": 0
+        },
+        {
+          "phase": "scroll",
+          "elapsed_s": 184.3,
+          "pairs": 143,
+          "top_y": 1292,
+          "bottom_y": 404,
+          "pss_kib": 219017,
+          "native_kib": 47844,
+          "java_kib": 28308,
+          "graphics_kib": 0
+        },
+        {
+          "phase": "scroll",
+          "elapsed_s": 243.6,
+          "pairs": 189,
+          "top_y": 1292,
+          "bottom_y": 404,
+          "pss_kib": 219546,
+          "native_kib": 47892,
+          "java_kib": 28668,
+          "graphics_kib": 0
+        },
+        {
+          "phase": "scroll",
+          "elapsed_s": 302.7,
+          "pairs": 235,
+          "top_y": 1292,
+          "bottom_y": 404,
+          "pss_kib": 219498,
+          "native_kib": 47788,
+          "java_kib": 28652,
+          "graphics_kib": 0
+        },
+        {
+          "phase": "idle",
+          "elapsed_s": 332.9,
+          "pairs": 235,
+          "top_y": 1292,
+          "bottom_y": null,
+          "pss_kib": 218926,
+          "native_kib": 47840,
+          "java_kib": 28244,
+          "graphics_kib": 0
+        }
+      ],
+      "after": [
+        {
+          "phase": "start",
+          "elapsed_s": 0.2,
+          "pairs": 0,
+          "top_y": 1292,
+          "bottom_y": null,
+          "pss_kib": 255286,
+          "native_kib": 65500,
+          "java_kib": 52928,
+          "graphics_kib": 0
+        },
+        {
+          "phase": "scroll",
+          "elapsed_s": 65.2,
+          "pairs": 51,
+          "top_y": 1292,
+          "bottom_y": 404,
+          "pss_kib": 215286,
+          "native_kib": 48068,
+          "java_kib": 24720,
+          "graphics_kib": 0
+        },
+        {
+          "phase": "scroll",
+          "elapsed_s": 124.4,
+          "pairs": 97,
+          "top_y": 1292,
+          "bottom_y": 404,
+          "pss_kib": 218840,
+          "native_kib": 48084,
+          "java_kib": 28584,
+          "graphics_kib": 0
+        },
+        {
+          "phase": "scroll",
+          "elapsed_s": 183.7,
+          "pairs": 143,
+          "top_y": 1292,
+          "bottom_y": 404,
+          "pss_kib": 218103,
+          "native_kib": 48116,
+          "java_kib": 27656,
+          "graphics_kib": 0
+        },
+        {
+          "phase": "scroll",
+          "elapsed_s": 242.8,
+          "pairs": 189,
+          "top_y": 1292,
+          "bottom_y": 404,
+          "pss_kib": 218774,
+          "native_kib": 48144,
+          "java_kib": 28240,
+          "graphics_kib": 0
+        },
+        {
+          "phase": "scroll",
+          "elapsed_s": 301.9,
+          "pairs": 235,
+          "top_y": 1292,
+          "bottom_y": 404,
+          "pss_kib": 218813,
+          "native_kib": 48148,
+          "java_kib": 28192,
+          "graphics_kib": 0
+        },
+        {
+          "phase": "idle",
+          "elapsed_s": 332.0,
+          "pairs": 235,
+          "top_y": 1292,
+          "bottom_y": null,
+          "pss_kib": 218689,
+          "native_kib": 48152,
+          "java_kib": 28208,
+          "graphics_kib": 0
+        }
+      ]
+    },
+    "cold_navigation": {
+      "method": "Second AVD after probe, localDebug install then launch Me > Settings, no 5 min warmup. Order guard, baseline, guard. Diagnostic only.",
+      "guard": {
+        "runs": [
+          {
+            "name": "r46guard",
+            "frames": 148,
+            "app_p95_ms": 41.479,
+            "sf_interval_p95_ms": 55.641,
+            "convex_ops": 4.622,
+            "missed": 35,
+            "stuffed": 98,
+            "cpu_ms": 8.297,
+            "flush_ms": 5.218,
+            "dequeue_blocked_ms": 5.018
+          }
+        ],
+        "frames": 148,
+        "app_p95_ms": 41.479,
+        "sf_interval_p95_ms": 55.641,
+        "convex_ops": 4.622,
+        "missed": 35,
+        "stuffed": 98
+      },
+      "coldBase": {
+        "runs": [
+          {
+            "name": "r46coldBase",
+            "frames": 167,
+            "app_p95_ms": 49.942,
+            "sf_interval_p95_ms": 102.401,
+            "convex_ops": 13.581,
+            "missed": 24,
+            "stuffed": 115,
+            "cpu_ms": 9.619,
+            "flush_ms": 8.101,
+            "dequeue_blocked_ms": 4.87
+          }
+        ],
+        "frames": 167,
+        "app_p95_ms": 49.942,
+        "sf_interval_p95_ms": 102.401,
+        "convex_ops": 13.581,
+        "missed": 24,
+        "stuffed": 115
+      },
+      "coldGuard": {
+        "runs": [
+          {
+            "name": "r46coldGuard",
+            "frames": 190,
+            "app_p95_ms": 11.601,
+            "sf_interval_p95_ms": 20.995,
+            "convex_ops": 4,
+            "missed": 1,
+            "stuffed": 2,
+            "cpu_ms": 3.199,
+            "flush_ms": 1.557,
+            "dequeue_blocked_ms": 0.122
+          }
+        ],
+        "frames": 190,
+        "app_p95_ms": 11.601,
+        "sf_interval_p95_ms": 20.995,
+        "convex_ops": 4,
+        "missed": 1,
+        "stuffed": 2
+      }
+    }
+  },
+  "probe": {
+    "scene": "Non-debuggable localDebug shadowprobe APK, Preferences directly under PrivChatRuntimeRoot. Not release. Same APK toggled by intent. Pixel comparison excludes 100 rows at top and bottom.",
+    "concurrent_order": "b1 c1 c2 b2 c3 b3 b4 c4. b4 interrupted by runner edit, no trace. c4 unpaired and excluded from pooled comparison. b1 CSV regenerated from saved trace with Python launcher.",
+    "concurrent": {
+      "before": {
+        "runs": [
+          {
+            "name": "r46b1",
+            "frames": 174,
+            "app_p95_ms": 14.438,
+            "sf_interval_p95_ms": 33.235,
+            "convex_ops": 17.805,
+            "missed": 5,
+            "stuffed": 41,
+            "cpu_ms": 5.048,
+            "flush_ms": 3.813,
+            "dequeue_blocked_ms": 2.303
+          },
+          {
+            "name": "r46b2",
+            "frames": 175,
+            "app_p95_ms": 10.459,
+            "sf_interval_p95_ms": 20.854,
+            "convex_ops": 17.886,
+            "missed": 1,
+            "stuffed": 18,
+            "cpu_ms": 4.542,
+            "flush_ms": 3.142,
+            "dequeue_blocked_ms": 1.037
+          },
+          {
+            "name": "r46b3",
+            "frames": 173,
+            "app_p95_ms": 10.917,
+            "sf_interval_p95_ms": 34.504,
+            "convex_ops": 17.734,
+            "missed": 2,
+            "stuffed": 19,
+            "cpu_ms": 4.639,
+            "flush_ms": 3.281,
+            "dequeue_blocked_ms": 1.027
+          }
+        ],
+        "frames": 522,
+        "app_p95_ms": 11.037,
+        "sf_interval_p95_ms": 32.548,
+        "convex_ops": 17.808,
+        "missed": 8,
+        "stuffed": 78
+      },
+      "after": {
+        "runs": [
+          {
+            "name": "r46c1",
+            "frames": 175,
+            "app_p95_ms": 9.719,
+            "sf_interval_p95_ms": 21.089,
+            "convex_ops": 7.177,
+            "missed": 1,
+            "stuffed": 18,
+            "cpu_ms": 3.188,
+            "flush_ms": 1.791,
+            "dequeue_blocked_ms": 1.231
+          },
+          {
+            "name": "r46c2",
+            "frames": 174,
+            "app_p95_ms": 10.288,
+            "sf_interval_p95_ms": 38.978,
+            "convex_ops": 7.092,
+            "missed": 2,
+            "stuffed": 24,
+            "cpu_ms": 3.283,
+            "flush_ms": 1.848,
+            "dequeue_blocked_ms": 1.618
+          },
+          {
+            "name": "r46c3",
+            "frames": 175,
+            "app_p95_ms": 8.907,
+            "sf_interval_p95_ms": 22.221,
+            "convex_ops": 7.211,
+            "missed": 1,
+            "stuffed": 18,
+            "cpu_ms": 3.16,
+            "flush_ms": 1.815,
+            "dequeue_blocked_ms": 1.199
+          }
+        ],
+        "frames": 524,
+        "app_p95_ms": 9.719,
+        "sf_interval_p95_ms": 22.221,
+        "convex_ops": 7.16,
+        "missed": 4,
+        "stuffed": 60
+      },
+      "pixels": {
+        "pixels": 1620000,
+        "changed": 31527,
+        "max_channel_delta": 3,
+        "mean_absolute_channel_delta": 0.020622,
+        "before_sha256": "76f801d990da96346ef74492b211fb83f4e030e3e3121ebfa8ed16deb23ba26f",
+        "after_sha256": "da40e661110f57a39d765e547f2989fa902b85c90cb27134a0780e24aaafa3d9"
+      }
+    },
+    "unpaired": {
+      "runs": [
+        {
+          "name": "r46c4",
+          "frames": 176,
+          "app_p95_ms": 9.885,
+          "sf_interval_p95_ms": 20.586,
+          "convex_ops": 7.068,
+          "missed": 1,
+          "stuffed": 18,
+          "cpu_ms": 3.199,
+          "flush_ms": 1.793,
+          "dequeue_blocked_ms": 1.195
+        }
+      ],
+      "frames": 176,
+      "app_p95_ms": 9.885,
+      "sf_interval_p95_ms": 20.586,
+      "convex_ops": 7.068,
+      "missed": 1,
+      "stuffed": 18
+    },
+    "memory_after": [
+      {
+        "phase": "start",
+        "elapsed_s": 0.1,
+        "pairs": 0,
+        "top_y": 1067,
+        "bottom_y": null,
+        "pss_kib": 78060,
+        "native_kib": 12860,
+        "java_kib": 4728,
+        "graphics_kib": 0
+      },
+      {
+        "phase": "scroll",
+        "elapsed_s": 65.3,
+        "pairs": 51,
+        "top_y": 1067,
+        "bottom_y": 288,
+        "pss_kib": 89948,
+        "native_kib": 13664,
+        "java_kib": 9780,
+        "graphics_kib": 0
+      },
+      {
+        "phase": "scroll",
+        "elapsed_s": 124.4,
+        "pairs": 97,
+        "top_y": 1067,
+        "bottom_y": 288,
+        "pss_kib": 86856,
+        "native_kib": 14040,
+        "java_kib": 6200,
+        "graphics_kib": 0
+      },
+      {
+        "phase": "scroll",
+        "elapsed_s": 183.6,
+        "pairs": 143,
+        "top_y": 1067,
+        "bottom_y": 288,
+        "pss_kib": 87842,
+        "native_kib": 13804,
+        "java_kib": 6936,
+        "graphics_kib": 0
+      },
+      {
+        "phase": "scroll",
+        "elapsed_s": 242.7,
+        "pairs": 189,
+        "top_y": 1067,
+        "bottom_y": 288,
+        "pss_kib": 87401,
+        "native_kib": 13820,
+        "java_kib": 6400,
+        "graphics_kib": 0
+      },
+      {
+        "phase": "scroll",
+        "elapsed_s": 301.7,
+        "pairs": 235,
+        "top_y": 1067,
+        "bottom_y": 288,
+        "pss_kib": 87288,
+        "native_kib": 13852,
+        "java_kib": 6196,
+        "graphics_kib": 0
+      },
+      {
+        "phase": "scroll",
+        "elapsed_s": 360.8,
+        "pairs": 281,
+        "top_y": 1067,
+        "bottom_y": 288,
+        "pss_kib": 88502,
+        "native_kib": 13668,
+        "java_kib": 7248,
+        "graphics_kib": 0
+      },
+      {
+        "phase": "scroll",
+        "elapsed_s": 425.7,
+        "pairs": 332,
+        "top_y": 1067,
+        "bottom_y": 288,
+        "pss_kib": 87723,
+        "native_kib": 13688,
+        "java_kib": 6444,
+        "graphics_kib": 0
+      },
+      {
+        "phase": "scroll",
+        "elapsed_s": 485.0,
+        "pairs": 378,
+        "top_y": 1067,
+        "bottom_y": 288,
+        "pss_kib": 87881,
+        "native_kib": 13840,
+        "java_kib": 6444,
+        "graphics_kib": 0
+      },
+      {
+        "phase": "scroll",
+        "elapsed_s": 544.2,
+        "pairs": 424,
+        "top_y": 1067,
+        "bottom_y": 288,
+        "pss_kib": 87862,
+        "native_kib": 13684,
+        "java_kib": 6360,
+        "graphics_kib": 0
+      },
+      {
+        "phase": "scroll",
+        "elapsed_s": 603.3,
+        "pairs": 470,
+        "top_y": 1067,
+        "bottom_y": 288,
+        "pss_kib": 88288,
+        "native_kib": 13876,
+        "java_kib": 6744,
+        "graphics_kib": 0
+      },
+      {
+        "phase": "idle",
+        "elapsed_s": 633.4,
+        "pairs": 470,
+        "top_y": 1067,
+        "bottom_y": null,
+        "pss_kib": 88216,
+        "native_kib": 13876,
+        "java_kib": 6720,
+        "graphics_kib": 0
+      }
+    ],
+    "tile_allocations": 1,
+    "tile_bytes": 186624,
+    "isolated_order": "b5 c5 c6 b6 c7 b7 b8 c8",
+    "isolated": {
+      "before": {
+        "runs": [
+          {
+            "name": "r46b5",
+            "frames": 176,
+            "app_p95_ms": 10.477,
+            "sf_interval_p95_ms": 32.524,
+            "convex_ops": 17.83,
+            "missed": 1,
+            "stuffed": 17,
+            "cpu_ms": 4.392,
+            "flush_ms": 3.094,
+            "dequeue_blocked_ms": 1.014
+          },
+          {
+            "name": "r46b6",
+            "frames": 169,
+            "app_p95_ms": 17.694,
+            "sf_interval_p95_ms": 39.429,
+            "convex_ops": 17.976,
+            "missed": 4,
+            "stuffed": 25,
+            "cpu_ms": 5.712,
+            "flush_ms": 4.301,
+            "dequeue_blocked_ms": 1.145
+          },
+          {
+            "name": "r46b7",
+            "frames": 159,
+            "app_p95_ms": 32.54,
+            "sf_interval_p95_ms": 67.5,
+            "convex_ops": 17.862,
+            "missed": 16,
+            "stuffed": 58,
+            "cpu_ms": 8.317,
+            "flush_ms": 6.663,
+            "dequeue_blocked_ms": 1.894
+          },
+          {
+            "name": "r46b8",
+            "frames": 171,
+            "app_p95_ms": 15.293,
+            "sf_interval_p95_ms": 32.299,
+            "convex_ops": 17.977,
+            "missed": 4,
+            "stuffed": 23,
+            "cpu_ms": 5.281,
+            "flush_ms": 3.786,
+            "dequeue_blocked_ms": 1.136
+          }
+        ],
+        "frames": 675,
+        "app_p95_ms": 22.489,
+        "sf_interval_p95_ms": 41.055,
+        "convex_ops": 17.911,
+        "missed": 25,
+        "stuffed": 123,
+        "dequeue_after_queue": 675,
+        "all": {
+          "cpu": 5.872,
+          "flush": 4.412,
+          "start_delay": 1.79,
+          "ui_to_draw": 3.455,
+          "dequeue_blocked": 1.285,
+          "app_duration": 10.331
+        },
+        "slowest_5pct": {
+          "cpu": 19.359,
+          "flush": 18.313,
+          "start_delay": 7.45,
+          "ui_to_draw": 10.758,
+          "dequeue_blocked": 0.587,
+          "app_duration": 34.587
+        }
+      },
+      "after": {
+        "runs": [
+          {
+            "name": "r46c5",
+            "frames": 173,
+            "app_p95_ms": 16.804,
+            "sf_interval_p95_ms": 35.059,
+            "convex_ops": 7.237,
+            "missed": 9,
+            "stuffed": 55,
+            "cpu_ms": 4.373,
+            "flush_ms": 2.584,
+            "dequeue_blocked_ms": 3.393
+          },
+          {
+            "name": "r46c6",
+            "frames": 172,
+            "app_p95_ms": 18.483,
+            "sf_interval_p95_ms": 33.356,
+            "convex_ops": 7.233,
+            "missed": 5,
+            "stuffed": 41,
+            "cpu_ms": 4.323,
+            "flush_ms": 2.554,
+            "dequeue_blocked_ms": 2.403
+          },
+          {
+            "name": "r46c7",
+            "frames": 155,
+            "app_p95_ms": 33.687,
+            "sf_interval_p95_ms": 80.651,
+            "convex_ops": 7.329,
+            "missed": 16,
+            "stuffed": 83,
+            "cpu_ms": 6.766,
+            "flush_ms": 4.618,
+            "dequeue_blocked_ms": 5.029
+          },
+          {
+            "name": "r46c8",
+            "frames": 175,
+            "app_p95_ms": 11.015,
+            "sf_interval_p95_ms": 34.535,
+            "convex_ops": 7.074,
+            "missed": 2,
+            "stuffed": 20,
+            "cpu_ms": 3.378,
+            "flush_ms": 1.877,
+            "dequeue_blocked_ms": 1.246
+          }
+        ],
+        "frames": 675,
+        "app_p95_ms": 21.884,
+        "sf_interval_p95_ms": 45.339,
+        "convex_ops": 7.215,
+        "missed": 32,
+        "stuffed": 199,
+        "dequeue_after_queue": 675,
+        "all": {
+          "cpu": 4.652,
+          "flush": 2.86,
+          "start_delay": 1.908,
+          "ui_to_draw": 4.056,
+          "dequeue_blocked": 2.96,
+          "app_duration": 10.228
+        },
+        "slowest_5pct": {
+          "cpu": 12.623,
+          "flush": 9.894,
+          "start_delay": 5.751,
+          "ui_to_draw": 12.01,
+          "dequeue_blocked": 4.177,
+          "app_duration": 31.244
+        }
+      },
+      "pixels": {
+        "pixels": 1620000,
+        "changed": 31527,
+        "max_channel_delta": 3,
+        "mean_absolute_channel_delta": 0.020622,
+        "before_sha256": "76f801d990da96346ef74492b211fb83f4e030e3e3121ebfa8ed16deb23ba26f",
+        "after_sha256": "da40e661110f57a39d765e547f2989fa902b85c90cb27134a0780e24aaafa3d9"
+      }
+    }
+  }
+}

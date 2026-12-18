@@ -9,6 +9,10 @@ Central is 1.0.0.
   default surface shadows. Other hosts can [opt in](./README.md#optional-android-shadow-cache).
   [Eight emulator runs](./docs/RELEASE_1.1_R4_SHADOW.json) showed lower application
   frame P95 with a small change in light shadow pixels. Display intervals varied.
+  [PrivChat Settings](./docs/RELEASE_1.1_R4_PRIVCHAT.json) also showed lower
+  application P95 after five minutes of emulator scrolling. Three of four
+  isolated pairs regressed, so PrivChat limits reuse to debuggable hosts.
+  Physical device performance and GPU memory remain unverified.
 - **Card and surface rendering** — reuse the parent clip on unscaled cards,
   skip invisible border canvases and compute outer shadow bands once.
   [Android emulator traces](./docs/RELEASE_1.1_R4_DRAW.json) traced the repeated

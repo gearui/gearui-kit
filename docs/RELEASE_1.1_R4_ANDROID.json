@@ -1,0 +1,788 @@
+{
+  "host": "Apple M1 Max",
+  "device": "Android 16 arm64, 1080x2400, 420 dpi, host GPU",
+  "date": "2026-12-19",
+  "apk_sha256": {
+    "f36e9ab": "227c293ada6a9d5408b4eae3d62af09ba9c5060db7ccd3f4a5d55cfb4f881d0f",
+    "64ef0dd": "f444556d3cd1f940c137194ab85fe66d2676c319a3d4040d545a4435b78c2055",
+    "profile": "fec1f44d1d303866847efc94cde5a6c779723e7bd8bbe45da3fad33eea856c83"
+  },
+  "dm_sha256": {
+    "base": "2e24b46087f06b29d3b473406dc20bc340b0df44da8b1e35c6fde808340044ea",
+    "profile": "b9fa4291a69ddd913b340f4d2191c02bb6cfaa2c3bdb5fa583bc3caf82e4647d"
+  },
+  "labels": {
+    "p": "new baseline profile, install-dm",
+    "b": "original profile, install-dm",
+    "old": "f36e9ab APK only",
+    "cur": "64ef0dd APK only"
+  },
+  "order": [
+    "p1",
+    "b1",
+    "b2",
+    "p2",
+    "old1",
+    "cur1",
+    "cur2",
+    "old2"
+  ],
+  "trials": {
+    "old1": {
+      "art": [
+        "verify",
+        "install"
+      ],
+      "model": "sdk_gphone64_arm64",
+      "height": 2400,
+      "gesture": "input swipe 540 2040 540 983 320",
+      "bursts": [
+        [0, 10, 73, 5, 34, 73, 34.37, 68.89],
+        [10, 21, 78, 1, 19, 78, 19.96, 21.72],
+        [21, 32, 77, 2, 18, 78, 18.8, 22.86],
+        [32, 43, 77, 2, 20, 77, 20.5, 22.88],
+        [43, 53, 78, 2, 19, 78, 19.64, 22.81],
+        [53, 64, 77, 2, 19, 77, 20.22, 22.28]
+      ],
+      "ttid_ms": [545, 545, 607, 531, 541],
+      "load_before": [6.3603515625, 26.69384765625, 82.2392578125],
+      "load_after": [7.1689453125, 24.04931640625, 78.40185546875],
+      "frames": 461,
+      "p50_ms": 17.63,
+      "p95_ms": 22.86,
+      "max_ms": 68.89,
+      "tail_frames": 24,
+      "tail_largest_stage": {
+        "completion": 21,
+        "draw_commands": 1,
+        "start_delay": 2
+      },
+      "tail_buffers": {
+        "swap": {
+          "samples": 24,
+          "mean_ms": 12.73
+        },
+        "after_swap": {
+          "samples": 24,
+          "mean_ms": 6.85
+        },
+        "dequeue": {
+          "samples": 24,
+          "mean_ms": 10.65
+        },
+        "queue": {
+          "samples": 24,
+          "mean_ms": 0.14
+        }
+      },
+      "tail_mean_ms": {
+        "start_delay": 4.24,
+        "ui": 2.11,
+        "sync_wait": 0.7,
+        "sync": 0.69,
+        "draw_commands": 2.67,
+        "completion": 19.58
+      },
+      "burst_columns": [
+        "first",
+        "last",
+        "rendered",
+        "janky",
+        "gfx_p95_ms",
+        "frames",
+        "p95_ms",
+        "max_ms"
+      ]
+    },
+    "old2": {
+      "art": [
+        "verify",
+        "install"
+      ],
+      "model": "sdk_gphone64_arm64",
+      "height": 2400,
+      "gesture": "input swipe 540 2040 540 983 320",
+      "bursts": [
+        [0, 10, 78, 2, 30, 78, 30.87, 35.0],
+        [10, 21, 78, 2, 18, 78, 18.6, 20.52],
+        [21, 32, 77, 2, 24, 77, 25.29, 48.16],
+        [32, 43, 78, 1, 18, 78, 18.93, 19.74],
+        [43, 54, 78, 1, 18, 78, 19.13, 19.99],
+        [54, 64, 76, 2, 18, 77, 18.78, 19.63]
+      ],
+      "ttid_ms": [673, 565, 580, 556, 538],
+      "load_before": [5.89111328125, 19.2216796875, 71.08056640625],
+      "load_after": [7.26025390625, 17.74951171875, 67.8681640625],
+      "frames": 466,
+      "p50_ms": 17.65,
+      "p95_ms": 25.29,
+      "max_ms": 48.16,
+      "tail_frames": 24,
+      "tail_largest_stage": {
+        "completion": 22,
+        "draw_commands": 1,
+        "start_delay": 1
+      },
+      "tail_buffers": {
+        "swap": {
+          "samples": 24,
+          "mean_ms": 11.86
+        },
+        "after_swap": {
+          "samples": 24,
+          "mean_ms": 6.98
+        },
+        "dequeue": {
+          "samples": 24,
+          "mean_ms": 10.71
+        },
+        "queue": {
+          "samples": 24,
+          "mean_ms": 0.19
+        }
+      },
+      "tail_mean_ms": {
+        "start_delay": 1.93,
+        "ui": 3.41,
+        "sync_wait": 1.12,
+        "sync": 0.79,
+        "draw_commands": 2.79,
+        "completion": 18.84
+      },
+      "burst_columns": [
+        "first",
+        "last",
+        "rendered",
+        "janky",
+        "gfx_p95_ms",
+        "frames",
+        "p95_ms",
+        "max_ms"
+      ]
+    },
+    "cur1": {
+      "art": [
+        "verify",
+        "install"
+      ],
+      "model": "sdk_gphone64_arm64",
+      "height": 2400,
+      "gesture": "input swipe 540 2040 540 983 320",
+      "bursts": [
+        [0, 10, 78, 1, 25, 78, 25.73, 26.73],
+        [10, 21, 73, 5, 53, 73, 69.61, 118.28],
+        [21, 32, 79, 1, 21, 79, 21.55, 22.29],
+        [32, 43, 79, 2, 20, 79, 20.81, 21.95],
+        [43, 54, 77, 2, 19, 77, 19.57, 20.47],
+        [54, 64, 76, 2, 18, 77, 18.71, 19.34]
+      ],
+      "ttid_ms": [547, 500, 547, 564, 501],
+      "load_before": [7.1689453125, 24.04931640625, 78.40185546875],
+      "load_after": [6.181640625, 21.4296875, 74.6357421875],
+      "frames": 463,
+      "p50_ms": 17.98,
+      "p95_ms": 25.03,
+      "max_ms": 118.28,
+      "tail_frames": 24,
+      "tail_largest_stage": {
+        "completion": 20,
+        "start_delay": 3,
+        "sync_wait": 1
+      },
+      "tail_buffers": {
+        "swap": {
+          "samples": 24,
+          "mean_ms": 14.33
+        },
+        "after_swap": {
+          "samples": 24,
+          "mean_ms": 6.56
+        },
+        "dequeue": {
+          "samples": 24,
+          "mean_ms": 10.42
+        },
+        "queue": {
+          "samples": 24,
+          "mean_ms": 1.74
+        }
+      },
+      "tail_mean_ms": {
+        "start_delay": 7.8,
+        "ui": 3.62,
+        "sync_wait": 4.31,
+        "sync": 1.23,
+        "draw_commands": 5.17,
+        "completion": 20.89
+      },
+      "burst_columns": [
+        "first",
+        "last",
+        "rendered",
+        "janky",
+        "gfx_p95_ms",
+        "frames",
+        "p95_ms",
+        "max_ms"
+      ]
+    },
+    "cur2": {
+      "art": [
+        "verify",
+        "install"
+      ],
+      "model": "sdk_gphone64_arm64",
+      "height": 2400,
+      "gesture": "input swipe 540 2040 540 983 320",
+      "bursts": [
+        [0, 10, 79, 2, 26, 79, 26.98, 37.19],
+        [10, 21, 77, 2, 19, 77, 19.39, 22.54],
+        [21, 32, 73, 5, 22, 73, 23.16, 89.12],
+        [32, 42, 77, 2, 19, 77, 20.01, 21.29],
+        [42, 53, 77, 2, 20, 77, 20.68, 21.77],
+        [53, 64, 78, 2, 21, 78, 21.28, 22.98]
+      ],
+      "ttid_ms": [522, 504, 534, 538, 591],
+      "load_before": [6.181640625, 21.4296875, 74.6357421875],
+      "load_after": [6.05615234375, 19.47900390625, 71.47607421875],
+      "frames": 461,
+      "p50_ms": 17.7,
+      "p95_ms": 24.06,
+      "max_ms": 89.12,
+      "tail_frames": 24,
+      "tail_largest_stage": {
+        "completion": 22,
+        "draw_commands": 1,
+        "ui": 1
+      },
+      "tail_buffers": {
+        "swap": {
+          "samples": 24,
+          "mean_ms": 13.15
+        },
+        "after_swap": {
+          "samples": 24,
+          "mean_ms": 6.15
+        },
+        "dequeue": {
+          "samples": 24,
+          "mean_ms": 12.22
+        },
+        "queue": {
+          "samples": 24,
+          "mean_ms": 0.14
+        }
+      },
+      "tail_mean_ms": {
+        "start_delay": 3.01,
+        "ui": 3.07,
+        "sync_wait": 1.1,
+        "sync": 0.88,
+        "draw_commands": 2.85,
+        "completion": 19.3
+      },
+      "burst_columns": [
+        "first",
+        "last",
+        "rendered",
+        "janky",
+        "gfx_p95_ms",
+        "frames",
+        "p95_ms",
+        "max_ms"
+      ]
+    },
+    "b1": {
+      "model": "sdk_gphone64_arm64",
+      "height": 2400,
+      "gesture": "input swipe 540 2040 540 983 320",
+      "bursts": [
+        [0, 10, 77, 2, 24, 77, 24.84, 34.43],
+        [10, 21, 78, 1, 18, 78, 18.68, 20.13],
+        [21, 31, 76, 2, 18, 76, 18.2, 34.23],
+        [31, 42, 76, 2, 18, 77, 18.31, 19.15],
+        [42, 53, 78, 1, 17, 78, 18.19, 18.73],
+        [53, 63, 77, 1, 23, 77, 23.61, 32.37]
+      ],
+      "ttid_ms": [445, 437, 438, 424, 438],
+      "load_before": [9.4716796875, 38.5625, 95.6982421875],
+      "load_after": [9.07568359375, 34.40576171875, 91.22412109375],
+      "frames": 463,
+      "p50_ms": 17.37,
+      "p95_ms": 22.95,
+      "max_ms": 34.43,
+      "tail_frames": 24,
+      "tail_largest_stage": {
+        "draw_commands": 2,
+        "completion": 21,
+        "start_delay": 1
+      },
+      "tail_mean_ms": {
+        "start_delay": 1.8,
+        "ui": 2.19,
+        "sync_wait": 0.39,
+        "sync": 0.57,
+        "draw_commands": 2.85,
+        "completion": 17.35
+      },
+      "art": [
+        "speed-profile",
+        "install-dm"
+      ],
+      "burst_columns": [
+        "first",
+        "last",
+        "rendered",
+        "janky",
+        "gfx_p95_ms",
+        "frames",
+        "p95_ms",
+        "max_ms"
+      ]
+    },
+    "b2": {
+      "art": [
+        "speed-profile",
+        "install-dm"
+      ],
+      "model": "sdk_gphone64_arm64",
+      "height": 2400,
+      "gesture": "input swipe 540 2040 540 983 320",
+      "bursts": [
+        [0, 10, 75, 5, 48, 75, 54.44, 71.06],
+        [10, 21, 78, 1, 19, 78, 19.26, 20.75],
+        [21, 32, 77, 1, 18, 78, 18.29, 19.76],
+        [32, 42, 76, 2, 18, 77, 18.62, 19.03],
+        [42, 53, 77, 1, 21, 77, 22.72, 28.89],
+        [53, 63, 77, 1, 18, 77, 18.67, 20.61]
+      ],
+      "ttid_ms": [405, 396, 396, 352, 437],
+      "load_before": [8.7490234375, 33.91748046875, 90.71875],
+      "load_after": [7.78369140625, 30.59765625, 86.89794921875],
+      "frames": 462,
+      "p50_ms": 17.4,
+      "p95_ms": 22.02,
+      "max_ms": 71.06,
+      "tail_frames": 24,
+      "tail_largest_stage": {
+        "completion": 17,
+        "ui": 1,
+        "sync_wait": 3,
+        "draw_commands": 1,
+        "start_delay": 2
+      },
+      "tail_mean_ms": {
+        "start_delay": 5.93,
+        "ui": 1.29,
+        "sync_wait": 7.23,
+        "sync": 0.97,
+        "draw_commands": 4.37,
+        "completion": 17.28
+      },
+      "burst_columns": [
+        "first",
+        "last",
+        "rendered",
+        "janky",
+        "gfx_p95_ms",
+        "frames",
+        "p95_ms",
+        "max_ms"
+      ]
+    },
+    "p1": {
+      "model": "sdk_gphone64_arm64",
+      "height": 2400,
+      "gesture": "input swipe 540 2040 540 983 320",
+      "bursts": [
+        [0, 10, 78, 2, 25, 78, 25.69, 34.38],
+        [10, 21, 75, 2, 26, 75, 27.46, 57.04],
+        [21, 32, 76, 3, 19, 77, 19.42, 34.24],
+        [32, 43, 79, 1, 18, 79, 18.7, 19.68],
+        [43, 54, 79, 1, 18, 79, 19.13, 19.7],
+        [54, 65, 77, 2, 40, 77, 57.6, 66.07]
+      ],
+      "ttid_ms": [348, 359, 415, 350, 579],
+      "load_before": [10.7431640625, 43.46435546875, 100.439453125],
+      "load_after": [9.60009765625, 39.07861328125, 96.21533203125],
+      "frames": 465,
+      "p50_ms": 17.6,
+      "p95_ms": 24.81,
+      "max_ms": 66.07,
+      "tail_frames": 24,
+      "tail_largest_stage": {
+        "completion": 18,
+        "start_delay": 3,
+        "draw_commands": 3
+      },
+      "tail_mean_ms": {
+        "start_delay": 4.97,
+        "ui": 2.26,
+        "sync_wait": 3.05,
+        "sync": 0.75,
+        "draw_commands": 5.06,
+        "completion": 19.04
+      },
+      "art": [
+        "speed-profile",
+        "install-dm"
+      ],
+      "burst_columns": [
+        "first",
+        "last",
+        "rendered",
+        "janky",
+        "gfx_p95_ms",
+        "frames",
+        "p95_ms",
+        "max_ms"
+      ]
+    },
+    "p2": {
+      "art": [
+        "speed-profile",
+        "install-dm"
+      ],
+      "model": "sdk_gphone64_arm64",
+      "height": 2400,
+      "gesture": "input swipe 540 2040 540 983 320",
+      "bursts": [
+        [0, 10, 78, 2, 23, 78, 24.07, 34.21],
+        [10, 21, 76, 2, 19, 76, 19.51, 51.45],
+        [21, 32, 76, 2, 18, 77, 19.07, 19.94],
+        [32, 42, 77, 2, 18, 77, 18.72, 19.82],
+        [42, 53, 78, 1, 17, 78, 17.98, 19.5],
+        [53, 64, 76, 2, 18, 77, 18.35, 20.23]
+      ],
+      "ttid_ms": [397, 339, 361, 382, 364],
+      "load_before": [7.720703125, 30.20556640625, 86.4296875],
+      "load_after": [6.0439453125, 26.97607421875, 82.6650390625],
+      "frames": 463,
+      "p50_ms": 17.4,
+      "p95_ms": 19.78,
+      "max_ms": 51.45,
+      "tail_frames": 24,
+      "tail_largest_stage": {
+        "completion": 22,
+        "draw_commands": 1,
+        "start_delay": 1
+      },
+      "tail_buffers": {
+        "swap": {
+          "samples": 24,
+          "mean_ms": 9.64
+        },
+        "after_swap": {
+          "samples": 24,
+          "mean_ms": 7.16
+        },
+        "dequeue": {
+          "samples": 24,
+          "mean_ms": 8.8
+        },
+        "queue": {
+          "samples": 24,
+          "mean_ms": 0.16
+        }
+      },
+      "tail_mean_ms": {
+        "start_delay": 2.64,
+        "ui": 1.81,
+        "sync_wait": 0.38,
+        "sync": 0.54,
+        "draw_commands": 2.19,
+        "completion": 16.8
+      },
+      "burst_columns": [
+        "first",
+        "last",
+        "rendered",
+        "janky",
+        "gfx_p95_ms",
+        "frames",
+        "p95_ms",
+        "max_ms"
+      ]
+    }
+  },
+  "continuous": {
+    "base": {
+      "platform": "android",
+      "device": "sdk_gphone64_arm64",
+      "android": "16",
+      "debuggable_build": false,
+      "cold_start_ttid": {
+        "runs": 5,
+        "median_ms": 383,
+        "min_ms": 359,
+        "max_ms": 421,
+        "samples_ms": [421, 383, 384, 359, 378]
+      },
+      "startup_content": {
+        "runs": 3,
+        "median_ms": 402,
+        "min_ms": 383,
+        "max_ms": 420,
+        "samples_ms": [402, 383, 420]
+      },
+      "paired_startup": {
+        "samples": [
+          {
+            "ttid_ms": 421,
+            "page_ms": 104,
+            "content_ms": 402,
+            "page_to_content_ms": 298
+          },
+          {
+            "ttid_ms": 447,
+            "page_ms": 94,
+            "content_ms": 383,
+            "page_to_content_ms": 289
+          },
+          {
+            "ttid_ms": 425,
+            "page_ms": 118,
+            "content_ms": 420,
+            "page_to_content_ms": 302
+          }
+        ],
+        "page_to_content_median_ms": 298
+      },
+      "startup_page_created_median_ms": 104,
+      "theme": "PERF theme n=20 median=43.7 p90=51.5 max=88.8",
+      "post_scroll_pss_kb": 124451,
+      "gfxinfo": {
+        "counters": {
+          "slow_ui": 1,
+          "slow_upload": 0,
+          "slow_draw": 6,
+          "missed_vsync": 0,
+          "missed_deadline": 6
+        },
+        "total_frames": "299",
+        "janky": "6 (2.01%)",
+        "p50": "22ms",
+        "p90": "27ms",
+        "p95": "31ms",
+        "p99": "42ms"
+      },
+      "scroll": {
+        "first_visible_before": 0,
+        "first_visible_after": 173
+      },
+      "frames": "PERF frames n=298 period=16.7 p95=20.4 max=46.8 janky=0.6%"
+    },
+    "profile": {
+      "platform": "android",
+      "device": "sdk_gphone64_arm64",
+      "android": "16",
+      "debuggable_build": false,
+      "cold_start_ttid": {
+        "runs": 5,
+        "median_ms": 324,
+        "min_ms": 309,
+        "max_ms": 361,
+        "samples_ms": [311, 326, 361, 309, 324]
+      },
+      "startup_content": {
+        "runs": 3,
+        "median_ms": 353,
+        "min_ms": 306,
+        "max_ms": 368,
+        "samples_ms": [306, 368, 353]
+      },
+      "paired_startup": {
+        "samples": [
+          {
+            "ttid_ms": 327,
+            "page_ms": 76,
+            "content_ms": 306,
+            "page_to_content_ms": 230
+          },
+          {
+            "ttid_ms": 380,
+            "page_ms": 110,
+            "content_ms": 368,
+            "page_to_content_ms": 258
+          },
+          {
+            "ttid_ms": 377,
+            "page_ms": 96,
+            "content_ms": 353,
+            "page_to_content_ms": 257
+          }
+        ],
+        "page_to_content_median_ms": 257
+      },
+      "startup_page_created_median_ms": 96,
+      "theme": "PERF theme n=20 median=42.2 p90=45.3 max=49.5",
+      "post_scroll_pss_kb": 110494,
+      "gfxinfo": {
+        "counters": {
+          "slow_ui": 0,
+          "slow_upload": 0,
+          "slow_draw": 2,
+          "missed_vsync": 0,
+          "missed_deadline": 2
+        },
+        "total_frames": "303",
+        "janky": "2 (0.66%)",
+        "p50": "17ms",
+        "p90": "17ms",
+        "p95": "18ms",
+        "p99": "19ms"
+      },
+      "scroll": {
+        "first_visible_before": 0,
+        "first_visible_after": 177
+      },
+      "frames": "PERF frames n=300 period=16.6 p95=20.1 max=23.1 janky=0.0%"
+    }
+  },
+  "continuous_load": [
+    [7.32, 17.59, 67.52],
+    [6.39, 14.08, 60.34],
+    [6.52, 13.98, 60.03],
+    [8.95, 12.75, 54.2]
+  ],
+  "reverse": {
+    "profile": {
+      "platform": "android",
+      "device": "sdk_gphone64_arm64",
+      "android": "16",
+      "debuggable_build": false,
+      "cold_start_ttid": {
+        "runs": 5,
+        "median_ms": 327,
+        "min_ms": 308,
+        "max_ms": 347,
+        "samples_ms": [330, 308, 347, 313, 327]
+      },
+      "startup_content": {
+        "runs": 3,
+        "median_ms": 422,
+        "min_ms": 422,
+        "max_ms": 424,
+        "samples_ms": [422, 422, 424]
+      },
+      "paired_startup": {
+        "samples": [
+          {
+            "ttid_ms": 471,
+            "page_ms": 148,
+            "content_ms": 422,
+            "page_to_content_ms": 274
+          },
+          {
+            "ttid_ms": 449,
+            "page_ms": 121,
+            "content_ms": 422,
+            "page_to_content_ms": 301
+          },
+          {
+            "ttid_ms": 441,
+            "page_ms": 112,
+            "content_ms": 424,
+            "page_to_content_ms": 312
+          }
+        ],
+        "page_to_content_median_ms": 301
+      },
+      "startup_page_created_median_ms": 121,
+      "theme": "PERF theme n=20 median=45.3 p90=59.8 max=73.5",
+      "post_scroll_pss_kb": 114836,
+      "gfxinfo": {
+        "counters": {
+          "slow_ui": 0,
+          "slow_upload": 0,
+          "slow_draw": 3,
+          "missed_vsync": 0,
+          "missed_deadline": 3
+        },
+        "total_frames": "303",
+        "janky": "3 (0.99%)",
+        "p50": "22ms",
+        "p90": "25ms",
+        "p95": "26ms",
+        "p99": "32ms"
+      },
+      "scroll": {
+        "first_visible_before": 0,
+        "first_visible_after": 167
+      },
+      "frames": "PERF frames n=300 period=16.7 p95=20.3 max=25.3 janky=0.3%"
+    },
+    "base": {
+      "platform": "android",
+      "device": "sdk_gphone64_arm64",
+      "android": "16",
+      "debuggable_build": false,
+      "cold_start_ttid": {
+        "runs": 5,
+        "median_ms": 1349,
+        "min_ms": 388,
+        "max_ms": 1831,
+        "samples_ms": [388, 922, 1705, 1349, 1831]
+      },
+      "startup_content": {
+        "runs": 3,
+        "median_ms": 1757,
+        "min_ms": 1496,
+        "max_ms": 2030,
+        "samples_ms": [2030, 1757, 1496]
+      },
+      "paired_startup": {
+        "samples": [
+          {
+            "ttid_ms": 2062,
+            "page_ms": 851,
+            "content_ms": 2030,
+            "page_to_content_ms": 1179
+          },
+          {
+            "ttid_ms": 2090,
+            "page_ms": 770,
+            "content_ms": 1757,
+            "page_to_content_ms": 987
+          },
+          {
+            "ttid_ms": 1670,
+            "page_ms": 531,
+            "content_ms": 1496,
+            "page_to_content_ms": 965
+          }
+        ],
+        "page_to_content_median_ms": 987
+      },
+      "startup_page_created_median_ms": 770,
+      "theme": "PERF theme n=20 median=187.8 p90=367.5 max=597.6",
+      "post_scroll_pss_kb": 112181,
+      "gfxinfo": {
+        "counters": {
+          "slow_ui": 37,
+          "slow_upload": 8,
+          "slow_draw": 61,
+          "missed_vsync": 18,
+          "missed_deadline": 63
+        },
+        "total_frames": "220",
+        "janky": "63 (28.64%)",
+        "p50": "36ms",
+        "p90": "65ms",
+        "p95": "81ms",
+        "p99": "97ms"
+      },
+      "scroll": {
+        "first_visible_before": 0,
+        "first_visible_after": 147
+      },
+      "frames": "PERF frames n=237 period=18.1 p95=42.1 max=135.0 janky=15.6%"
+    }
+  },
+  "reverse_load": [
+    [8.2, 12.46, 53.61],
+    [6.0, 10.42, 47.82],
+    [6.0, 10.42, 47.82],
+    [25.04, 16.99, 44.81]
+  ]
+}

@@ -42,6 +42,53 @@ Maven Central。发布时仍开放的门禁项见 CHANGELOG 与 RELEASE_1.0_TODO
 - Android 16 模拟器的 dependencyInsight 命中 `com.gearui:gearui-kit-android:1.1.0-local.2`，KSP 和 APK 构建成功。安装后冷启动到登录页，未使用账号。
 - iPhone 17 模拟器（iOS 27.2）完成 Pod 安装，KuiklyUI 2.33.1 无障碍补丁 6 项测试共 31 个断言通过。分别执行 `:pulsekit:syncFramework`（`-Pnetonstream.local=false`）与 `:privchat:syncFramework`，目标为 iphonesimulator / arm64 / Debug。用已生成的两个框架构建 PrivChat，Xcode 成功，安装后启动并确认进程保持运行。未覆盖真机地图或登录后的业务流程。
 
+### R4 · 2026-12-19 Android 启动与 P95 排查
+
+**结论。** 上轮持续滚动 P95 从 97 增至 113 ms，当时位移为 124 和 84 行，且宿主负载走势相反。原始汇总没有逐帧时间戳，无法还原那一轮慢帧的确切原因。本轮在同一模拟器复测同一对 APK，控制位移并反转顺序，未发现方向一致的回退。[复测数据](./RELEASE_1.1_R4_ANDROID.json) 包含制品摘要、执行顺序、各段位移、帧数和尾部阶段。
+
+**固定手势。** Apple M1 Max，Android 16 arm64，1080 × 2400、420 dpi，宿主 GPU。每轮全新安装不可调试的 benchmark 包，冷启动 6 次，去掉第一次。直接打开 Performance，不启动应用内计时器。每轮 6 段，每段清空 gfxinfo 后连续两次从 (540, 2040) 滑至 (540, 983)，每次 320 ms，等待 650 ms 后读 framestats。段间读取首个可见行。完整未标记帧按 FrameCompleted − IntendedVsync 排序，取第 ⌈帧数 × 0.95⌉ 帧作为 P95。此指标与五秒持续滑动的 gfxinfo 直方图分别报告。
+
+| 仅装 APK，ART verify | 首轮 P95 | 反序 P95 | 两轮 gfxinfo 卡顿帧 | 首行 → 末行 |
+| --- | ---: | ---: | ---: | ---: |
+| `f36e9ab` | 22.86 ms | 25.29 ms | 24/925 | 0 → 64 |
+| `64ef0dd` | 25.03 ms | 24.06 ms | 28/923 | 0 → 64 |
+
+四轮各取从 P95 排名至最慢的 24 帧。在 96 帧中的 85 帧，最长阶段是 SwapBuffers 至 FrameCompleted。这一阶段平均 19.65 ms，其中 SwapBuffers 调用至返回 13.02 ms，返回至帧完成 6.64 ms。DequeueBufferDuration 平均 11.00 ms，可能与以上区间重叠，不能相加。UI 阶段 HandleInputStart 至 SyncQueued 平均 3.05 ms。优先在真机用 FrameTimeline、RenderThread 和 SurfaceFlinger 跟踪缓冲区可用时间与显示节奏。模拟器等待包括宿主调度，不能据此断定手机 GPU 满载，Kuikly 的后台工作也不会全部计入 UI 阶段。
+
+**Android Baseline Profile。** `7beb1f1` 在 Kit 的 release AAR 内提供 [26 条规则](../gearui-kit/src/androidMain/baseline-prof.txt)，覆盖通用行、文字、图标、排版与 Kuikly 节点和渲染桥。筛选依据包括 Sample 运行时 ART 热方法。原 APK 直接安装时显示 verify，调用 ProfileInstaller 后仍未进入目标编译状态。下表两版均安装各自对应的 AGP dex metadata，核实 speed-profile / install-dm。新旧 APK 的三个 DEX 内容相同，嵌入的 baseline.prof 从 10,674 增至 11,038 字节。未对整个包强制全量编译。
+
+| 安装匹配的 .dm | Activity 首帧中位数，10 次 | 固定手势两轮 P95 | gfxinfo 卡顿帧 | 两轮末行 |
+| --- | ---: | ---: | ---: | ---: |
+| 原有依赖规则 | 430.5 ms | 22.95 / 22.02 ms | 20/922 | 63 / 63 |
+| 加入 Kit 规则 | 362.5 ms | 24.81 / 19.78 ms | 22/925 | 65 / 64 |
+
+执行顺序为新、旧、旧、新。Activity 首帧中位数缩短 68 ms（15.8%）。固定手势的卡顿率从 2.17% 到 2.38%，未证明滚动改善。
+
+**五秒连续滑动。** 与固定手势分开安装和采样，以原有规则、加入 Kit 规则、加入 Kit 规则、原有规则的顺序复测。每组取 Activity 首帧 5 次、内容首帧 3 次、主题切换 20 次的中位数，时间单位 ms。卡顿与 P95 均取系统 gfxinfo，PSS 为滑动结束后的单次读数。原始数据 continuous_load、reverse_load 按执行顺序各记录两组前后的宿主 1、5、15 分钟负载。
+
+| 顺序与规则 | Activity | 内容 | 页面创建至内容 | 主题 | 末行 | 卡顿帧 | P95 | PSS (KiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 正序 · 原有 | 383 | 402 | 298 | 43.7 | 173 | 6/299 | 31 | 124451 |
+| 正序 · 加入 Kit | 324 | 353 | 257 | 42.2 | 177 | 2/303 | 18 | 110494 |
+| 反序 · 加入 Kit | 327 | 422 | 301 | 45.3 | 167 | 3/303 | 26 | 114836 |
+| 反序 · 原有 | 1349 | 1757 | 987 | 187.8 | 147 | 63/220 | 81 | 112181 |
+
+反序最后一组宿主一分钟负载从 6.00 升至 25.04，原包连续滚动 P95 从首轮 31 ms 升至 81 ms，内容首帧也显著变慢。保留该组数据，不合并估算收益。低负载下加入规则后首轮内容首帧缩短 49 ms，反序的对照受干扰，尚不能确认改善幅度。启动收益主要依据固定手势实验前独立采集的 Activity 首帧。连续滑动进度不同，PSS 单次读数不足以判断内存趋势。性能达标仍待真机复核。
+
+**回归。** Android 单测 408/408、Python 161/161、25 项 Shell 检查、lintDebug 和 apiCheck 通过。最终脚本单段冒烟与构建检查有重叠，宿主负载 25.94 → 42.57，仅前进 5 行，gfxinfo 6/6 帧卡顿，P95 约 300 ms。该次仅验证采集链路，未纳入配对结果。按压测试首次截图超出 3.2 秒窗口，临时延长至 15 秒后通过，行和上下分隔线同为 #EBEBEC，相邻行仍为 #FFFFFF。
+
+在专用测试设备上逐版全新安装。以下路径适用于本次 API 36 产物，其他 API 按 output-metadata.json 选择。仅装 APK 的复测省略 .dm，并记录实际 ART 状态。
+
+```sh
+./gradlew :gearui-kit:bundleReleaseAar :sample:assembleBenchmark
+dir=sample/build/outputs/apk/benchmark
+adb install-multiple "$dir/sample-benchmark.apk" "$dir/baselineProfiles/0/sample-benchmark.dm"
+adb shell dumpsys package dexopt | grep -A2 '\[com.gearui.kit.sample\]'
+python3 scripts/perf/android_frames.py "$ANDROID_SERIAL"
+# 持续滑动另行全新安装后单独运行
+CONTENT_RUNS=3 bash scripts/perf/android_perf.sh 5
+```
+
 ### R4 · 2026-12-19 启动与列表复测
 
 对照 `f36e9ab` 与 `64ef0dd`，前者沿用上轮 `ddc92f7` 的 Sample 包，APK 和 iOS 可执行文件 SHA-256 均与上轮一致。见[复测数据](./RELEASE_1.1_R4_FOLLOWUP.json)。两版首页和性能页显示相同内容，保留原来的第二帧打点。

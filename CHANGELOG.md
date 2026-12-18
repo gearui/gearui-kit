@@ -5,6 +5,11 @@
 Main is `1.1.0-beta1` (not published; consumed from source). The latest release on Maven
 Central is 1.0.0.
 
+- **Android** — the Kit AAR now ships a [Baseline Profile](./gearui-kit/src/androidMain/baseline-prof.txt)
+  for common row, text and Kuikly layout paths. With matching dex metadata,
+  median Activity startup fell from 430.5 to 362.5 ms on the test emulator.
+  [Fixed-gesture frame measurements](./docs/RELEASE_1.1_R4_ANDROID.json) showed
+  no consistent P95 improvement. Physical device verification remains open.
 - **Home and list performance** — reuse vector geometry within each App, skip
   idle scale animations on full-width rows and share one press timer between
   each cell and its separators. No public API changes.
@@ -12,7 +17,7 @@ Central is 1.0.0.
   [simulators](./docs/RELEASE_1.1_R4.json). Both platforms exceeded the startup
   target in that run. A [follow-up](./docs/RELEASE_1.1_R4_FOLLOWUP.json)
   launched iOS outside XCTest and recorded 629 ms before and 628 ms after
-  the changes. Android startup and scrolling remain over budget on the emulator.
+  the changes. Android startup and scrolling exceeded budget in that run.
   Automated checks cover editor isolation and restoration. Device performance,
   TalkBack and VoiceOver focus remain open. See the [acceptance record](./docs/QUALITY_STATUS.zh-Hans.md).
 - **OpenHarmony** — added an isolated [SDK 26 sample build](./sample/ohosApp/README.md#openharmony-cli-build)

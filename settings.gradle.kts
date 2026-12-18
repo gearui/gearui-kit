@@ -10,6 +10,13 @@ pluginManagement {
     }
 }
 
+// AGP 8.13.2 bundles D8 8.13.19, which fails to rewrite Kotlin 2.4 metadata.
+// Recheck the sample APK without this override when upgrading AGP.
+buildscript {
+    repositories { google() }
+    dependencies { classpath("com.android.tools:r8:9.6.3") }
+}
+
 dependencyResolutionManagement {
     repositories {
         google()

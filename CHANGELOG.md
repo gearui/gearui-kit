@@ -5,6 +5,11 @@
 Main is `1.1.0-beta1` (not published; consumed from source). The latest release on Maven
 Central is 1.0.0.
 
+- **Editing** — prevent keystrokes from changing the page's Input or Textarea
+  while a modal that dismisses the keyboard is open. Cancelling a swipe exit
+  preserves the draft and allows editing to resume.
+- **Android build** — pin D8/R8 9.6.3 in the main build to handle Kotlin 2.4
+  metadata in the sample APK. App consumers control their own dex toolchain.
 - **Web** — restored Compose JS 1.7.3 atomic reads under Kotlin 2.4.21.
   Web consumers must apply the [link workaround](./sample/jsApp/README.md#kotlin-2421-and-compose-js-173)
   in their executable module. Browser CI now exercises the editor, nested

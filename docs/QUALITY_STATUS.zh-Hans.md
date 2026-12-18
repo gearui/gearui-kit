@@ -19,7 +19,16 @@ Maven Central。发布时仍开放的门禁项见 CHANGELOG 与 RELEASE_1.0_TODO
 | 守卫 | Python 单测 149/149，Token、组件规范生成检查和 `scripts/ci/check_*.sh` 全部通过。 |
 | Web 单测与打包 | Chrome Headless 156 执行 `:gearui-kit:jsBrowserTest` 405/405，无跳过（修复前失败 68 项）。分别运行 `:sample:jsApp:jsBrowserDevelopmentExecutableDistribution`、`:sample:jsBrowserProductionWebpack` 成功。本机因 Node 下载 TLS 失败，使用系统 Node 26、npm 和离线 Gradle 缓存。 |
 | Web 页面 | [复跑命令](../sample/jsApp/README.zh-Hans.md)。开发宿主分别加载开发和生产业务包，草稿 abc 在 390 → 1024 → 390 缩放后保持焦点，可输入至 abcd。Tab 留在确认框内，Escape 保留草稿，放弃后页面只移除一次。BottomSheet → Dialog 两次 Escape 逐层恢复焦点，关闭计数各一次。开发包另通过 ComboBox、Select、Popover 的定位、滚动与回填。 |
-| OHOS | `2.0.21-KBA-010` 与 `2.33.1-2.0.21-ohos` 保持不变。Sample 声明 `@kuikly-open/render` 为 `^2.30.0`，本机无 ohpm、hdc 或 DevEco，未验证实际解析版本、HAP 或设备。 |
+| OHOS | `2.0.21-KBA-010` 与 `2.33.1-2.0.21-ohos` 保持不变。Sample 声明 `@kuikly-open/render` 为 `^2.30.0`。2026-12-19 从 OHPM 获取 latest 为 `2.32.0`，下载 HAR 并通过 dist.integrity 校验，SHA-256 为 `8b64052bc1d413323b91e5f66a824ef9ed0bdf03e520efb657760cd149d0e041`。尚无 ohpm 安装结果。执行 `./gradlew -c settings.ohos.gradle.kts :sample:linkSharedDebugSharedOhosArm64`，Kit 和 Sample Kotlin 编译通过，链接时缺少 DevEco 的 OpenHarmony SDK。未生成可用共享库、HAP，未测真机。 |
+
+**S1 · PrivChat 编辑页。** GearUI `c0908a4`，Android 16 arm64 只读模拟器，1080 × 2400、420 dpi。使用 privchat-app@a4410d19 的临时副本，DevDebug 直接依赖本地 Kit。在测试入口用 `PrivChatRouteHost` 推入 `WorkspaceRoute.ProjectEdit("42")`，通过 `WorkspaceRouteContent` 渲染原项目编辑页。测试用户和 transport 使用本地数据，只接受 GET /workspace/project/get/42（可编辑、版本 1、名称 Alpha）。未改动 ProjectEditorPage、草稿、退出决策或确认回调。未使用线上登录、保存或真实项目。
+
+- 名称末尾输入 Z，从 (110,1410) 滑至 (940,1410)，550 ms。确认框中执行 `adb shell input text Q`，点继续编辑。修复前草稿变成 AlphaZQ。修复后为 AlphaZ。弹窗期间系统键盘有一次仍可见，未将键盘自动收起列为本页通过项。
+- 再聚焦追加 B，500 ms 右滑 140 px，未到 96 dp 阈值，不弹框，保留 AlphaZB。再次长滑，选择放弃修改，重进为 Alpha。未修改时同样长滑直接返回入口。
+
+**S1 回归。** Android 406/406、iOS 模拟器 405/405、Chrome 405/405，无跳过。Android Sample `python3 scripts/acceptance/interactions.py android emulator-5576 --only dirty_editor` 6/6，按钮触发确认后键盘收起，注入 x 并取消仍显示 abc，继续编辑至 abcd，后台恢复后退出一次。Web 开发包复跑编辑与嵌套返回、浮层缩放均通过。Android Sample 在并行编译期间新增的中屏滑动尝试未稳定触发确认，未纳入自动化脚本。项目编辑页手势结果取自上面的 PrivChat 实测。
+
+**Android DEX。** AGP 8.13.2 自带的 D8 8.13.19 在 Sample Debug 构建中报告 958 条 Kotlin 元数据重写异常。主构建单独指定 R8 9.6.3，`./gradlew :sample:dexBuilderDebug --rerun :sample:assembleDebug :gearui-kit:testDebugUnitTest` 通过，未再出现此类警告。未验证混淆后的 Release 包。下游应用自行选择 D8 版本。
 
 **Web 兼容性。** Compose JS 1.7.3 中旧版 AtomicFU 生成的读取函数缺少显式返回，Kotlin 2.4.21 链接后首次读取 Snapshot 得到 undefined。单独升 Runtime 1.8.2 会让 Kuikly 的 ProvidedValue 链接失败。保留原坐标，在最终 JS 链接前校验五个库的 IR 哈希及匹配数，给 Sample 所用的 24 处读取补返回。只写 build 目录副本。升级依赖时需去掉脚本复测。Maven 使用者须自行接入。
 

@@ -5,6 +5,10 @@
 Main is `1.1.0-beta1` (not published; consumed from source). The latest release on Maven
 Central is 1.0.0.
 
+- **Card and surface rendering** — reuse the parent clip on unscaled cards,
+  skip invisible border canvases and compute outer shadow bands once.
+  [Android emulator traces](./docs/RELEASE_1.1_R4_DRAW.json) traced the repeated
+  convex path work to shadows. Scroll P95 varied across runs.
 - **List** now observes scroll position for overlay dismissal only while a
   scroll-dismissible overlay is active. [Android system traces](./docs/RELEASE_1.1_R4_SCROLL.json)
   show no consistent scrolling latency improvement on the emulator.

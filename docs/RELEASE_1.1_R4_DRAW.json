@@ -1,0 +1,710 @@
+{
+  "device": "Android 16 arm64 emulator, host GPU, 1080x2400, 420 dpi, Apple M1 Max",
+  "processor": "Perfetto v60.0-94182a3dc",
+  "artifacts": {
+    "base": {
+      "apk": "01e8b9ab7167bacaa29cd4b4bbf892a83fd6a8904c2490a2d9c1b4b0ce85e7ce",
+      "dm": "03b82ad712c54cb0a2e9dd1ffad2d82005975a903682a295d4b6384912e9107c"
+    },
+    "diag": {
+      "apk": "49e8c1aa5e703a034e81de7dacc5375a51f9cc23b236fb164b5bc8ada58e1f0f",
+      "dm": "dcbb98a259d1e7907e5080cc28b326e6d4453a0f61866d94b6323779a507a1ef"
+    },
+    "opt": {
+      "apk": "e57a20fd969a6410c6fa2e0ab38051d0d9f9dc56e953aebe7973822bb3c8ae45",
+      "dm": "f24309d2f8cb8564a3274781f5063553d3615829867958c5f97359b690e34c4d"
+    },
+    "shadows": {
+      "apk": "fb7edbd1bcddb56c9051237a44a69a00bc88aa136db524b05598e40fffc52a80",
+      "dm": "f42eeb8a435dfb4ef11149b2b1f06c0681a4d83079a068f14f7af643f7eaa74f"
+    },
+    "final": {
+      "apk": "6557ee9f509aa5c853504b86f5eca81465cebc63300aa20374a096a77ef10446",
+      "dm": "a3ed80a551d0e76af94e0b8d7ac39472c10c7a59cff62f298f63eb21e41118ae"
+    }
+  },
+  "screens": {
+    "carddark": {
+      "base_sha256": "74aa54089318eed7a9ac91e103158400b0aec62df389663fbc7577ed9631a8eb",
+      "final_sha256": "74aa54089318eed7a9ac91e103158400b0aec62df389663fbc7577ed9631a8eb",
+      "different_pixels": 0
+    },
+    "cardlight": {
+      "base_sha256": "640fdf38adbcb0e1221d7a71d98518798cb8f110e2acafd45160f2aa451632d4",
+      "final_sha256": "640fdf38adbcb0e1221d7a71d98518798cb8f110e2acafd45160f2aa451632d4",
+      "different_pixels": 0
+    },
+    "runtime-performancelight": {
+      "base_sha256": "7d4ab7d0613a94f236e469f86c4eddbd6382f2625fb0b881d0a80c9ab073f3e4",
+      "final_sha256": "ae0f247f549d1276f4607beb5bdd7f2db9d02e02e1023d0504da67d1b0cd75f9",
+      "different_pixels": 4198
+    }
+  },
+  "runs": {
+    "control1": {
+      "artifact": "diag",
+      "last": 43,
+      "load_1m": [
+        15.12,
+        12.77
+      ],
+      "sha256": "245b6f7cd418a7e4530100e9c0743eb1d8c6ffe9b8fed4edbffd215f5adf51d4",
+      "app_p95_ms": 11.377,
+      "sf_end_interval_p95_ms": 19.379,
+      "ops_per_frame": {
+        "convex_ops": 6,
+        "atlas_path_ops": 4.009,
+        "stencil_ops": 2,
+        "round_rect_ops": 6.043,
+        "fill_round_ops": 2.451,
+        "fill_rect_ops": 6,
+        "text_ops": 10.06
+      },
+      "sf_gpu_composition": {
+        "0": 235
+      },
+      "all": {
+        "count": 235,
+        "mean_ms": {
+          "app_duration": 8.269,
+          "start_delay": 1.277,
+          "do_frame": 3.815,
+          "ui_to_draw": 2.872,
+          "draw": 5.024,
+          "convex": 0.588,
+          "prepare": 0.668,
+          "flush": 1.304,
+          "cpu": 3.872,
+          "runnable": 0.271,
+          "dequeue": 0.902,
+          "dequeue_blocked": 0.875,
+          "finish_gap": 11.925
+        }
+      },
+      "stuffed": 18,
+      "missed": 3
+    },
+    "blank1": {
+      "artifact": "diag",
+      "last": 43,
+      "load_1m": [
+        10.89,
+        9.83
+      ],
+      "sha256": "2c369e738523d9ecf26a740e2025c702493f708845c63823725650b163d29153",
+      "app_p95_ms": 10.719,
+      "sf_end_interval_p95_ms": 17.919,
+      "ops_per_frame": {
+        "convex_ops": 6,
+        "atlas_path_ops": 2,
+        "stencil_ops": 2,
+        "round_rect_ops": 5.992,
+        "fill_round_ops": 2.486,
+        "fill_rect_ops": 6,
+        "text_ops": 8.148
+      },
+      "sf_gpu_composition": {
+        "0": 243
+      },
+      "all": {
+        "count": 243,
+        "mean_ms": {
+          "app_duration": 7.365,
+          "start_delay": 1.164,
+          "do_frame": 3.605,
+          "ui_to_draw": 2.751,
+          "draw": 15.948,
+          "convex": 0.357,
+          "prepare": 0.615,
+          "flush": 1.081,
+          "cpu": 3.391,
+          "runnable": 0.341,
+          "dequeue": 12.456,
+          "dequeue_blocked": 12.216,
+          "finish_gap": 27.169
+        }
+      },
+      "stuffed": 239,
+      "missed": 1
+    },
+    "square1": {
+      "artifact": "diag",
+      "last": 42,
+      "load_1m": [
+        9.6,
+        8.27
+      ],
+      "sha256": "a569efa46abab5e5f32fd67e824b19214148d31aa238391a654b481ad40a3ccd",
+      "app_p95_ms": 10.863,
+      "sf_end_interval_p95_ms": 18.641,
+      "ops_per_frame": {
+        "convex_ops": 6,
+        "atlas_path_ops": 3.983,
+        "stencil_ops": 2,
+        "round_rect_ops": 6.026,
+        "fill_round_ops": 2.485,
+        "fill_rect_ops": 6,
+        "text_ops": 10.238
+      },
+      "sf_gpu_composition": {
+        "0": 235
+      },
+      "all": {
+        "count": 235,
+        "mean_ms": {
+          "app_duration": 7.423,
+          "start_delay": 1.192,
+          "do_frame": 3.467,
+          "ui_to_draw": 2.599,
+          "draw": 3.763,
+          "convex": 0.571,
+          "prepare": 0.644,
+          "flush": 1.187,
+          "cpu": 3.612,
+          "runnable": 0.149,
+          "dequeue": 0.01,
+          "dequeue_blocked": 0.0,
+          "finish_gap": 10.751
+        }
+      },
+      "stuffed": 0,
+      "missed": 0
+    },
+    "flat1": {
+      "artifact": "diag",
+      "last": 43,
+      "load_1m": [
+        8.97,
+        8.17
+      ],
+      "sha256": "5fc1ea1c453f47c1a43e3c76f6065090ae60f9d2fb53bfdbc694b85e3f82974f",
+      "app_p95_ms": 10.912,
+      "sf_end_interval_p95_ms": 18.447,
+      "ops_per_frame": {
+        "convex_ops": 6,
+        "atlas_path_ops": 4.119,
+        "stencil_ops": 2,
+        "round_rect_ops": 6,
+        "fill_round_ops": 2.492,
+        "fill_rect_ops": 6,
+        "text_ops": 9.975
+      },
+      "sf_gpu_composition": {
+        "0": 236
+      },
+      "all": {
+        "count": 236,
+        "mean_ms": {
+          "app_duration": 7.481,
+          "start_delay": 1.214,
+          "do_frame": 3.517,
+          "ui_to_draw": 2.611,
+          "draw": 3.916,
+          "convex": 0.56,
+          "prepare": 0.676,
+          "flush": 1.225,
+          "cpu": 3.785,
+          "runnable": 0.13,
+          "dequeue": 0.005,
+          "dequeue_blocked": 0.0,
+          "finish_gap": 10.703
+        }
+      },
+      "stuffed": 0,
+      "missed": 0
+    },
+    "clear1": {
+      "artifact": "diag",
+      "last": 43,
+      "load_1m": [
+        8.01,
+        8.13
+      ],
+      "sha256": "4a37a4da13d4ed7e28167a29c248b2e3d8bcc125f2adcbd2dcf76653ddfe0458",
+      "app_p95_ms": 11.074,
+      "sf_end_interval_p95_ms": 18.675,
+      "ops_per_frame": {
+        "convex_ops": 6,
+        "atlas_path_ops": 3.975,
+        "stencil_ops": 2,
+        "round_rect_ops": 6,
+        "fill_round_ops": 2.496,
+        "fill_rect_ops": 6,
+        "text_ops": 10.151
+      },
+      "sf_gpu_composition": {
+        "0": 238
+      },
+      "all": {
+        "count": 238,
+        "mean_ms": {
+          "app_duration": 7.81,
+          "start_delay": 1.236,
+          "do_frame": 3.548,
+          "ui_to_draw": 2.645,
+          "draw": 6.95,
+          "convex": 0.585,
+          "prepare": 0.698,
+          "flush": 1.295,
+          "cpu": 3.833,
+          "runnable": 0.22,
+          "dequeue": 2.964,
+          "dequeue_blocked": 2.897,
+          "finish_gap": 14.604
+        }
+      },
+      "stuffed": 58,
+      "missed": 1
+    },
+    "control2": {
+      "artifact": "diag",
+      "last": 44,
+      "load_1m": [
+        7.76,
+        7.33
+      ],
+      "sha256": "424ff834e55c5e73390fbca94e2c45071c0c19bf76a8975d12283b9aa0b362ca",
+      "app_p95_ms": 10.982,
+      "sf_end_interval_p95_ms": 18.27,
+      "ops_per_frame": {
+        "convex_ops": 6,
+        "atlas_path_ops": 3.943,
+        "stencil_ops": 2,
+        "round_rect_ops": 5.951,
+        "fill_round_ops": 2.475,
+        "fill_rect_ops": 6,
+        "text_ops": 10.205
+      },
+      "sf_gpu_composition": {
+        "0": 244
+      },
+      "all": {
+        "count": 244,
+        "mean_ms": {
+          "app_duration": 7.777,
+          "start_delay": 1.234,
+          "do_frame": 3.662,
+          "ui_to_draw": 2.732,
+          "draw": 9.966,
+          "convex": 0.599,
+          "prepare": 0.676,
+          "flush": 1.318,
+          "cpu": 3.832,
+          "runnable": 0.249,
+          "dequeue": 6.012,
+          "dequeue_blocked": 5.885,
+          "finish_gap": 18.929
+        }
+      },
+      "stuffed": 124,
+      "missed": 1
+    },
+    "opt1": {
+      "artifact": "opt",
+      "last": 42,
+      "load_1m": [
+        9.87,
+        8.08
+      ],
+      "sha256": "732d38017210cf3ad06f835a67b3ff91343bea004577a5b2649a0b8c4ae43414",
+      "app_p95_ms": 20.377,
+      "sf_end_interval_p95_ms": 19.067,
+      "ops_per_frame": {
+        "convex_ops": 6,
+        "atlas_path_ops": 3.983,
+        "stencil_ops": 2,
+        "round_rect_ops": 5.983,
+        "fill_round_ops": 2.491,
+        "fill_rect_ops": 6,
+        "text_ops": 10.026
+      },
+      "sf_gpu_composition": {
+        "0": 232
+      },
+      "all": {
+        "count": 232,
+        "mean_ms": {
+          "app_duration": 8.673,
+          "start_delay": 1.67,
+          "do_frame": 4.405,
+          "ui_to_draw": 3.46,
+          "draw": 8.009,
+          "convex": 0.657,
+          "prepare": 0.647,
+          "flush": 1.456,
+          "cpu": 3.871,
+          "runnable": 0.274,
+          "dequeue": 3.957,
+          "dequeue_blocked": 3.864,
+          "finish_gap": 16.184
+        }
+      },
+      "stuffed": 76,
+      "missed": 1
+    },
+    "base1": {
+      "artifact": "base",
+      "last": 42,
+      "load_1m": [
+        7.29,
+        6.79
+      ],
+      "sha256": "ca43536d8b4905b8e2f5f231f141162288f4de6704182f0e4e548b99c9f31ff8",
+      "app_p95_ms": 10.355,
+      "sf_end_interval_p95_ms": 18.476,
+      "ops_per_frame": {
+        "convex_ops": 6,
+        "atlas_path_ops": 3.932,
+        "stencil_ops": 2,
+        "round_rect_ops": 6.034,
+        "fill_round_ops": 2.487,
+        "fill_rect_ops": 6,
+        "text_ops": 10.154
+      },
+      "sf_gpu_composition": {
+        "0": 234
+      },
+      "all": {
+        "count": 234,
+        "mean_ms": {
+          "app_duration": 7.202,
+          "start_delay": 1.189,
+          "do_frame": 3.307,
+          "ui_to_draw": 2.479,
+          "draw": 4.525,
+          "convex": 0.56,
+          "prepare": 0.61,
+          "flush": 1.21,
+          "cpu": 3.58,
+          "runnable": 0.119,
+          "dequeue": 0.845,
+          "dequeue_blocked": 0.823,
+          "finish_gap": 12.153
+        }
+      },
+      "stuffed": 16,
+      "missed": 1
+    },
+    "base2": {
+      "artifact": "base",
+      "last": 43,
+      "load_1m": [
+        6.65,
+        6.0
+      ],
+      "sha256": "7237faf64009795482a87c3d7dd48b091193e131ae0a89917ec66a0d1e406d88",
+      "app_p95_ms": 15.707,
+      "sf_end_interval_p95_ms": 21.376,
+      "ops_per_frame": {
+        "convex_ops": 6,
+        "atlas_path_ops": 4,
+        "stencil_ops": 2,
+        "round_rect_ops": 6.069,
+        "fill_round_ops": 2.494,
+        "fill_rect_ops": 6,
+        "text_ops": 10.165
+      },
+      "sf_gpu_composition": {
+        "0": 231
+      },
+      "all": {
+        "count": 231,
+        "mean_ms": {
+          "app_duration": 9.729,
+          "start_delay": 1.841,
+          "do_frame": 4.669,
+          "ui_to_draw": 3.65,
+          "draw": 9.891,
+          "convex": 0.96,
+          "prepare": 0.758,
+          "flush": 1.791,
+          "cpu": 4.379,
+          "runnable": 0.438,
+          "dequeue": 5.209,
+          "dequeue_blocked": 5.074,
+          "finish_gap": 17.71
+        }
+      },
+      "stuffed": 105,
+      "missed": 7
+    },
+    "opt2": {
+      "artifact": "opt",
+      "last": 41,
+      "load_1m": [
+        6.86,
+        7.34
+      ],
+      "sha256": "98b026c0c56541273c4fc52e01f7607737f0c9ed7829f8f30f6bb6e6be79d145",
+      "app_p95_ms": 10.855,
+      "sf_end_interval_p95_ms": 18.694,
+      "ops_per_frame": {
+        "convex_ops": 6,
+        "atlas_path_ops": 4.085,
+        "stencil_ops": 2,
+        "round_rect_ops": 6.077,
+        "fill_round_ops": 2.504,
+        "fill_rect_ops": 6,
+        "text_ops": 10.145
+      },
+      "sf_gpu_composition": {
+        "0": 234
+      },
+      "all": {
+        "count": 234,
+        "mean_ms": {
+          "app_duration": 7.396,
+          "start_delay": 1.291,
+          "do_frame": 3.259,
+          "ui_to_draw": 2.437,
+          "draw": 4.54,
+          "convex": 0.59,
+          "prepare": 0.623,
+          "flush": 1.277,
+          "cpu": 3.558,
+          "runnable": 0.16,
+          "dequeue": 0.844,
+          "dequeue_blocked": 0.822,
+          "finish_gap": 11.884
+        }
+      },
+      "stuffed": 16,
+      "missed": 1
+    },
+    "shadows1": {
+      "artifact": "shadows",
+      "last": 42,
+      "load_1m": [
+        8.8,
+        8.42
+      ],
+      "sha256": "1186affd3267c529449db439400e2993d01ae245da96e0a537812aa8615ba927",
+      "app_p95_ms": 10.164,
+      "sf_end_interval_p95_ms": 18.506,
+      "ops_per_frame": {
+        "convex_ops": 0,
+        "atlas_path_ops": 3.632,
+        "stencil_ops": 2,
+        "round_rect_ops": 6.017,
+        "fill_round_ops": 2.479,
+        "fill_rect_ops": 6,
+        "text_ops": 10.154
+      },
+      "sf_gpu_composition": {
+        "0": 234
+      },
+      "all": {
+        "count": 234,
+        "mean_ms": {
+          "app_duration": 6.897,
+          "start_delay": 1.243,
+          "do_frame": 3.298,
+          "ui_to_draw": 2.45,
+          "draw": 6.312,
+          "convex": 0.0,
+          "prepare": 0.598,
+          "flush": 0.734,
+          "cpu": 3.115,
+          "runnable": 0.158,
+          "dequeue": 3.098,
+          "dequeue_blocked": 3.039,
+          "finish_gap": 15.215
+        }
+      },
+      "stuffed": 56,
+      "missed": 1
+    },
+    "base3": {
+      "artifact": "base",
+      "last": 42,
+      "load_1m": [
+        8.36,
+        7.03
+      ],
+      "sha256": "7fc720f59496419fc4b4766577aab626147f9335d32e96c783ad2ac2af5b30e9",
+      "app_p95_ms": 10.499,
+      "sf_end_interval_p95_ms": 18.941,
+      "ops_per_frame": {
+        "convex_ops": 6,
+        "atlas_path_ops": 3.931,
+        "stencil_ops": 2,
+        "round_rect_ops": 6.034,
+        "fill_round_ops": 2.491,
+        "fill_rect_ops": 6,
+        "text_ops": 10.103
+      },
+      "sf_gpu_composition": {
+        "0": 232
+      },
+      "all": {
+        "count": 232,
+        "mean_ms": {
+          "app_duration": 7.096,
+          "start_delay": 1.097,
+          "do_frame": 3.199,
+          "ui_to_draw": 2.349,
+          "draw": 4.489,
+          "convex": 0.558,
+          "prepare": 0.604,
+          "flush": 1.198,
+          "cpu": 3.452,
+          "runnable": 0.173,
+          "dequeue": 0.881,
+          "dequeue_blocked": 0.864,
+          "finish_gap": 12.325
+        }
+      },
+      "stuffed": 16,
+      "missed": 1
+    },
+    "final1": {
+      "artifact": "final",
+      "last": 42,
+      "load_1m": [
+        6.56,
+        5.93
+      ],
+      "sha256": "9d08cc345b7140d433d8ca6083140f6690e5bc0c372bc112c3b38d7e570e6ee4",
+      "app_p95_ms": 10.789,
+      "sf_end_interval_p95_ms": 18.812,
+      "ops_per_frame": {
+        "convex_ops": 6,
+        "atlas_path_ops": 3.958,
+        "stencil_ops": 2,
+        "round_rect_ops": 6.017,
+        "fill_round_ops": 2.475,
+        "fill_rect_ops": 6,
+        "text_ops": 10.119
+      },
+      "sf_gpu_composition": {
+        "0": 236
+      },
+      "all": {
+        "count": 236,
+        "mean_ms": {
+          "app_duration": 7.207,
+          "start_delay": 1.225,
+          "do_frame": 3.192,
+          "ui_to_draw": 2.412,
+          "draw": 3.53,
+          "convex": 0.54,
+          "prepare": 0.57,
+          "flush": 1.184,
+          "cpu": 3.421,
+          "runnable": 0.108,
+          "dequeue": 0.006,
+          "dequeue_blocked": 0.0,
+          "finish_gap": 10.898
+        }
+      },
+      "stuffed": 0,
+      "missed": 0
+    },
+    "final2": {
+      "artifact": "final",
+      "last": 42,
+      "load_1m": [
+        5.61,
+        5.45
+      ],
+      "sha256": "036f4eb70c956ee588e3fda41b6ea81592414f3c37ef0375355a5a616a69f496",
+      "app_p95_ms": 10.073,
+      "sf_end_interval_p95_ms": 18.053,
+      "ops_per_frame": {
+        "convex_ops": 6,
+        "atlas_path_ops": 4,
+        "stencil_ops": 2,
+        "round_rect_ops": 6.025,
+        "fill_round_ops": 2.481,
+        "fill_rect_ops": 6,
+        "text_ops": 10.101
+      },
+      "sf_gpu_composition": {
+        "0": 237
+      },
+      "all": {
+        "count": 237,
+        "mean_ms": {
+          "app_duration": 7.146,
+          "start_delay": 1.253,
+          "do_frame": 3.164,
+          "ui_to_draw": 2.394,
+          "draw": 3.641,
+          "convex": 0.557,
+          "prepare": 0.584,
+          "flush": 1.219,
+          "cpu": 3.506,
+          "runnable": 0.135,
+          "dequeue": 0.006,
+          "dequeue_blocked": 0.0,
+          "finish_gap": 10.899
+        }
+      },
+      "stuffed": 0,
+      "missed": 0
+    },
+    "base4": {
+      "artifact": "base",
+      "last": 43,
+      "load_1m": [
+        5.76,
+        5.83
+      ],
+      "sha256": "fb733027cac6438da796d93ecd91c195b73fe3c18626a06d45e87dae11beb3ab",
+      "app_p95_ms": 10.338,
+      "sf_end_interval_p95_ms": 18.228,
+      "ops_per_frame": {
+        "convex_ops": 6,
+        "atlas_path_ops": 4,
+        "stencil_ops": 2,
+        "round_rect_ops": 6.034,
+        "fill_round_ops": 2.504,
+        "fill_rect_ops": 6,
+        "text_ops": 10.059
+      },
+      "sf_gpu_composition": {
+        "0": 238
+      },
+      "all": {
+        "count": 238,
+        "mean_ms": {
+          "app_duration": 7.002,
+          "start_delay": 1.263,
+          "do_frame": 3.168,
+          "ui_to_draw": 2.356,
+          "draw": 6.504,
+          "convex": 0.543,
+          "prepare": 0.577,
+          "flush": 1.175,
+          "cpu": 3.434,
+          "runnable": 0.134,
+          "dequeue": 2.989,
+          "dequeue_blocked": 2.934,
+          "finish_gap": 15.033
+        }
+      },
+      "stuffed": 57,
+      "missed": 1
+    }
+  },
+  "paired_app_p95": {
+    "base": {
+      "runs": [
+        "base3",
+        "base4"
+      ],
+      "frames": 470,
+      "rank": 447,
+      "p95_ns": 10423000
+    },
+    "final": {
+      "runs": [
+        "final1",
+        "final2"
+      ],
+      "frames": 473,
+      "rank": 450,
+      "p95_ns": 10273750
+    }
+  }
+}

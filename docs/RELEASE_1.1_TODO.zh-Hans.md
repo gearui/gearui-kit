@@ -34,6 +34,8 @@
 - [x] R4 Android 持续滑动复测。两轮均核对位移和 ART 状态，原包与加入规则后 P95 分别为 31 → 18 ms、81 → 26 ms。反序原包受宿主负载干扰，固定手势未证实滚动收益。[完整对照](./QUALITY_STATUS.zh-Hans.md)。
 - [x] R4 Android 模拟器系统跟踪。`b2d1bfa` 关联 8 轮 1,843 帧，分离缓冲区阻塞、RenderThread 执行与调度、SurfaceFlinger 超期。[复测数据](./RELEASE_1.1_R4_SCROLL.json)。
 - [x] R4 List 空转。`44ff485` 仅在有浮层随滚动关闭时订阅位置。Android、iOS 模拟器、Chrome 测试验证下拉浮层关闭后停止读取。新包有一轮应用 P95 升至 47.41 ms，尚未证明滚动改善。
+- [x] R4 Android 绘制排查。`498f43e` 统计 Skia 操作与 SF 合成标记。15 轮 3,539 帧，关闭页面表面阴影后每帧凸路径操作从 6 降至 0。仅诊断包关闭阴影。[逐轮数据](./RELEASE_1.1_R4_DRAW.json)。
+- [x] R4 Card 与表面绘制。`95f9e30` 复用裁剪、跳过不可见边框并消除重复阴影计算。Card 明暗首屏像素一致，三端单测通过。最终配对应用 P95 合并后 10.423 → 10.274 ms，单轮方向不一致，真机性能仍开放。
 - [ ] R4 真机性能。按相同条件复测基线和候选包，记录启动、主题、滚动与内存。记录 ART 状态，启动超预算时拆分页面创建前后耗时。Android 用 FrameTimeline 复核缓冲区等待与持续滑动 P95。
 - [ ] R4 真机读屏。分别开启 TalkBack 和 VoiceOver，按 S4 实听标题、正文、操作名称和顺序。确认焦点留在弹窗内，取消后回到触发控件，放弃后回到上页，记录系统、读屏版本和实际落点。
 - [x] R3 OHOS 原生构建。Kit、Sample 均编译出 ohosArm64 KLIB，Kotlin/Native 链接生成 libshared.so 和 libshared_api.h。ohpm 5.0.2 实际安装 render 2.32.0。

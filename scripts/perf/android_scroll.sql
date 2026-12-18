@@ -22,6 +22,17 @@ FROM draws d JOIN thread_state s ON d.utid=s.utid AND s.dur > 0
     AND s.ts < d.ts+d.dur AND s.ts+s.dur > d.ts;
 
 -- Use the outer queueBuffer end, not the sum of nested calls.
+-- Split scripted swipes using input event time, independent of slow display frames.
+CREATE PERFETTO TABLE touches AS
+WITH events AS (
+    SELECT DISTINCT CAST(substr(s.name, length('deliverInputEvent src=0x1002 eventTimeNano=')+1) AS INT) AS ns
+    FROM slice s JOIN thread_track t ON t.id=s.track_id
+    JOIN thread th USING (utid) JOIN process p USING (upid)
+    WHERE p.name='com.gearui.kit.sample' AND th.tid=p.pid
+      AND s.name GLOB 'deliverInputEvent src=0x1002 eventTimeNano=*'
+), gaps AS (SELECT ns, ns-lag(ns) OVER (ORDER BY ns) AS gap FROM events)
+SELECT ns, 1+sum(ifnull(gap>150000000,0)) OVER (ORDER BY ns) AS gesture FROM gaps;
+
 WITH ui AS (
     SELECT th.upid, s.name, s.ts, s.dur FROM slice s
     JOIN thread_track tr ON s.track_id=tr.id JOIN thread th USING (utid)
@@ -54,7 +65,11 @@ WITH ui AS (
     SELECT f.* FROM actual_frame_timeline_slice f JOIN process p USING (upid)
     WHERE p.name='/system/bin/surfaceflinger' AND f.surface_frame_token IS NULL AND f.dur > 0
 )
-SELECT a.surface_frame_token AS token, a.display_frame_token AS display_token,
+SELECT e.ts AS expected_ts, ui.ts AS ui_ts, d.ts AS draw_ts,
+    d.dequeue_ts, d.dequeue_ts+d.dequeue AS dequeue_end,
+    (SELECT max(gesture) FROM touches WHERE ns<=e.ts) AS gesture,
+    (SELECT max(gesture) FROM touches) AS gesture_count,
+    a.surface_frame_token AS token, a.display_frame_token AS display_token,
     a.jank_type AS app_jank, a.present_type AS present, a.dur AS app_duration,
     f.jank_type AS sf_jank, f.ts+f.dur AS sf_end, f.ts+f.dur-a.ts-a.dur AS finish_gap,
     ui.ts-e.ts AS start_delay, ui.dur AS do_frame, d.ts-ui.ts AS ui_to_draw,

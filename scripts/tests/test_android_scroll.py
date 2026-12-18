@@ -40,3 +40,31 @@ class ScrollTraceTest(unittest.TestCase):
 
     def test_clean_run_has_no_synthetic_deadline_times(self):
         self.assertEqual(summarize([frame(1), frame(2)])["missed"], {"count": 0})
+
+
+class PacingTest(unittest.TestCase):
+    def rows(self):
+        return [dict(frame(i), app_count="4", gesture_count="2", gesture=str(1 + i // 2),
+                     expected_ts=str(i * 17000000), ui_ts=str(i * 17000000),
+                     draw_ts=str(i * 17000000 + 4000000), dequeue_ts=str(i * 17000000 + 18000000),
+                     dequeue_end=str(i * 17000000 + 20000000)) for i in range(4)]
+
+    def test_pause_and_long_frame_are_distinct(self):
+        from perf.android_pacing import transitions
+        rows = self.rows()
+        for r, end in zip(rows, (0, 90000000, 310000000, 330000000)):
+            r["sf_end"] = str(end)
+        rows[0]["dequeue_blocked"] = "1200000"
+        pairs = list(transitions(rows, 2))
+        self.assertEqual([p["sf"] for p in pairs if not p["boundary"]], [90000000, 20000000])
+        self.assertEqual(pairs[0]["overlap"], 2000000)
+        self.assertEqual(pairs[0]["blocked"], 1200000)
+
+    def test_invalid_input_fails_closed(self):
+        from perf.android_pacing import transitions
+        for change in (dict(gesture_count="3"), dict(gesture="2"), dict(after_queue="0"),
+                       dict(sf_end="90000000")):
+            rows = self.rows()
+            rows[0].update(change)
+            with self.assertRaises(ValueError):
+                list(transitions(rows, 2))

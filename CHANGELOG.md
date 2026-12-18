@@ -5,9 +5,14 @@
 Main is `1.1.0-beta1` (not published; consumed from source). The latest release on Maven
 Central is 1.0.0.
 
+- **Home and list performance** — reuse vector geometry within each App, skip
+  idle scale animations on full-width rows and share one press timer between
+  each cell and its separators. No public API changes.
 - **1.1 validation** — compared sample `ddc92f7` with `v1.0.0` on the same
   [simulators](./docs/RELEASE_1.1_R4.json). Both platforms exceeded the startup
-  target. Android software rendering also exceeded the scrolling budget.
+  target in that run. A [follow-up](./docs/RELEASE_1.1_R4_FOLLOWUP.json)
+  launched iOS outside XCTest and recorded 629 ms before and 628 ms after
+  the changes. Android startup and scrolling remain over budget on the emulator.
   Automated checks cover editor isolation and restoration. Device performance,
   TalkBack and VoiceOver focus remain open. See the [acceptance record](./docs/QUALITY_STATUS.zh-Hans.md).
 - **OpenHarmony** — added an isolated [SDK 26 sample build](./sample/ohosApp/README.md#openharmony-cli-build)

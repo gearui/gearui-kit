@@ -42,6 +42,50 @@ Maven Central。发布时仍开放的门禁项见 CHANGELOG 与 RELEASE_1.0_TODO
 - Android 16 模拟器的 dependencyInsight 命中 `com.gearui:gearui-kit-android:1.1.0-local.2`，KSP 和 APK 构建成功。安装后冷启动到登录页，未使用账号。
 - iPhone 17 模拟器（iOS 27.2）完成 Pod 安装，KuiklyUI 2.33.1 无障碍补丁 6 项测试共 31 个断言通过。分别执行 `:pulsekit:syncFramework`（`-Pnetonstream.local=false`）与 `:privchat:syncFramework`，目标为 iphonesimulator / arm64 / Debug。用已生成的两个框架构建 PrivChat，Xcode 成功，安装后启动并确认进程保持运行。未覆盖真机地图或登录后的业务流程。
 
+### R4 · 2026-12-19 启动与列表复测
+
+对照 `f36e9ab` 与 `64ef0dd`，前者沿用上轮 `ddc92f7` 的 Sample 包，APK 和 iOS 可执行文件 SHA-256 均与上轮一致。见[复测数据](./RELEASE_1.1_R4_FOLLOWUP.json)。两版首页和性能页显示相同内容，保留原来的第二帧打点。
+
+**代码与回归。** 同一 App 内相同矢量路径、视口和像素尺寸共用几何数据，着色仍在绘制时执行。缓存上限 64 项，超过 4,096 字符的路径不保留。首页组件按分类一次分组。普通 Cell 跳过恒为 1 的透明度图层，全宽行跳过缩放动画。无分隔线的列表不再为分隔线订阅按压，有分隔线的行共享按压计时。浮层栈为空时跳过滚动事件筛选。
+
+Android 单测 408/408，iOS 原生与 Chrome 各 407/407，均无跳过，apiCheck、25 项 Shell 守卫和 157 项 Python 测试通过。iOS Release 的 testDirtyEditor 通过。testBottomNavPicker 首次运行时 XCTest 终止旧进程超时，显式终止后单独重跑通过。Android 交互 25/25。长按首页 ButtonGroup 时，上下分隔线从 #E7E7E7 变为 #EBEBEC，行背景同色，两侧相邻行仍为 #FFFFFF。
+
+**Android。** Android 16 arm64，1080 × 2400、420 dpi，benchmark，模拟器 `-gpu host`，Apple M1 Max。相同的优化前 APK 在宿主 GPU 上用上轮往返手势得到 12/259 卡顿帧（4.63%），而上轮 SwiftShader 为 108/111（97.30%）。仅渲染环境及负载差异已足以影响结论。往返手势有时会带动外层页面，因此以下两版统一使用五秒单向连续滑动并核验联系人行号前进。
+
+| Android 指标 | 优化前 | 优化后 |
+| --- | ---: | ---: |
+| Activity TTID 独立 5 次中位数 | 1,494 ms | 1,165 ms |
+| 首页内容首帧 3 次中位数 | 3,974 ms | 1,614 ms |
+| 页面创建至内容首帧逐次差值中位数 | 3,141 ms | 1,263 ms |
+| 主题切换 20 次中位数 | 216.5 ms | 82.0 ms |
+| 首个可见行 | 0 → 124 | 0 → 84 |
+| gfxinfo 卡顿率 | 76/166（45.78%） | 67/153（43.79%） |
+| gfxinfo P95 | 97 ms | 113 ms |
+| 慢 UI 线程 / 慢绘制命令 / 慢位图上传 | 41 / 73 / 11 | 42 / 64 / 9 |
+| 滚动后 PSS | 92,564 KiB | 102,064 KiB |
+
+宿主 1 分钟负载在两轮分别为 43 → 106、106 → 43。内容首帧仍高于 1,200 ms 目标，未证明稳定加速。TTID 的计时起点与进程时钟不同，不直接相减。Android 卡顿远超 3% 目标，P95 变差且实际滑动距离不同。慢绘制命令仍最常见，各计数可重叠。真机应优先用系统帧跟踪区分 UI 线程、RenderThread 和 GPU 等待，并在相同滚动距离下复核内存增长。
+
+**iOS。** iPhone 17 / iOS 27.2 模拟器，arm64 Release。先用 simctl 启动，再由 XCTest 激活应用读取首页打点。读取后校验原 PID 仍指向原安装路径，缺少或重复打点都会失败。优化版曾遇到模拟器拒绝启动测试进程（Busy），该轮无有效数据，完整重跑三次。
+
+| iOS 指标 | 优化前 | 优化后 |
+| --- | ---: | ---: |
+| 三次首页内容首帧（ms） | 798 / 629 / 629 | 628 / 669 / 628 |
+| 首页内容首帧中位数 | 629 ms | 628 ms |
+| 启动至页面创建中位数 | 482 ms | 484 ms |
+| 页面创建至内容逐次差值中位数 | 156 ms | 144 ms |
+
+两版模拟器启动均低于 1,000 ms，整体基本持平。上次 XCTest 直接启动同一优化前包的中位数 3,150 ms 包含自动化启动环境的影响。不能把跨启动方式的差距归因于代码。样本少，宿主负载高，保留真机预算与读屏复核。
+
+复跑时在两版分别构建安装 Sample，使用同一份新脚本。
+
+```sh
+python3 scripts/acceptance/interactions.py android "$ANDROID_SERIAL" --only navigation_picker,dirty_editor,dialog,picker
+python3 scripts/acceptance/android_row_press.py "$ANDROID_SERIAL"
+CONTENT_RUNS=3 bash scripts/perf/android_perf.sh 5
+python3 scripts/perf/ios_perf.py "$UDID" --simctl-startup --runs 3 --sample-sha "$SAMPLE_SHA"
+```
+
 ### R4 · 2026-12-19 编辑页与性能
 
 **编辑页。** Sample 源码 `ddc92f7`。Android 16 arm64 模拟器 benchmark 10/10，iPhone 17 / iOS 27.2 模拟器 Release 的 `testDirtyEditor` 通过。确认框打开时标题和两个操作均可访问，后台输入框和触发按钮隐藏。取消后可以访问草稿 abc，继续输入得到 abcd，切后台再返回后可放弃并回到上页。Android 使用 UIAutomator 压缩树，完整视图树仍包含后台节点。iOS 使用 XCTest 的可访问元素查询。两个测试都主动点回编辑框，无法证明读屏焦点自动恢复。

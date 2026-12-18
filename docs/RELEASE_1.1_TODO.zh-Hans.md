@@ -24,6 +24,11 @@
 - [x] R4 iOS 无障碍树。iPhone 17 / iOS 27.2 模拟器，XCUITest `testDirtyEditor` 验证确认框标题和操作、后台输入框和触发按钮隔离、取消恢复、继续编辑、重新激活及放弃返回。
 - [x] R4 Android 同机 benchmark 采集。5 次 TTID、3 次内容首帧、20 次主题切换、5 秒滚动及 PSS 已[归档](./RELEASE_1.1_R4.json)。内容首帧和滚动超预算，TTID 中位数升高，留待真机复核。
 - [x] R4 iOS 模拟器 Release 同机采集。5 次冷启动、20 次切换、5 秒滚动及宿主 RSS 均有记录。首页内容中位数 3,150 ms 超出目标，详见[质量记录](./QUALITY_STATUS.zh-Hans.md)。
+- [x] R4 列表与首页优化。`64ef0dd` 复用同一 App 内的图标路径，去掉全宽行的缩放动画、默认列表的分隔线监听和重复按压计时。Android 单测 408/408、iOS 407/407、Chrome 407/407、apiCheck 及 25 项脚本守卫通过。
+- [x] R4 Android 按压回归。`python3 scripts/acceptance/android_row_press.py <serial>` 实测高亮覆盖按下行与两侧分隔线，相邻行不变。选择器、对话框和草稿编辑 25/25。
+- [x] R4 iOS Release 交互复测。编辑页、底栏选择器均通过，选择器在清理旧进程后单独复跑。
+- [x] R4 Android 同机复测。启动按进程配对，滚动校验可见联系人行号，记录 gfxinfo 分类。`64ef0dd` 内容首帧 1,614 ms、卡顿率 43.79%，均超预算。P95 增至 113 ms，性能达标仍开放。
+- [x] R4 iOS 模拟器独立启动。simctl 启动后 XCTest 附加，校验原 PID。两版各 3 次，内容首帧中位数 629 → 628 ms。[双端复测数据](./RELEASE_1.1_R4_FOLLOWUP.json)。
 - [ ] R4 真机性能。按相同条件复测基线和候选包，记录启动、主题、滚动与内存。启动超预算时拆分页面创建前后耗时，核查自动化和宿主开销。
 - [ ] R4 真机读屏。分别开启 TalkBack 和 VoiceOver，按 S4 实听标题、正文、操作名称和顺序。确认焦点留在弹窗内，取消后回到触发控件，放弃后回到上页，记录系统、读屏版本和实际落点。
 - [x] R3 OHOS 原生构建。Kit、Sample 均编译出 ohosArm64 KLIB，Kotlin/Native 链接生成 libshared.so 和 libshared_api.h。ohpm 5.0.2 实际安装 render 2.32.0。

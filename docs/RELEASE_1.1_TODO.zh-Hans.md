@@ -22,10 +22,14 @@
 - [x] R4 Android 模拟器 benchmark 采集脚本已跑通，包含启动、主题、滚动帧间隔和 PSS。此结果只验脚本，仍需真机同条件对照。
 - [x] R4 Android 无障碍树。Android 16 arm64 模拟器，`ddc92f7` benchmark，`python3 scripts/acceptance/interactions.py android <serial> --only dirty_editor` 10/10。压缩树中确认框标题和两个操作各出现一次，后台编辑器隐藏，取消后草稿和返回按钮恢复。
 - [x] R4 iOS 无障碍树。iPhone 17 / iOS 27.2 模拟器，XCUITest `testDirtyEditor` 验证确认框标题和操作、后台输入框和触发按钮隔离、取消恢复、继续编辑、重新激活及放弃返回。
+- [x] R4 Android 同机 benchmark 采集。5 次 TTID、3 次内容首帧、20 次主题切换、5 秒滚动及 PSS 已[归档](./RELEASE_1.1_R4.json)。内容首帧和滚动超预算，TTID 中位数升高，留待真机复核。
+- [x] R4 iOS 模拟器 Release 同机采集。5 次冷启动、20 次切换、5 秒滚动及宿主 RSS 均有记录。首页内容中位数 3,150 ms 超出目标，详见[质量记录](./QUALITY_STATUS.zh-Hans.md)。
+- [ ] R4 真机性能。按相同条件复测基线和候选包，记录启动、主题、滚动与内存。启动超预算时拆分页面创建前后耗时，核查自动化和宿主开销。
 - [ ] R4 真机读屏。分别开启 TalkBack 和 VoiceOver，按 S4 实听标题、正文、操作名称和顺序。确认焦点留在弹窗内，取消后回到触发控件，放弃后回到上页，记录系统、读屏版本和实际落点。
 - [x] R3 OHOS 原生构建。Kit、Sample 均编译出 ohosArm64 KLIB，Kotlin/Native 链接生成 libshared.so 和 libshared_api.h。ohpm 5.0.2 实际安装 render 2.32.0。
 - [x] R3 OpenHarmony HAP。`3b31339` 使用 [命令行构建脚本](../scripts/openharmony_sample.sh)，SDK 26.0.0.38，36 个任务通过。未签名 Debug 包已校验 ArkTS、图片、六个 arm64 库及本地 Kotlin 产物一致性。
 - [ ] R3 真机。为目标设备签名、安装、启动 MainDemo，复验编辑页和浮层。当前 hdc 无目标，本轮未在 DevEco 的 HarmonyOS 产品上复验。
+- [x] R5 开发版预审。已记录开发 SHA、隔离制品坐标、复跑命令及未通过项。最终发布判定保持开放。
 
 ## 第一批 · 先复现，再修复
 

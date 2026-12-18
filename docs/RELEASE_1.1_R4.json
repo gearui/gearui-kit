@@ -1,0 +1,230 @@
+{
+  "host": "Apple M1 Max",
+  "date": "2026-12-19",
+  "android": [
+    {
+      "sha": "e5e32e930b06792b3f4c633ea82624b2ef6dbdad",
+      "apk_sha256": "ce4b8a9d7a41dca2791e947946169aa7a8b24259ef91d2794910c9ae6c91ae6b",
+      "host_load_before": [
+        80.54,
+        85.83,
+        104.45
+      ],
+      "host_load_after": [
+        30.91,
+        59.81,
+        90.25
+      ],
+      "platform": "android",
+      "device": "sdk_gphone64_arm64",
+      "android": "16",
+      "debuggable_build": false,
+      "cold_start_ttid": {
+        "runs": 5,
+        "median_ms": 1279,
+        "min_ms": 1238,
+        "max_ms": 2240,
+        "samples_ms": [
+          1395,
+          2240,
+          1275,
+          1279,
+          1238
+        ]
+      },
+      "startup_content": {
+        "runs": 3,
+        "median_ms": 2191,
+        "min_ms": 1736,
+        "max_ms": 3761,
+        "samples_ms": [
+          1736,
+          2191,
+          3761
+        ]
+      },
+      "startup_page_created_median_ms": 1040,
+      "theme": "PERF theme n=20 median=236.7 p90=440.3 max=585.9",
+      "post_scroll_pss_kb": 98099,
+      "gfxinfo": {
+        "total_frames": "18",
+        "janky": "18 (100.00%)",
+        "p50": "450ms",
+        "p90": "650ms",
+        "p95": "750ms",
+        "p99": "750ms"
+      },
+      "frames": "PERF frames n=72 period=35.7 p95=228.8 max=314.6 janky=37.5%"
+    },
+    {
+      "sha": "ddc92f7d34472895f634fecbe980b8e7987fa6c3",
+      "apk_sha256": "227c293ada6a9d5408b4eae3d62af09ba9c5060db7ccd3f4a5d55cfb4f881d0f",
+      "host_load_before": [
+        31.88,
+        59.53,
+        89.98
+      ],
+      "host_load_after": [
+        32.24,
+        51.2,
+        82.26
+      ],
+      "platform": "android",
+      "device": "sdk_gphone64_arm64",
+      "android": "16",
+      "debuggable_build": false,
+      "cold_start_ttid": {
+        "runs": 5,
+        "median_ms": 2296,
+        "min_ms": 1622,
+        "max_ms": 4602,
+        "samples_ms": [
+          4602,
+          2729,
+          2296,
+          1961,
+          1622
+        ]
+      },
+      "startup_content": {
+        "runs": 3,
+        "median_ms": 1580,
+        "min_ms": 1539,
+        "max_ms": 2429,
+        "samples_ms": [
+          2429,
+          1539,
+          1580
+        ]
+      },
+      "startup_page_created_median_ms": 534,
+      "theme": "PERF theme n=20 median=85.4 p90=112.3 max=186.6",
+      "post_scroll_pss_kb": 99392,
+      "gfxinfo": {
+        "total_frames": "111",
+        "janky": "108 (97.30%)",
+        "p50": "69ms",
+        "p90": "93ms",
+        "p95": "150ms",
+        "p99": "150ms"
+      },
+      "frames": "PERF frames n=185 period=23.5 p95=46.7 max=214.6 janky=22.1%"
+    }
+  ],
+  "ios": [
+    {
+      "executable_sha256": "06f71171a014ce931b100413c8a4e08f5579fa1e1148bb1b6735290d3cefeb69",
+      "device": "iPhone 17",
+      "ios": "27.2",
+      "platform": "ios-simulator",
+      "sha": "e5e32e930b06792b3f4c633ea82624b2ef6dbdad",
+      "host_load_before": [
+        58.009765625,
+        94.56298828125,
+        112.07470703125
+      ],
+      "startup_content": {
+        "runs": 5,
+        "attempted": 5,
+        "median_ms": 3204.0,
+        "p90_ms": 3577.0,
+        "min_ms": 2994.0,
+        "max_ms": 3577.0,
+        "samples_ms": [
+          3343.0,
+          3204.0,
+          3577.0,
+          3077.0,
+          2994.0
+        ],
+        "page_created_median_ms": 2922.0,
+        "page_to_content_median_ms": 282.0,
+        "page_created_ms": [
+          3052.0,
+          2922.0,
+          3279.0,
+          2809.0,
+          2719.0
+        ]
+      },
+      "theme": {
+        "n": 20,
+        "median_ms": 53.1,
+        "p90_ms": 58.1,
+        "max_ms": 68.7,
+        "raw": "PERF theme n=20 median=53.1 p90=58.1 max=68.7"
+      },
+      "frames": {
+        "n": 299,
+        "period_ms": 16.6,
+        "p95_ms": 17.8,
+        "max_ms": 19.4,
+        "janky_pct": 0.0,
+        "raw": "PERF frames n=299 period=16.6 p95=17.8 max=19.4 janky=0.0%"
+      },
+      "host_rss_kb": 512592,
+      "host_load_after": [
+        69.267578125,
+        91.4638671875,
+        108.9228515625
+      ]
+    },
+    {
+      "executable_sha256": "cb001c9ba6425a7ba2fc170e5d0120f4288c926a65cd169e07b1d2116cd86ed5",
+      "device": "iPhone 17",
+      "ios": "27.2",
+      "platform": "ios-simulator",
+      "sha": "ddc92f7d34472895f634fecbe980b8e7987fa6c3",
+      "host_load_before": [
+        69.267578125,
+        91.4638671875,
+        108.9228515625
+      ],
+      "startup_content": {
+        "runs": 5,
+        "attempted": 5,
+        "median_ms": 3150.0,
+        "p90_ms": 3472.0,
+        "min_ms": 2741.0,
+        "max_ms": 3472.0,
+        "samples_ms": [
+          3348.0,
+          3472.0,
+          2741.0,
+          2958.0,
+          3150.0
+        ],
+        "page_created_median_ms": 2876.0,
+        "page_to_content_median_ms": 258.0,
+        "page_created_ms": [
+          3066.0,
+          3214.0,
+          2520.0,
+          2707.0,
+          2876.0
+        ]
+      },
+      "theme": {
+        "n": 20,
+        "median_ms": 38.8,
+        "p90_ms": 42.0,
+        "max_ms": 43.6,
+        "raw": "PERF theme n=20 median=38.8 p90=42.0 max=43.6"
+      },
+      "frames": {
+        "n": 300,
+        "period_ms": 16.6,
+        "p95_ms": 17.9,
+        "max_ms": 18.8,
+        "janky_pct": 0.0,
+        "raw": "PERF frames n=300 period=16.6 p95=17.9 max=18.8 janky=0.0%"
+      },
+      "host_rss_kb": 496096,
+      "host_load_after": [
+        35.501953125,
+        77.19873046875,
+        101.654296875
+      ]
+    }
+  ]
+}

@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Measure the sample's performance budgets on an iOS simulator.
 
-    python3 scripts/perf/ios_perf.py <simulator-udid> [--runs 5]
+    python3 scripts/perf/ios_perf.py <simulator-udid> [--runs 5] [--xctest]
 
-Needs idb (`pip install fb-idb`, `brew install idb-companion`) and the sample
+With --xctest, use Xcode and xcodegen instead of idb. Install the Release
+sample first. host_rss_kb is the last observed simulator process RSS on the
+Mac during the test, not the physical footprint on an iPhone.
+
+Default mode needs idb (`pip install fb-idb`, `brew install idb-companion`) and the sample
 installed on the simulator. Prints one JSON object.
 
 What each number is — and is not:
@@ -21,7 +25,10 @@ What each number is — and is not:
   1000-row list for five seconds. It sees the Compose frame clock, not Core
   Animation's commit, so it is a regression signal, not a Core Animation trace.
 """
+import argparse
 import json
+import os
+from pathlib import Path
 import re
 import statistics
 import subprocess
@@ -99,28 +106,32 @@ def startup(sim, runs):
     Each run is a cold start; the Performance page then shows the mark that process
     took. Unlike timing a launch from outside, this includes no tool latency.
     """
-    samples, pages = [], []
-    attempted = 0
+    lines = []
     for _ in range(runs):
-        attempted += 1
-        open_performance(sim)                 # terminates, launches, navigates
-        hit = wait_for(sim, lambda l, t: l.startswith("PERF startup"), 10)
-        value = parse(hit[0], "content") if hit else None
-        if value is not None:
-            samples.append(value)
-            page = parse(hit[0], "page")
-            if page is not None:
-                pages.append(page)
-    if not samples:
-        return {"runs": 0, "attempted": attempted}
+        open_performance(sim)
+        hit = wait_for(sim, lambda l, t: l.startswith("PERF startup page="), 10)
+        if hit:
+            lines.append(hit[0])
+    return startup_summary(lines, runs)
+
+
+def startup_summary(lines, attempted):
+    if len(lines) != attempted or not lines:
+        raise ValueError(f"Expected {attempted} startup marks, got {len(lines)}")
+    samples, pages = [], []
+    for line in lines:
+        page, content = parse(line, "page"), parse(line, "content")
+        if page > content or content <= 0:
+            raise ValueError(f"Invalid startup mark: {line}")
+        pages.append(page)
+        samples.append(content)
     ordered = sorted(samples)
     out = {"runs": len(samples), "attempted": attempted, "median_ms": statistics.median(samples),
            "p90_ms": ordered[min(len(ordered) - 1, int(round(0.9 * (len(ordered) - 1))))],
            "min_ms": min(samples), "max_ms": max(samples), "samples_ms": samples}
-    if pages:
-        out["page_created_median_ms"] = statistics.median(pages)
-        out["page_to_content_median_ms"] = statistics.median([c - p for c, p in zip(samples, pages)])
-        out["page_created_ms"] = pages
+    out["page_created_median_ms"] = statistics.median(pages)
+    out["page_to_content_median_ms"] = statistics.median([c - p for c, p in zip(samples, pages)])
+    out["page_created_ms"] = pages
     return out
 
 
@@ -134,8 +145,10 @@ def open_performance(sim):
 
 
 def parse(line, key):
-    m = re.search(rf"{key}=([\d.]+)", line)
-    return float(m.group(1)) if m else None
+    m = re.search(rf"\b{key}=(\d+(?:\.\d+)?)(?=%|\s|$)", line)
+    if not m:
+        raise ValueError(f"Missing or invalid {key} in {line!r}")
+    return float(m.group(1))
 
 
 def theme(sim):
@@ -144,7 +157,10 @@ def theme(sim):
     hit = wait_for(sim, lambda l, t: l.startswith("PERF theme n=") and "…" not in l, 60)
     if not hit:
         return {"error": "no result"}
-    line = hit[0]
+    return theme_summary(hit[0])
+
+
+def theme_summary(line):
     return {"n": int(parse(line, "n")), "median_ms": parse(line, "median"),
             "p90_ms": parse(line, "p90"), "max_ms": parse(line, "max"), "raw": line}
 
@@ -181,26 +197,72 @@ def frames(sim):
     hit = wait_for(sim, lambda l, t: l.startswith("PERF frames n=") and "too few" not in l, 20)
     if not hit:
         return {"error": "no result"}
-    line = hit[0]
+    return frames_summary(hit[0])
+
+
+def frames_summary(line):
     return {"n": int(parse(line, "n")), "period_ms": parse(line, "period"), "p95_ms": parse(line, "p95"),
             "max_ms": parse(line, "max"), "janky_pct": parse(line, "janky"), "raw": line}
 
 
+def xctest(root, udid, runs):
+    project = root / "sample/iosApp/AccessibilityAudit"
+    app = run("xcrun", "simctl", "get_app_container", udid, APP, "app").strip()
+    subprocess.run(["xcodegen", "generate", "--quiet"], cwd=project, check=True)
+    cmd = ["xcodebuild", "test", "-project", "GearUIAccessibilityAudit.xcodeproj",
+           "-scheme", "AuditUITests", "-destination", f"id={udid}",
+           "-derivedDataPath", str(root / ".build/DerivedData-perf"),
+           "-parallel-testing-enabled", "NO",
+           "-only-testing:AuditUITests/SamplePerformanceTests/testPerformancePage"]
+    log = root / "build/ios-perf.log"
+    log.parent.mkdir(exist_ok=True)
+    rss = None
+    with log.open("w") as output, subprocess.Popen(
+            cmd, cwd=project, stdout=output, stderr=subprocess.STDOUT,
+            env=dict(os.environ, TEST_RUNNER_GEARUI_PERF_RUNS=str(runs))) as proc:
+        while proc.poll() is None:
+            for row in run("ps", "-axo", "rss=,comm=").splitlines():
+                if app + "/" in row:
+                    rss = int(row.split()[0])
+            time.sleep(0.5)
+    if proc.returncode:
+        raise RuntimeError(f"XCTest failed, see {log}")
+    return probe_summary(log.read_text(), runs, rss)
+
+
+def probe_summary(output, runs, rss):
+    lines = re.findall(r"GEARUI[|](PERF .+)", output)
+    starts = [line for line in lines if line.startswith("PERF startup")]
+    themes = [line for line in lines if line.startswith("PERF theme")]
+    frames_out = [line for line in lines if line.startswith("PERF frames")]
+    if (len(themes) != 1 or len(frames_out) != 1 or not rss or
+            parse(themes[0], "n") != 20 or parse(frames_out[0], "n") < 10):
+        raise ValueError("Incomplete performance probe, see build/ios-perf.log")
+    return {"startup_content": startup_summary(starts, runs),
+            "theme": theme_summary(themes[0]), "frames": frames_summary(frames_out[0]),
+            "host_rss_kb": rss}
+
+
 def main():
-    if len(sys.argv) < 2:
-        print(__doc__); return 2
-    udid = sys.argv[1]
-    runs = int(sys.argv[sys.argv.index("--runs") + 1]) if "--runs" in sys.argv else 5
-    sim = Sim(udid)
-    import os
-    import subprocess as sp
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    result = {"platform": "ios-simulator", "udid": udid,
-              "sha": sp.run(["git", "-C", root, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
-              "host_load_before": os.getloadavg(),
-              "startup_content": startup(sim, runs)}
-    result["theme"] = theme(sim)
-    result["frames"] = frames(sim)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("udid")
+    parser.add_argument("--runs", type=int, default=5)
+    parser.add_argument("--xctest", action="store_true")
+    parser.add_argument("--sample-sha", help="Source revision of the installed sample (default: checkout HEAD)")
+    args = parser.parse_args()
+    if args.runs < 1:
+        parser.error("--runs must be positive")
+    root = Path(__file__).resolve().parents[2]
+    result = {"platform": "ios-simulator", "udid": args.udid,
+              "sha": args.sample_sha or run("git", "-C", root, "rev-parse", "HEAD").strip(),
+              "host_load_before": os.getloadavg()}
+    if args.xctest:
+        result.update(xctest(root, args.udid, args.runs))
+    else:
+        sim = Sim(args.udid)
+        result["startup_content"] = startup(sim, args.runs)
+        result["theme"] = theme(sim)
+        result["frames"] = frames(sim)
     result["host_load_after"] = os.getloadavg()
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0

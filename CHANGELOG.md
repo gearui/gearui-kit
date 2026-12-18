@@ -5,6 +5,11 @@
 Main is `1.1.0-beta1` (not published; consumed from source). The latest release on Maven
 Central is 1.0.0.
 
+- **1.1 validation** — compared sample `ddc92f7` with `v1.0.0` on the same
+  [simulators](./docs/RELEASE_1.1_R4.json). Both platforms exceeded the startup
+  target. Android software rendering also exceeded the scrolling budget.
+  Automated checks cover editor isolation and restoration. Device performance,
+  TalkBack and VoiceOver focus remain open. See the [acceptance record](./docs/QUALITY_STATUS.zh-Hans.md).
 - **OpenHarmony** — added an isolated [SDK 26 sample build](./sample/ohosApp/README.md#openharmony-cli-build)
   and checks for the packaged Kotlin library, native dependencies, assets and
   ArkTS bytecode. The debug HAP is unsigned and has no device runtime evidence.

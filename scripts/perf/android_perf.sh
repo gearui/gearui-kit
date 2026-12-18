@@ -3,7 +3,7 @@
 #
 #   scripts/perf/android_perf.sh [runs]        (default 10 cold starts)
 #
-# Needs adb and the sample installed (./gradlew :sample:installBenchmark). Prints JSON.
+# Needs adb, python3 and the sample installed (./gradlew :sample:installBenchmark). Prints JSON.
 #
 #   cold_start_ttid  `am start -W -S` TotalTime: process start to the activity's
 #                first frame (Android's TTID). Median of N runs, first discarded.
@@ -25,6 +25,10 @@ ACT=com.gearui.sample.MainActivity
 RUNS=${1:-10}
 DUMP=/sdcard/gearui-perf-ui.xml
 
+CONTENT_RUNS=${CONTENT_RUNS:-5}
+for count in "$RUNS" "$CONTENT_RUNS"; do
+  [[ "$count" =~ ^[1-9][0-9]*$ ]] || { echo "run counts must be positive integers" >&2; exit 2; }
+done
 adb get-state >/dev/null
 
 # ---- cold start --------------------------------------------------------------
@@ -33,10 +37,20 @@ for i in $(seq 0 "$RUNS"); do
   adb shell am force-stop "$PKG"
   sleep 1
   t=$(adb shell am start -W -S -n "$PKG/$ACT" | tr -d '\r' | awk -F': ' '/^TotalTime/ {print $2}')
+  [[ "$t" =~ ^[1-9][0-9]*$ ]] || { echo "missing TotalTime for launch $i" >&2; exit 1; }
   [ "$i" -gt 0 ] && starts+=("$t")   # run 0 warms the page cache
   sleep 2
 done
-cold=$(printf '%s\n' "${starts[@]}" | sort -n | awk '{a[NR]=$1} END {m=(NR%2)?a[(NR+1)/2]:(a[NR/2]+a[NR/2+1])/2; printf "{\"runs\":%d,\"median_ms\":%d,\"min_ms\":%d,\"max_ms\":%d}", NR, m, a[1], a[NR]}')
+# Keep the raw timings. A missing mark must never become a zero-ms run.
+summary() {
+  python3 - "$@" <<'PYTHON'
+import json, statistics, sys
+values = list(map(int, sys.argv[1:]))
+print(json.dumps(dict(runs=len(values), median_ms=statistics.median(values),
+                      min_ms=min(values), max_ms=max(values), samples_ms=values)))
+PYTHON
+}
+cold=$(summary "${starts[@]}")
 
 # ---- helpers over the uiautomator tree ----------------------------------------
 dump() {
@@ -101,28 +115,39 @@ open_perf() {
 # in-app mark runs to the first frame of the home screen's content. One cold start
 # per run, read back from the Performance page.
 contents=(); pages=()
-for _ in $(seq 1 "${CONTENT_RUNS:-5}"); do
+for _ in $(seq 1 "$CONTENT_RUNS"); do
   open_perf
   line=$(wait_text "PERF startup" "n/a" 10 || true)
   v=$(echo "$line" | sed -n 's/.*content=\([0-9]*\).*/\1/p'); p=$(echo "$line" | sed -n 's/.*page=\([0-9]*\).*/\1/p')
-  [ -n "$v" ] && contents+=("$v"); [ -n "$p" ] && pages+=("$p")
+  if [[ -z "$v" || -z "$p" || "$v" -eq 0 || "$p" -gt "$v" ]]; then
+    echo "invalid startup mark: $line" >&2
+    exit 1
+  fi
+  contents+=("$v"); pages+=("$p")
 done
-page=$(printf '%s\n' "${pages[@]}" | sort -n | awk '{a[NR]=$1} END {if(NR==0){print "null"; exit} print (NR%2)?a[(NR+1)/2]:(a[NR/2]+a[NR/2+1])/2}')
-content=$(printf '%s\n' "${contents[@]}" | sort -n | awk '{a[NR]=$1} END {if(NR==0){print "{\"runs\":0}"; exit} m=(NR%2)?a[(NR+1)/2]:(a[NR/2]+a[NR/2+1])/2; printf "{\"runs\":%d,\"median_ms\":%d,\"min_ms\":%d,\"max_ms\":%d}", NR, m, a[1], a[NR]}')
+page=$(python3 -c 'import statistics,sys; print(statistics.median(map(int,sys.argv[1:])))' "${pages[@]}")
+content=$(summary "${contents[@]}")
 
-open_perf
+# The last cold start already left the Performance page open.
 
 # ---- theme --------------------------------------------------------------------
 tap_text "运行主题切换测试"
-theme=$(wait_text "PERF theme n=" "…" 90)
+theme=$(wait_text "PERF theme n=20 " "…" 90)
 
 # ---- scroll ---------------------------------------------------------------------
 size=$(adb shell wm size | tr -d '\r' | awk '{print $3}'); W=${size%x*}; H=${size#*x}
-for _ in $(seq 1 12); do
+# The 60 workload rows can take more than twelve drags to cross. Swipe
+# twice between dumps until the recorder first appears, then align it.
+for _ in $(seq 1 20); do
   c=$(center_of "录制 5 秒帧间隔" || true)
   if [ -n "$c" ]; then y=${c#* }; [ "$y" -gt $((H/8)) ] && [ "$y" -lt $((H*3/5)) ] && break; fi
   # The centre contains interactive rows and the nested list. Drag the page gutter.
-  adb shell input swipe $((W/40)) $((H*4/5)) $((W/40)) $((H/5)) 500; sleep 1
+  drags=1
+  [ -n "$c" ] || drags=2
+  for _ in $(seq 1 "$drags"); do
+    adb shell input swipe $((W/40)) $((H*4/5)) $((W/40)) $((H/5)) 350
+    sleep 0.6
+  done
 done
 # A fling keeps moving after the swipe ends, so a position read mid-flight misses.
 # A UIAutomator dump waits for an idle UI and can consume the entire
@@ -130,9 +155,14 @@ done
 sleep 1.5
 c=$(center_of "录制 5 秒帧间隔" || true)
 [ -n "$c" ] || { echo "frame recorder button missing" >&2; exit 1; }
+y=${c#* }
+if (( y <= H/8 || y >= H*3/5 )); then
+  echo "recorder outside the usable scroll area: $c" >&2
+  exit 1
+fi
 adb shell dumpsys gfxinfo "$PKG" reset >/dev/null
 adb shell input tap $c
-y=${c#* }; list_y=$((y + H/4))
+list_y=$((y + H/4))
 end=$((SECONDS+5)); down=1
 while [ $SECONDS -lt $end ]; do
   if [ $down = 1 ]; then adb shell input swipe $((W/2)) $((list_y+H/8)) $((W/2)) $((list_y-H/8)) 60
@@ -142,7 +172,7 @@ done
 gfx=$(adb shell dumpsys gfxinfo "$PKG" | tr -d '\r')
 frames=$(wait_text "PERF frames n=" "too few" 30) || { echo "no usable frame recording" >&2; exit 1; }
 pss=$(adb shell dumpsys meminfo "$PKG" | awk '/TOTAL PSS:/ {print $3; exit}')
-[[ "$pss" =~ ^[0-9]+$ ]] || pss=null
+[[ "$pss" =~ ^[1-9][0-9]*$ ]] || { echo "missing PSS" >&2; exit 1; }
 
 total=$(echo "$gfx" | awk -F': ' '/Total frames rendered/ {print $2; exit}')
 janky=$(echo "$gfx" | awk -F': ' '/Janky frames:/ {print $2; exit}')
@@ -151,9 +181,14 @@ p90=$(echo "$gfx" | awk '/^90th percentile/ {print $3; exit}')
 p95=$(echo "$gfx" | awk '/^95th percentile/ {print $3; exit}')
 p99=$(echo "$gfx" | awk '/^99th percentile/ {print $3; exit}')
 
+if [[ ! "$total" =~ ^[1-9][0-9]*$ || -z "$janky" || -z "$p95" ]]; then
+  echo "missing gfxinfo frames or timings" >&2
+  exit 1
+fi
+
 model=$(adb shell getprop ro.product.model | tr -d '\r')
 release=$(adb shell getprop ro.build.version.release | tr -d '\r')
-debuggable=$(adb shell dumpsys package "$PKG" | tr -d '\r' | grep -q 'DEBUGGABLE' && echo true || echo false)
+debuggable=$(adb shell dumpsys package "$PKG" | tr -d '\r' | grep 'DEBUGGABLE' >/dev/null && echo true || echo false)
 
 cat <<JSON
 {

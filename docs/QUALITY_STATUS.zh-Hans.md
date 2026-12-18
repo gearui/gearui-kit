@@ -24,7 +24,7 @@ Maven Central。发布时仍开放的门禁项见 CHANGELOG 与 RELEASE_1.0_TODO
 **R3 · 2026-12-19 构建证据。** macOS arm64、JDK 17、Node 26、OpenHarmony SDK 26.0.0.38、Hvigor 6.26.22。[环境与命令](../sample/ohosApp/README.zh-Hans.md)。SDK 的 x86_64 Ninja 在本机无法执行，独立工具目录使用 1.12.0 arm64。Kotlin 链接已在 API 20 和 26 分别执行。运行 `scripts/openharmony_sample.sh --offline --max-workers=3`，仅 Gradle 离线，ohpm 访问仓库。一次 libpag 请求重试后成功。临时工程设备类型为 default、tablet、2in1，最低 API 12、目标 API 24。36 个 Hvigor 任务全部执行。保留资源重名、ArkTS 和旧版图片适配接口警告，尚未真机确认影响。
 
 - `sample/build/outputs/openharmony/entry-default-unsigned.hap` 约 76 MiB，本次 SHA-256 为 `47fa3907f8eeb3fffbd544939d39be0fc333cf9ceddf04058e234b766a138b88`。校验 ZIP、bundleName、modules.abc、两份图片、六个 arm64 ELF 和本地 libshared.so 一致性。Python 测试 154/154，含 5 项 HAP 检查。
-- `hdc list targets` 为 `[Empty]`。R4 复查时 adb 无设备，Xcode 列出的 iPhone 离线。无同机 Release 性能和读屏实听证据，R5 暂不放行。
+- `hdc list targets` 为 `[Empty]`。当时 adb 无设备，Xcode 列出的 iPhone 离线。真机验收仍开放。
 
 **S1 · PrivChat 编辑页。** GearUI `c0908a4`，Android 16 arm64 只读模拟器，1080 × 2400、420 dpi。使用 privchat-app@a4410d19 的临时副本，DevDebug 直接依赖本地 Kit。在测试入口用 `PrivChatRouteHost` 推入 `WorkspaceRoute.ProjectEdit("42")`，通过 `WorkspaceRouteContent` 渲染原项目编辑页。测试用户和 transport 使用本地数据，只接受 GET /workspace/project/get/42（可编辑、版本 1、名称 Alpha）。未改动 ProjectEditorPage、草稿、退出决策或确认回调。未使用线上登录、保存或真实项目。
 
@@ -42,7 +42,53 @@ Maven Central。发布时仍开放的门禁项见 CHANGELOG 与 RELEASE_1.0_TODO
 - Android 16 模拟器的 dependencyInsight 命中 `com.gearui:gearui-kit-android:1.1.0-local.2`，KSP 和 APK 构建成功。安装后冷启动到登录页，未使用账号。
 - iPhone 17 模拟器（iOS 27.2）完成 Pod 安装，KuiklyUI 2.33.1 无障碍补丁 6 项测试共 31 个断言通过。分别执行 `:pulsekit:syncFramework`（`-Pnetonstream.local=false`）与 `:privchat:syncFramework`，目标为 iphonesimulator / arm64 / Debug。用已生成的两个框架构建 PrivChat，Xcode 成功，安装后启动并确认进程保持运行。未覆盖真机地图或登录后的业务流程。
 
-**Android 性能采集冒烟。** Android 16 arm64 模拟器，非 debuggable 的 benchmark 包，`CONTENT_RUNS=1 bash scripts/perf/android_perf.sh 2`。修复录制按钮定位和 UI 树读取占用录制窗口的问题后，TTID 两次中位数 3,885 ms，内容首帧单次 5,448 ms，20 次主题切换中位数 693.1 ms，应用内 80 个帧间隔 P95 168.6 ms，gfxinfo 39 帧 P95 350 ms，滚动后 PSS 89,510 KB。并行编译导致宿主重载，未与同机基线比较，不能作为性能达标证据。iOS 性能工具缺 idb，TalkBack 与 VoiceOver 尚未实听。
+### R4 · 2026-12-19 编辑页与性能
+
+**编辑页。** Sample 源码 `ddc92f7`。Android 16 arm64 模拟器 benchmark 10/10，iPhone 17 / iOS 27.2 模拟器 Release 的 `testDirtyEditor` 通过。确认框打开时标题和两个操作均可访问，后台输入框和触发按钮隐藏。取消后可以访问草稿 abc，继续输入得到 abcd，切后台再返回后可放弃并回到上页。Android 使用 UIAutomator 压缩树，完整视图树仍包含后台节点。iOS 使用 XCTest 的可访问元素查询。两个测试都主动点回编辑框，无法证明读屏焦点自动恢复。
+
+安装对应 Sample 后复跑。iOS 需要 XcodeGen 和已启动的模拟器。
+
+```sh
+python3 scripts/acceptance/interactions.py android "$ANDROID_SERIAL" --only dirty_editor
+(
+  cd sample/iosApp/AccessibilityAudit
+  xcodegen generate --quiet
+  xcodebuild test -project GearUIAccessibilityAudit.xcodeproj -scheme AuditUITests \
+    -destination "id=$UDID" -parallel-testing-enabled NO \
+    -only-testing:AuditUITests/SampleAccessibilityAuditTests/testDirtyEditor
+)
+```
+
+**同机采集。** Apple M1 Max。对照 `v1.0.0`（`e5e32e9`）与开发版 `ddc92f7`，性能页源码相同。各平台在同一模拟器先装基线，再卸载重装开发版。两轮串行，保留[启动样本、负载、内存及制品摘要](./RELEASE_1.1_R4.json)。下表为本次观测值。宿主负载波动大，样本少，不能据此认定版本间存在稳定差异。内容首帧是启动代理指标，未直接测量首次可交互时间。
+
+| 平台与指标 | 1.0.0 | 1.1 开发版 | 对照预算 |
+| --- | ---: | ---: | --- |
+| Android 内容首帧中位数，3 次 | 2,191 ms | 1,580 ms | 超出 1,200 ms 目标 380 ms |
+| Android Activity 首帧 TTID 中位数，5 次 | 1,279 ms | 2,296 ms | 独立采样，需复核 |
+| Android 主题切换中位数，20 次 | 236.7 ms | 85.4 ms | ≤ 120 ms |
+| Android gfxinfo 卡顿帧，5 秒 | 18/18（100%） | 108/111（97.30%） | 未达低于 3% 的目标 |
+| Android 应用内滚动卡顿率 | 37.5% | 22.1% | 帧时钟对照 |
+| Android 滚动后 PSS | 98,099 KiB | 99,392 KiB | 增加 1,293 KiB |
+| iOS 内容首帧中位数，5 次 | 3,204 ms | 3,150 ms | 超出 1,000 ms 目标 2,150 ms |
+| iOS 进程启动至页面创建中位数 | 2,922 ms | 2,876 ms | 含 XCTest 启动环境影响 |
+| iOS 页面创建至内容中位数 | 282 ms | 258 ms | 按每次配对计算 |
+| iOS 主题切换中位数，20 次 | 53.1 ms | 38.8 ms | ≤ 120 ms |
+| iOS 应用内滚动卡顿率，5 秒 | 0.0% | 0.0% | < 3% |
+| iOS 模拟器进程 RSS | 512,592 KiB | 496,096 KiB | 宿主最后一次采样 |
+
+Android 16 arm64，1080 × 2400，420 dpi，ANGLE / SwiftShader 软件渲染。两版使用 `:sample:assembleBenchmark`，沿用 Release 代码，关闭调试和混淆。TTID 来自 `am start -W -S`，丢弃预热一次。开发版 TTID 中位数增加 1,017 ms，五次读数从 4,602 ms 连续降至 1,622 ms。首页内容另做三次冷启动，两组不能相减。软件渲染下两版 gfxinfo 都严重超标，基线只有 18 帧。真机优先复核 TTID 和 RenderThread 帧耗时。
+
+iOS 使用 iPhone 17 / iOS 27.2，arm64 Release，XCUITest 在首页搜索 Performance，读取应用内打点并驱动列表滑动。每 0.5 秒用 `ps` 按安装路径采样。RSS 不等同于 iPhone 的物理内存占用。滚动统计取 Compose 帧时钟，未跟踪 Core Animation 提交。两版启动耗时主要集中于页面创建前，真机应先在无 XCTest 的冷启动下复核。
+
+```sh
+# 在各自版本构建并安装 Sample，用包含本次测试的工作区驱动两个版本。
+CONTENT_RUNS=3 bash scripts/perf/android_perf.sh 5
+python3 scripts/perf/ios_perf.py "$UDID" --xctest --runs 5 --sample-sha "$SAMPLE_SHA"
+```
+
+**早期 Android 脚本冒烟。** Android 16 arm64 模拟器，非 debuggable 的 benchmark 包，`CONTENT_RUNS=1 bash scripts/perf/android_perf.sh 2`。修复录制按钮定位和 UI 树读取占用录制窗口的问题后，TTID 两次中位数 3,885 ms，内容首帧单次 5,448 ms，20 次主题切换中位数 693.1 ms，应用内 80 个帧间隔 P95 168.6 ms，gfxinfo 39 帧 P95 350 ms，滚动后 PSS 89,510 KB。并行编译导致宿主重载，未与同机基线比较，不能作为性能达标证据。
+
+**R5 预审。** 暂不发布。S1–S7 和已有 R1/R2 证据来自不同开发提交。`com.gearui:gearui-kit-android:1.1.0-local.2` 只做过隔离消费验证。未确定最终候选 SHA 和正式制品。R3 尚缺 OHOS 签名与设备运行，R4 尚缺真机性能、TalkBack 和 VoiceOver。待这些项通过后，在同一候选提交上复跑发布门禁并更新制品记录。
 
 ## 1.1.0-beta1 候选验收（2026-11-25）
 

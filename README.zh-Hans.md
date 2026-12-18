@@ -278,6 +278,12 @@ KuiklyRenderAdapterManager.krThreadAdapter = object : IKRThreadAdapter {
 
 sample 的做法见 `SampleThreadAdapter`。
 
+### Android 可选阴影缓存
+
+Android 示例为足够大的等圆角卡片复用默认浅色表面阴影的九宫格位图。每个渲染宿主最多保留 512 KiB 缓存。栅格化可能使边缘像素略有差异。
+
+其他宿主试用时，将 [ShadowView.kt](./sample/src/androidMain/kotlin/com/gearui/sample/ShadowView.kt) 放入 Android 应用，参考 [MainActivity](./sample/src/androidMain/kotlin/com/gearui/sample/MainActivity.kt) 为每个渲染宿主创建一个缓存并注册 `GearShadowV1`。仅在注册对应视图的页面传入 `gearuiShadowV1=nine`。省略该参数即可保留原有 Canvas 绘制。真机表现待验证。
+
 ## 平台支持
 
 | 平台 | 最低版本 | 已验证到 | 尚未验收 |

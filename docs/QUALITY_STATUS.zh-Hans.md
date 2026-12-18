@@ -42,6 +42,40 @@ Maven Central。发布时仍开放的门禁项见 CHANGELOG 与 RELEASE_1.0_TODO
 - Android 16 模拟器的 dependencyInsight 命中 `com.gearui:gearui-kit-android:1.1.0-local.2`，KSP 和 APK 构建成功。安装后冷启动到登录页，未使用账号。
 - iPhone 17 模拟器（iOS 27.2）完成 Pod 安装，KuiklyUI 2.33.1 无障碍补丁 6 项测试共 31 个断言通过。分别执行 `:pulsekit:syncFramework`（`-Pnetonstream.local=false`）与 `:privchat:syncFramework`，目标为 iphonesimulator / arm64 / Debug。用已生成的两个框架构建 PrivChat，Xcode 成功，安装后启动并确认进程保持运行。未覆盖真机地图或登录后的业务流程。
 
+### R4 · 2026-12-19 Android 静态阴影和九宫格
+
+**适用范围。** Kit 在宿主明确注册 `GearShadowV1` 且传入 `gearuiShadowV1=nine` 时启用。Android Sample 已接入，原生视图见 [ShadowView.kt](../sample/src/androidMain/kotlin/com/gearui/sample/ShadowView.kt)。缓存仅用于内置浅色表面外阴影，要求四角半径相等且留有直边。其他宿主和平台、自定义阴影、不对称圆角、小尺寸和过大的切片均保留原画布路径。
+
+**绘制和内存。** 每个渲染宿主共享一个按位图 allocationByteCount 计量的 512 KiB LRU。键包含像素圆角、密度、外扩和固定边宽，无需按卡片宽高重复存储。将原画布四角直接裁入小图，四角保持 1:1，只拉伸直边与中心。最大图块 256 × 256 ARGB_8888。当前设备的默认卡片固定边宽 107 px，图块 216 × 216，原型记录分配 186,624 B。缓存上限不包含渲染器仍在引用的已淘汰位图、GPU 纹理或临时内存。滚动后 PSS 为单次快照，无法替代长时间内存压力测试。
+
+**首帧和视觉。** 首个原型可能在 Kuikly 命令到达前缓存空画布，浅色 Card 最大通道误差达 14。最终版在未命中时先正常绘制，下一帧检查底边透明度。空白时回退原画布，避免持续重试。1080 × 2400 的 RGBA 截图去掉顶部和底部各 100 px，Performance 额外排除 y=630–664 的动态计时区域。对比原版，浅色 Card 有 30,709 / 2,376,000 个像素不同，最大通道差 3/255，平均绝对通道差 0.013714/255。深色 Card 完全一致。Performance 最大通道差 2/255。允许细微边缘差异是本轮实验的取舍，未做全机型视觉验收。
+
+**复跑。** 继续使用下节相同模拟器、ART 安装方式与 Perfetto 查询，基线为 `33682b6` 对应 APK。逐轮全新安装后核对 speed-profile / install-dm，十次单向手势，滑动结束读取 `adb shell dumpsys meminfo com.gearui.kit.sample`。两个版本各四轮，顺序在下表列出。应用 P95 和 SF 结束间隔 P95 单位为 ms，渲染线程 CPU 为每帧平均执行时间。见[逐轮证据](./RELEASE_1.1_R4_SHADOW.json)。
+
+| 轮次 | 末行 | 帧数 | 应用 P95 | SF 间隔 P95 | RT CPU | 凸路径操作/帧 | 应用超期 | 滚动后 PSS (KiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| base1 | 42 | 234 | 10.010 | 19.532 | 3.488 | 6 | 1 | 116738 |
+| cache1 | 42 | 240 | 9.182 | 18.795 | 3.161 | 0 | 1 | 116664 |
+| cache2 | 42 | 235 | 9.672 | 18.827 | 3.116 | 0 | 0 | 116545 |
+| base2 | 42 | 236 | 10.214 | 19.183 | 3.580 | 6 | 1 | 116403 |
+| cache3 | 42 | 235 | 9.137 | 19.003 | 3.161 | 0 | 1 | 116567 |
+| base3 | 42 | 235 | 10.018 | 18.952 | 3.526 | 6 | 2 | 115712 |
+| base4 | 42 | 233 | 10.179 | 19.874 | 3.615 | 6 | 2 | 116551 |
+| cache4 | 42 | 233 | 9.740 | 19.939 | 3.157 | 0 | 1 | 115831 |
+
+逐版合并原始帧按 ⌈0.95 × 帧数⌉ 取 P95，base 938 帧为 10.159 ms，cache 943 帧为 9.442 ms，降低 7.1%。四对均下降。RT 每帧 CPU 从 3.552 降至 3.149 ms，flush commands 从 1.202 降至 0.733 ms，AAFlatteningConvexPathOp 从每帧 6 次降至 0。应用超期 6 → 3 帧，缓冲积压 216 → 89 帧。SF 间隔 P95 两对下降、两对上升。滑动后总 PSS 中位数 116,477 → 116,556 KiB，差 79 KiB。模拟器下应用绘制有改善，显示节奏和真机收益仍待验证。
+
+以下命令分别在已安装基线、缓存版的设备上采集。各版本使用不同且尚不存在的输出目录。系统跟踪沿用下节命令。
+
+```sh
+python3 scripts/perf/android_shadow.py capture "$ANDROID_SERIAL" /tmp/card-base
+# 安装缓存版本后
+python3 scripts/perf/android_shadow.py capture "$ANDROID_SERIAL" /tmp/card-cache
+python3 scripts/perf/android_shadow.py compare /tmp/card-base /tmp/card-cache
+```
+
+**回归。** `cfa1d82` 的两项几何与缓存键测试在三端均通过。Android 412/412，iOS 模拟器与 Chrome 各 411/411，无跳过。Python 167/167，25 项 Shell 检查、lintDebug、apiCheck、benchmark 构建通过。用 `c387607` 的脚本重新采集缓存版，三个对比区域的摘要均与首次测量一致。
+
 ### R4 · 2026-12-19 Android 矢量、裁剪和阴影
 
 在同一台 Android 16 arm64 模拟器上复用下节 Perfetto 脚本和十次单向手势。基线为 `195ead0` 对应的 benchmark APK，与上轮 `44ff485` 的 APK 摘要一致。各版使用匹配的 .dm，安装后确认 speed-profile / install-dm。见[逐轮记录与制品摘要](./RELEASE_1.1_R4_DRAW.json)。`498f43e` 增加了 RenderThread 内 Skia 操作计数及 SF 的 gpu_composition 标记。操作次数包含准备和执行阶段，不能换算为路径条数、实际 GPU 栅格化次数或离屏图层数。

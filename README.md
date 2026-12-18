@@ -282,6 +282,18 @@ KuiklyRenderAdapterManager.krThreadAdapter = object : IKRThreadAdapter {
 
 The sample does this in `SampleThreadAdapter`.
 
+### Optional Android shadow cache
+
+The Android sample reuses a nine-slice bitmap for the default light surface
+shadow on sufficiently large cards with uniform rounded corners. The host
+retains up to 512 KiB of tiles. Rasterization may slightly change edge pixels.
+
+To try it in another host, include [ShadowView.kt](./sample/src/androidMain/kotlin/com/gearui/sample/ShadowView.kt)
+in the Android app, register `GearShadowV1` with one cache per render host
+and pass `gearuiShadowV1=nine` to that page as in [MainActivity](./sample/src/androidMain/kotlin/com/gearui/sample/MainActivity.kt).
+Set the flag only when the view is registered. Omit it to keep the original
+Canvas path. Physical device verification is pending.
+
 ## Supported Platforms
 
 | Platform | Minimum | Verified at | Not accepted yet |

@@ -8,6 +8,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.gearui.components.button.Button
+import com.gearui.components.dialog.ConfirmDialog
+import com.gearui.components.input.Input
 import com.gearui.components.button.ButtonSize
 import com.gearui.components.button.ButtonTheme
 import com.gearui.components.button.ButtonType
@@ -38,7 +40,7 @@ import com.tencent.kuikly.compose.ui.unit.dp
  * Navigator v1 demo：
  *
  * - wraps a main -> detail stack in a [Navigator]
- * - demonstrates push / pop / forcePop / popTo / replace / resetTo
+ * - demonstrates push / pop / confirmPendingPop / popTo / replace / resetTo
  * - demonstrates onPopRequest with Allow and Pending (a dirty-state interception)
  * - demonstrates the exactly-once onEntryRemoved notification
  * - demonstrates the edge swipe back and yielding the system BACK
@@ -127,7 +129,9 @@ fun NavigatorV1DemoExample(
 
             DemoRoute.DirtyEditor -> DirtyEditorScreen(
                 onTryBack = { controller.pop() },
-                onConfirmDiscard = { controller.forcePop() },
+                pending = controller.pendingPop?.key == entry.key,
+                onConfirmDiscard = { controller.confirmPendingPop() },
+                onContinue = { controller.cancelPendingPop() },
             )
         }
         }
@@ -279,7 +283,9 @@ private fun DetailScreen(
 @Composable
 private fun DirtyEditorScreen(
     onTryBack: () -> Unit,
+    pending: Boolean,
     onConfirmDiscard: () -> Unit,
+    onContinue: () -> Unit,
 ) {
     val colors = Theme.colors
     Column(
@@ -290,28 +296,20 @@ private fun DirtyEditorScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Dirty Editor", style = Theme.typography.titleMedium, color = colors.foreground)
-        Text(
-            text = "本页 onPopRequest 永远返回 Pending：系统 BACK / 边缘滑 / 「尝试 pop」按钮触发后 Navigator 把本次返回视为 consumed，但不真 pop，业务自己挂 confirm UI。",
-            style = Theme.typography.bodySmall,
-            color = colors.mutedForeground,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(text = "尝试 pop（触发 onPopRequest）", size = ButtonSize.SMALL, onClick = onTryBack)
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color(0xFFFFF7ED))
-                .padding(12.dp),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Pending 状态下可调 forcePop() 真正返回（跳过 onPopRequest）。", style = Theme.typography.bodySmall, color = colors.mutedForeground)
-                Button(text = "放弃并返回 (forcePop)", size = ButtonSize.SMALL, onClick = onConfirmDiscard)
-            }
-        }
+        var draft by remember { mutableStateOf("") }
+        Input(value = draft, onValueChange = { draft = it }, placeholder = "输入草稿")
+        Button(text = "尝试返回", size = ButtonSize.SMALL, onClick = onTryBack)
     }
+    ConfirmDialog(
+        visible = pending,
+        title = "放弃编辑？",
+        message = "返回后将丢失当前草稿。",
+        confirmText = "放弃并返回",
+        cancelText = "继续编辑",
+        destructive = true,
+        onConfirm = onConfirmDiscard,
+        onCancel = onContinue,
+    )
 }
 
 @Composable

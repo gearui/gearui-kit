@@ -5,6 +5,12 @@
 Main is `1.1.0-beta1` (not published; consumed from source). The latest release on Maven
 Central is 1.0.0.
 
+- **Navigation and overlays** — a committed swipe now asks `onPopRequest(EdgeSwipe)`
+  once. Resolve `Pending` with `confirmPendingPop()` or `cancelPendingPop()`. Rejected
+  navigation keeps overlays open. Back hides the keyboard first, then handles one
+  overlay at a time. Entry coroutines inherit the host dispatcher and are cancelled
+  on removal. Reset and host detachment settle interrupted transitions without
+  retaining a history of removed entries. See [1.1 verification](docs/RELEASE_1.1_TODO.zh-Hans.md).
 - **Sheets follow iOS 26** (`BottomSheet` in all three forms, `Picker` / `DatePicker` /
   `TimePicker`, `Cascader`, `CalendarPopup`, the grid `ActionSheet`; APIs unchanged): one shared
   sheet — a rounded panel floating above the bottom edge, inset 8 from the sides, rising on the

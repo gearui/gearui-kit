@@ -34,6 +34,41 @@ final class SampleAccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["确认：1，关闭：1"].exists)
     }
 
+    func testDirtyEditor() {
+        let app = launchSample(route: "navigator-v1-demo")
+        let controls = app.descendants(matching: .any)
+        let open = controls["push dirty_editor"].firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout: 15))
+        open.tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        field.tap()
+        field.typeText("abc")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        let back = controls["尝试返回"].firstMatch
+        back.tap()
+        let resume = controls["继续编辑"].firstMatch
+        XCTAssertTrue(resume.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
+        resume.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "abc")
+        field.tap()
+        field.typeText("d")
+        XCTAssertEqual(field.value as? String, "abcd")
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "abcd")
+        back.tap()
+        let discard = controls["放弃并返回"].firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: 5))
+        discard.tap()
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts.matching(identifier: "removed dirty_editor#1").count, 1)
+    }
+
     func testDialogInputAndDismiss() {
         let app = launchSample(route: "dialog")
         let trigger = app.descendants(matching: .any)

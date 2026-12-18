@@ -16,7 +16,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sample_driver import DriverError, device, run  # noqa: E402
+from sample_driver import ACTIVITY, DriverError, device, run  # noqa: E402
 
 
 class Page:
@@ -241,6 +241,55 @@ def picker(p):
     check("picker", "confirm writes the value", p.wait(lambda: p.shown("单列 · 地区, 广州市", True) and not p.shown("选择地区", True)))
 
 
+def dirty_editor(p):
+    # The nested navigator has no outer NavBar. Wait for its main action instead.
+    p.d.launch("navigator-v1-demo", "light")
+    if not p.wait(lambda: p.shown("push dirty_editor"), timeout=15):
+        raise DriverError("navigator did not open")
+
+    def tap(label):
+        bounds = p.find(label, exact=True)
+        if not bounds:
+            raise DriverError(f"missing {label}")
+        left, top, right, bottom = bounds
+        p.tap_xy((left + right) / 2, (top + bottom) / 2)
+
+    tap("push dirty_editor")
+    tap("输入草稿")
+    p.type("abc")
+    if p.d.platform == "android":
+        check("dirty_editor", "draft has focus and keyboard", p.keyboard_up() and p.focused_field() is not None)
+    tap("尝试返回")
+    if p.d.platform == "android":
+        check("dirty_editor", "confirmation replaces keyboard", p.shown("继续编辑") and not p.keyboard_up())
+    else:
+        check("dirty_editor", "confirmation opens", p.shown("继续编辑"))
+    tap("继续编辑")
+    check("dirty_editor", "cancel keeps the draft", p.shown("abc"))
+    tap("abc")
+    p.type("d")
+    check("dirty_editor", "same draft is editable", p.shown("abcd"))
+    if p.d.platform == "android":
+        p.d.adb("shell", "input", "keyevent", "KEYCODE_HOME", what="background")
+        time.sleep(1)
+        p.d.adb("shell", "am", "start", "-W", "-n", ACTIVITY, what="resume")
+        time.sleep(1)
+        check("dirty_editor", "resume keeps the draft", p.shown("abcd"))
+        if p.keyboard_up():
+            p.back()
+        w, h = p.size()
+        y = str(int(h * 0.15))
+        p.d.adb("shell", "input", "swipe", str(int(w * 0.03)), y,
+                str(int(w * 0.94)), y, "550", what="swipe back")
+        time.sleep(1)
+    else:
+        tap("尝试返回")
+    tap("放弃并返回")
+    labels = [text for text, _ in p.labels()]
+    check("dirty_editor", "main restored with one removal",
+          "push dirty_editor" in labels and labels.count("removed dirty_editor#1") == 1 and "abcd" not in labels)
+
+
 def navigation_picker(p):
     p.open("bottom-navbar", "BottomNavBar")
     trigger = "选择城市"
@@ -449,7 +498,7 @@ def keyboard(p):
             p.back()
 
 
-FAMILIES = {f.__name__: f for f in (form, picker, navigation_picker, datepicker, cascader, dropdowns, keyboard, dialog, actionsheet, bottomsheet, popup)}
+FAMILIES = {f.__name__: f for f in (form, picker, dirty_editor, navigation_picker, datepicker, cascader, dropdowns, keyboard, dialog, actionsheet, bottomsheet, popup)}
 
 
 def main():

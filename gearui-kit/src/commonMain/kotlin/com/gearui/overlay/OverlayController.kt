@@ -57,6 +57,7 @@ class OverlayController {
             id = id,
             anchor = mutableStateOf(anchorBounds),
             // A toast or banner does not take focus, so it has none to give back.
+            returnFocusOwner = if (options.holdsFocus) focusOwner() else null,
             returnFocus = if (options.holdsFocus) LastActivated.takeRecent() else null,
             passThrough = mutableStateOf(passThroughBounds),
             options = options,
@@ -116,15 +117,19 @@ class OverlayController {
      * Called by the host, not by components — components call [dismiss].
      */
     internal fun remove(id: Long) {
-        val item = _items.find { it.id == id }
-        _items.removeAll { it.id == id }
-        // The last focus-holding overlay gone (a toast still showing does not count):
-        // screen-reader focus back to the control that opened it, if it is still on screen.
-        val target = item?.returnFocus
-        if (target != null && target.renderView != null && _items.none { !it.exiting.value && it.options.holdsFocus }) {
-            target.accessibilityFocus()
-        }
+        val item = _items.find { it.id == id } ?: return
+        _items.remove(item)
+        // A dialog may have been opened by a sheet. Restore its trigger only
+        // if that same sheet is exposed again, never through a newer modal.
+        val target = item.returnFocus
+        if (target?.renderView != null && canRestoreFocus(item)) target.accessibilityFocus()
     }
+
+    private fun focusOwner(): Long? =
+        topMatching { !it.exiting.value && it.options.holdsFocus }?.id
+
+    internal fun canRestoreFocus(item: OverlayItem): Boolean =
+        item.options.holdsFocus && item.returnFocusOwner == focusOwner()
 
     /**
      * Dismisses every Overlay
@@ -136,10 +141,22 @@ class OverlayController {
     /**
      * Whether any Overlay is showing
      *
-     * One that is playing its exit animation does not count: it is on its way out and
-     * must not, for instance, keep swallowing the back button.
+     * Exiting items are invisible to callers but still shield lower layers from Back until unmounted.
      */
     fun hasOverlay(): Boolean = _items.any { !it.exiting.value }
+
+    // Keep an exiting layer in charge until unmount, including during rapid repeated Back.
+    internal fun backTarget(): OverlayItem? =
+        topMatching { it.options.holdsFocus || it.options.dismissPolicy.backPress }
+
+    private inline fun topMatching(matches: (OverlayItem) -> Boolean): OverlayItem? {
+        var top: OverlayItem? = null
+        for (item in _items) {
+            if (!matches(item)) continue
+            if (top == null || item.options.zIndex >= top.options.zIndex) top = item
+        }
+        return top
+    }
 
     /**
      * Dispatches an event; each Overlay dismisses or not according to its DismissPolicy
@@ -148,6 +165,11 @@ class OverlayController {
      * All dismissal logic lives here; component code must contain none of it.
      */
     fun dispatchEvent(event: OverlayEvent) {
+        if (event == OverlayEvent.BackPress) {
+            val top = backTarget() ?: return
+            if (top.options.dismissPolicy.backPress) dismiss(top.id)
+            return
+        }
 
         val itemsToRemove = _items.filter { item ->
             if (item.exiting.value) return@filter false
@@ -155,7 +177,7 @@ class OverlayController {
             val shouldRemove = when (event) {
                 OverlayEvent.OutsideClick -> policy.outsideClick
                 OverlayEvent.Scroll -> policy.scroll
-                OverlayEvent.BackPress -> policy.backPress
+                OverlayEvent.BackPress -> false
                 OverlayEvent.RouteChange -> policy.routeChange
                 OverlayEvent.Timeout -> true // fired by the timer: always dismiss
                 OverlayEvent.AnchorDetached -> policy.anchorDetached
@@ -187,6 +209,7 @@ internal data class OverlayItem(
     val passThrough: MutableState<Rect?>,
     /** The control that opened this overlay, for screen-reader focus when it closes. */
     val returnFocus: DeclarativeBaseView<*, *>? = null,
+    val returnFocusOwner: Long? = null,
     val options: OverlayOptions,
     val content: @Composable () -> Unit,
     val onDismiss: (() -> Unit)? = null,
@@ -199,6 +222,7 @@ internal data class OverlayItem(
      */
     val exiting: MutableState<Boolean> = mutableStateOf(false),
 ) {
+    var keyboardHandled = false
     val anchorBounds: Rect? get() = anchor.value
 }
 

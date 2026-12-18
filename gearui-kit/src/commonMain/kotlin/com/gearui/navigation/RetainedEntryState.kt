@@ -3,6 +3,7 @@ package com.gearui.navigation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlin.coroutines.CoroutineContext
 
 /**
  * The state one navigation entry keeps for as long as it is on the stack.
@@ -19,16 +20,10 @@ import kotlinx.coroutines.cancel
  * hidden inside a [TabHost]. It is destroyed exactly once, when the entry
  * finally leaves the stack.
  */
-internal class RetainedEntry {
-    /**
-     * Cancelled when the entry leaves the stack.
-     *
-     * A `SupervisorJob` so one failed child does not take the rest of the
-     * screen's work down with it. No dispatcher is attached: work launched here
-     * inherits the caller's context, which on a UI screen is the main
-     * dispatcher Compose already runs on.
-     */
-    val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob())
+internal class RetainedEntry(hostContext: CoroutineContext) {
+    // Keep Kuikly’s dispatcher and frame clock, but own the job independently
+    // of the composition so a hidden tab can resume its work.
+    val coroutineScope = CoroutineScope(hostContext + SupervisorJob())
 
     private val retained = mutableMapOf<String, Any>()
 
@@ -58,7 +53,8 @@ internal class RetainedEntry {
 internal class RetainedEntryStore {
     private val entries = mutableMapOf<String, RetainedEntry>()
 
-    fun of(key: String): RetainedEntry = entries.getOrPut(key) { RetainedEntry() }
+    fun of(key: String, context: CoroutineContext): RetainedEntry =
+        entries.getOrPut(key) { RetainedEntry(context) }
 
     /** Called from the single exactly-once removal path, so it cannot double-dispose. */
     fun dispose(key: String) {

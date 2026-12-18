@@ -50,14 +50,18 @@ API change does.
    dialog used to report a cancel as well. *Evidence:* `OverlayContractTest`; H9 on device.
 5. With the keyboard up, the first Back hides the keyboard; the next one closes the overlay.
    A centred overlay stays above the keyboard. *Evidence:* H6, H8 on both platforms.
-6. When the last focus-holding overlay closes, focus returns to the control that opened it
-   if that control is still on screen (§6). *Evidence:* Web keyboard, J7; screen readers on
+6. Closing a dialog above a sheet restores the sheet trigger only when the same sheet
+   is exposed again. Closing the last layer restores its still-mounted page trigger (§6). *Evidence:* Web keyboard, J7; screen readers on
    Android and iOS pending (J1).
+7. Back targets the highest interactive layer by z-index and then insertion order.
+   A manual layer or a layer still exiting consumes repeat Back. A toast does not
+   intercept it. See `OverlayContractTest.backOneLayer`.
 
 ## 3. Navigation
 
 1. `push`, `pop`, `replace`, `popTo` and `resetTo` change the stack; Back and the edge swipe
-   are `pop`. A route's `onPopRequest` sees every pop and can allow, deny or hold it.
+   are `pop`. A route's `onPopRequest` can allow, deny or hold a regular pop.
+   Explicit `forcePop` and `resetTo` bypass this decision.
 2. A held pop (`PopDecision.Pending`) freezes the stack until the caller confirms
    (`confirmPendingPop`) or cancels (`cancelPendingPop`); a late confirmation for an entry
    that is no longer on top does nothing. `resetTo` interrupts a transition and drops a
@@ -65,6 +69,12 @@ API change does.
 3. A push during an enter animation settles that page first; nothing is dropped.
 4. With the keyboard up, Back hides it before it pops. *Evidence:* `NavigatorStateTest`,
    `NavigatorPushTransitionTest`; H8.
+5. A swipe asks for an exit decision once at commit. A short drag never asks.
+   Deny and Pending return to the editor. Only confirmation may finish a held exit.
+6. Interactive overlays receive route change on an accepted navigation. Denial,
+   pending decisions, cancelled drags and no-ops preserve the current overlays.
+   A forced reset interrupts the old transition without clearing the next one.
+   See `NavigatorStateTest` and `NavigatorPushTransitionTest`.
 
 ## 4. Late async results and cancellation
 

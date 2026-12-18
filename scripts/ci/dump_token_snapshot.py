@@ -12,6 +12,7 @@ ColorTokens (the `const val` palette) is already covered by
 binary-compatibility-validator (const value changes are ABI-breaking),
 so it is intentionally not duplicated here.
 """
+from __future__ import annotations
 import re
 import json
 import sys

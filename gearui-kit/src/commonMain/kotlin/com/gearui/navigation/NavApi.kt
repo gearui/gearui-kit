@@ -61,7 +61,7 @@ data class NavOptions(
     /**
      * Pop interception hook. Returning [PopDecision.Pending] means this BACK is
      * already consumed and Navigator keeps **no** continuation; after showing a
-     * confirmation the caller calls [NavigatorController.forcePop] to continue, or [NavigatorController.pop] to cancel.
+     * confirmation the caller calls [NavigatorController.confirmPendingPop] or [NavigatorController.cancelPendingPop].
      */
     val onPopRequest: ((PopReason) -> PopDecision)? = null,
 ) {
@@ -107,7 +107,7 @@ enum class PopReason {
  * - [Allow]: proceed; Navigator continues the pop.
  * - [Deny]: the caller swallows this BACK and the stack is unchanged.
  * - [Pending]: this BACK counts as consumed and the caller shows a confirmation. Navigator keeps
- *   no continuation, so the caller must call [NavigatorController.forcePop] to actually pop; doing nothing cancels.
+ *   the entry pending until [NavigatorController.confirmPendingPop] or [NavigatorController.cancelPendingPop].
  */
 enum class PopDecision { Allow, Deny, Pending }
 

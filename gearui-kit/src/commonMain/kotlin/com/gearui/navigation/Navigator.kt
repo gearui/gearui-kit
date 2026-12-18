@@ -46,6 +46,8 @@ import com.tencent.kuikly.compose.ui.graphics.graphicsLayer
 import com.tencent.kuikly.compose.ui.zIndex
 import com.gearui.theme.Theme
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.launch
 
 /**
@@ -363,7 +365,7 @@ fun <R : NavRoute> Navigator(
                                     controller = state,
                                     isTop = layer.role != NavLayerRole.Below && layer.role != NavLayerRole.Parked,
                                     isForeground = layer.role == NavLayerRole.Front,
-                                    retained = state.retainedOf(layer.entry.key),
+                                    retained = state.retainedOf(layer.entry.key, animScope.coroutineContext),
                                 )
                                 // clearAndSetSemantics above drops the Compose semantics only;
                                 // the host takes the native views out of reach too.
@@ -489,6 +491,8 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
     private var removeSaveableState: ((String) -> Unit)? = null
     private var onEntryRemovedRef: ((NavEntry<R>) -> Unit)? = null
     private var animScope: CoroutineScope? = null
+    private var transitionJob: Job? = null
+    private var swipeSession: Any? = null
 
     internal fun attach(
         saveable: (String) -> Unit,
@@ -513,13 +517,23 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
     }
 
     internal fun detach() {
-        removeSaveableState = null
-        onEntryRemovedRef = null
+        // A cancelled launch may never enter its try/finally. Settle before
+        // losing the host callbacks, even if the first frame never arrived.
         animScope = null
+        val outgoing = _moving
+        val committed = !_entering && swipeSession == null
+        _swipeMode = false
+        swipeSession = null
+        val job = transitionJob
+        transitionJob = null
+        try {
+            if (outgoing != null && committed) removeMoving(outgoing) else endEnter()
+        } finally {
+            job?.cancel()
+            removeSaveableState = null
+            onEntryRemovedRef = null
+        }
     }
-
-    /** Exactly-once guard: each key triggers onEntryRemoved and removeState at most once. */
-    private val removedKeys = mutableSetOf<String>()
 
     /** Generates a unique key when the same route is pushed more than once. */
     private var keyCounter: Int = 1
@@ -638,10 +652,10 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
         settleEnter()
         if (isMidFlight) return
         val newKey = generateKey(route.routeName, keyCounter++)
-        dismissOverlaysForRouteChange()
         val entry = NavEntry<R>(route = route, key = newKey)
         _entries.add(entry)
         startEnterAnim(entry)
+        dismissOverlaysForRouteChange()
     }
 
     /**
@@ -657,7 +671,7 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
         _entering = true
         _enterPending = true
         _moving = entry
-        scope.launch {
+        transitionJob = scope.launch {
             try {
                 _fractionAnim.snapTo(1f)
                 // Start the clock once the page is built, not while it is being built.
@@ -692,7 +706,10 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
      * arrives, must not be dropped.
      */
     private fun settleEnter() {
-        if (_moving != null && _entering) endEnter()
+        if (_entering) {
+            endEnter()
+            transitionJob?.cancel()
+        }
     }
 
     override fun pop(): Boolean = requestPop(PopReason.Programmatic)
@@ -713,6 +730,11 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
     override fun confirmPendingPop(): Boolean {
         settleEnter()
         val pending = pendingEntry ?: return false
+        if (_moving === pending) {
+            // Confirmation can arrive before the swipe has sprung back.
+            _moving = null
+            transitionJob?.cancel()
+        }
         pendingEntry = null
         if (_moving != null) return false
         // Identity check: a confirmation arriving after the stack moved on must
@@ -748,27 +770,24 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
         settleEnter()
         if (isMidFlight) return
         if (_entries.isEmpty()) return
-        val old = _entries.removeAt(_entries.size - 1)
-        notifyRemoved(old)
+        val old = _entries.last()
         val newKey = generateKey(route.routeName, keyCounter++)
-        _entries.add(NavEntry(route = route, key = newKey))
+        _entries[_entries.lastIndex] = NavEntry(route = route, key = newKey)
+        notifyRemoved(old)
+        dismissOverlaysForRouteChange()
     }
 
     override fun resetTo(route: R) {
-        dismissOverlaysForRouteChange()
-        // Interrupts rather than defers. This is the forced-logout path; a dirty
-        // form holding a pending confirmation, or an exit animation still
-        // running, must not be able to refuse it. Abandoning _moving is safe:
-        // removeMoving is keyed on the outgoing entry and notifyRemoved is
-        // exactly-once, so the animation's late finally finds nothing to do.
         pendingEntry = null
-        _moving = null
-        _entering = false
-        _enterPending = false
+        _swipeMode = false
+        swipeSession = null
+        endEnter()
+        transitionJob?.cancel()
         val snapshot = _entries.toList()
         _entries.clear()
-        snapshot.forEach { notifyRemoved(it) }
         _entries.add(NavEntry(route = route, key = generateKey(route.routeName, keyCounter++)))
+        snapshot.forEach { notifyRemoved(it) }
+        dismissOverlaysForRouteChange()
     }
 
     /**
@@ -776,16 +795,16 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
      * - Allow: pop for real and run the exit animation.
      * - Deny: the caller swallows it, the stack is unchanged, returns false.
      * - Pending: this BACK counts as consumed. Navigator holds no continuation;
-     *   the caller calls forcePop itself when ready.
+     *   the caller confirms or cancels the pending entry.
      */
     internal fun requestPop(reason: PopReason): Boolean {
         settleEnter()
         if (_entries.size <= 1) return false
-        dismissOverlaysForRouteChange()
         if (pendingEntry != null) return false
         if (_moving != null) return false
         val top = _entries.last()
         val decision = top.options.onPopRequest?.invoke(reason) ?: PopDecision.Allow
+        if (_entries.lastOrNull() !== top || isMidFlight) return false
         return when (decision) {
             PopDecision.Allow -> {
                 startCommitPopAnim(top)
@@ -810,14 +829,17 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
      */
     private fun startCommitPopAnim(outgoing: NavEntry<R>) {
         _swipeMode = false
+        swipeSession = null
         _moving = outgoing
+        dismissOverlaysForRouteChange()
+        if (_moving !== outgoing) return
         val scope = animScope
         if (scope == null) {
             // Detached: no animation scope, so complete synchronously. This is the path when logout is triggered outside composition.
             removeMoving(outgoing)
             return
         }
-        scope.launch {
+        transitionJob = scope.launch {
             // The finally block guarantees removal even if animateTo is cancelled
             // concurrently. Without it a stale _moving leaves canPop permanently
             // false, every later push is refused by isMidFlight, and BACK falls
@@ -833,11 +855,10 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
 
     /** Animation complete: remove the outgoing entry, notify, and clear _moving — all three in one recomposition. */
     private fun removeMoving(outgoing: NavEntry<R>) {
-        if (_entries.lastOrNull()?.key == outgoing.key) {
-            _entries.removeAt(_entries.size - 1)
-        }
-        notifyRemoved(outgoing)
+        if (_moving !== outgoing || _entries.lastOrNull() !== outgoing) return
+        _entries.removeAt(_entries.lastIndex)
         _moving = null
+        notifyRemoved(outgoing)
     }
 
     // ───── Swipe API, driven by Modifier.swipeBack onStart/onProgress/onCancel/onCommit ─────
@@ -864,24 +885,27 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
         if (!top.options.swipeBackEnabled) return
         if (top.options.presentation != NavPresentation.Push) return
         // **No removal**: the top stays in entries as the moving layer, below = entries[size-2], and their keys differ.
+        val session = Any()
+        swipeSession = session
         _moving = top
         _swipeMode = true
         // The previous animation may have stopped at 1f; snap back to 0 before tracking. snapTo suspends, hence animScope.
         animScope?.launch {
-            if (_swipeMode) _fractionAnim.snapTo(0f)
+            if (_swipeMode && swipeSession === session) _fractionAnim.snapTo(0f)
         }
     }
 
     /** 1:1 tracking: dragX in pixels, normalised against viewport width into the fraction. */
     internal fun updateSwipeByPixels(dragX: Float) {
         if (!_swipeMode) return
+        val session = swipeSession ?: return
         val width = viewportWidth.takeIf { it > 0f } ?: return
         animScope?.launch {
             // Double-check: the gesture may have committed or cancelled while this
             // launch was queued (_swipeMode flips false). Without this, a late
             // snapTo cancels the animateTo that commitSwipe is running, through
             // Animatable's mutual exclusion, and the removal never completes.
-            if (!_swipeMode) return@launch
+            if (!_swipeMode || swipeSession !== session) return@launch
             _fractionAnim.snapTo((dragX / width).coerceIn(0f, 1f))
         }
     }
@@ -890,13 +914,23 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
     internal fun commitSwipe() {
         val outgoing = _moving ?: return
         if (!_swipeMode) return
+        val decision = outgoing.options.onPopRequest?.invoke(PopReason.EdgeSwipe) ?: PopDecision.Allow
+        if (_moving !== outgoing || !_swipeMode) return
+        if (decision != PopDecision.Allow) {
+            if (decision == PopDecision.Pending) pendingEntry = outgoing
+            cancelSwipe()
+            return
+        }
         _swipeMode = false
+        swipeSession = null
+        dismissOverlaysForRouteChange()
+        if (_moving !== outgoing) return
         val scope = animScope
         if (scope == null) {
             removeMoving(outgoing)
             return
         }
-        scope.launch {
+        transitionJob = scope.launch {
             try {
                 _fractionAnim.animateTo(1f, tween(durationMillis = ANIM_SWIPE_COMMIT_MS))
             } finally {
@@ -916,14 +950,19 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
         _swipeMode = false
         val scope = animScope
         if (scope == null) {
+            swipeSession = null
             _moving = null
             return
         }
-        scope.launch {
+        val session = swipeSession ?: return
+        transitionJob = scope.launch {
             try {
                 _fractionAnim.animateTo(0f, spring())
             } finally {
-                _moving = null
+                if (swipeSession === session) {
+                    swipeSession = null
+                    _moving = null
+                }
             }
         }
     }
@@ -934,7 +973,8 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
      */
     private val retainedStore = RetainedEntryStore()
 
-    internal fun retainedOf(key: String): RetainedEntry = retainedStore.of(key)
+    internal fun retainedOf(key: String, context: CoroutineContext): RetainedEntry =
+        retainedStore.of(key, context)
 
     /**
      * An overlay belongs to the screen that opened it, so navigating away takes
@@ -953,15 +993,17 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
         OverlayManager.notifyRouteChange()
     }
 
+    // Each caller owns an entry it has just removed. Stale animation completions
+    // are rejected by removeMoving before any removal or callback occurs.
     private fun notifyRemoved(entry: NavEntry<R>) {
-        if (removedKeys.add(entry.key)) {
+        try {
             onEntryRemovedRef?.invoke(entry)
-            removeSaveableState?.invoke(entry.key)
-            // Same exactly-once guard as the saveable state, for the same
-            // reason: an entry can be reported gone from more than one path
-            // (pop, swipe-commit, reset) and its coroutines must be cancelled
-            // once, not once per path.
-            retainedStore.dispose(entry.key)
+        } finally {
+            try {
+                removeSaveableState?.invoke(entry.key)
+            } finally {
+                retainedStore.dispose(entry.key)
+            }
         }
     }
 }

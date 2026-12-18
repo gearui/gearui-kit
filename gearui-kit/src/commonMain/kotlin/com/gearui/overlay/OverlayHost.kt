@@ -137,27 +137,24 @@ fun OverlayHost(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val keyboardUp = keyboardHeight() > 0.dp
-    val backDismissible = controller.items.any { !it.exiting.value && it.options.dismissPolicy.backPress }
-    if (backDismissible) {
+    val backTarget = controller.backTarget()
+    if (backTarget != null) {
         BackHandler {
             if (keyboardUp) {
                 runCatching { focusManager.clearFocus(force = true) }
                 keyboardController?.hide()
             } else {
-                OverlayManager.notifyBackPress()
+                controller.dispatchEvent(OverlayEvent.BackPress)
             }
         }
     }
 
-    val handledIds = remember(controller) { mutableSetOf<Long>() }
-    val pendingKeyboardDismiss = controller.items
-        .any { !it.exiting.value && it.options.dismissKeyboardOnShow && it.id !in handledIds }
-    LaunchedEffect(pendingKeyboardDismiss) {
-        if (!pendingKeyboardDismiss) return@LaunchedEffect
-        // Once per overlay: one that stays on the stack must not re-dismiss
-        // the keyboard on every recomposition, or a text field inside it can
-        // never raise one.
-        controller.items.forEach { handledIds.add(it.id) }
+    val keyboardRequest = controller.items.lastOrNull {
+        !it.exiting.value && it.options.dismissKeyboardOnShow && !it.keyboardHandled
+    }
+    LaunchedEffect(controller, keyboardRequest?.id) {
+        if (keyboardRequest == null || keyboardRequest.exiting.value) return@LaunchedEffect
+        controller.items.forEach { it.keyboardHandled = true }
         runCatching { focusManager.clearFocus(force = true) }
         keyboardController?.hide()
     }

@@ -1,5 +1,8 @@
 package com.gearui.navigation
 
+import androidx.compose.runtime.BroadcastFrameClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlin.test.Test
@@ -68,5 +71,66 @@ class NavigatorPushTransitionTest {
         s.push(PushRoute.Chat)
         assertEquals(null, s.movingEntry)
         assertTrue(s.canPop)
+    }
+
+    @Test
+    fun resetDuringExitDoesNotClearTheNextPush() {
+        val dispatcher = StandardTestDispatcher()
+        val clock = BroadcastFrameClock()
+        val scope = CoroutineScope(dispatcher + clock)
+        val removed = mutableListOf<String>()
+        val s = NavigatorState<PushRoute>(PushRoute.Home)
+        s.push(PushRoute.Chat)
+        s.attach({}, { removed += it.key }, scope)
+        try {
+            assertTrue(s.pop())
+            assertFalse(s.pop())
+            dispatcher.scheduler.runCurrent()
+            s.resetTo(PushRoute.Home)
+            s.push(PushRoute.Profile)
+            dispatcher.scheduler.runCurrent()
+            assertEquals(PushRoute.Profile, s.movingEntry?.route)
+            assertEquals(2, removed.distinct().size)
+            assertEquals(2, removed.size)
+            repeat(12) { frame ->
+                clock.sendFrame(frame * 100_000_000L)
+                dispatcher.scheduler.runCurrent()
+            }
+            assertFalse(s.isTransitioning)
+            assertTrue(s.canPop)
+            assertEquals(PushRoute.Profile, s.current.route)
+        } finally {
+            scope.cancel()
+        }
+    }
+    @Test
+    fun detachBeforeFirstFrameSettlesOnlyCommittedExits() {
+        val dispatcher = StandardTestDispatcher()
+        val scope = CoroutineScope(dispatcher + BroadcastFrameClock())
+        val s = NavigatorState<PushRoute>(PushRoute.Home)
+        val removed = mutableListOf<PushRoute>()
+        fun attachHost() = s.attach({}, { removed += it.route }, scope)
+        try {
+            s.push(PushRoute.Chat)
+            attachHost()
+            s.beginSwipe()
+            s.cancelSwipe()
+            s.detach()
+            assertTrue(s.canPop)
+            assertTrue(removed.isEmpty())
+            attachHost()
+            assertTrue(s.pop())
+            s.detach()
+            dispatcher.scheduler.runCurrent()
+            assertEquals(listOf<PushRoute>(PushRoute.Chat), removed)
+            assertEquals(PushRoute.Home, s.current.route)
+            attachHost()
+            s.push(PushRoute.Profile)
+            s.detach()
+            assertTrue(s.canPop)
+            assertEquals(PushRoute.Profile, s.current.route)
+        } finally {
+            scope.cancel()
+        }
     }
 }

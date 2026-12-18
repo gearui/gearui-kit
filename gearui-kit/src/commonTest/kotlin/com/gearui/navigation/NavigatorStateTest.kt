@@ -1,6 +1,15 @@
 package com.gearui.navigation
 
+import com.gearui.overlay.OverlayController
+import com.gearui.overlay.OverlayManager
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -48,6 +57,8 @@ private sealed interface TestRoute : NavRoute {
         override val options: NavOptions = NavOptions(onPopRequest = { PopDecision.Pending })
     }
 }
+
+private fun NavigatorState<TestRoute>.retainedOf(key: String) = retainedOf(key, EmptyCoroutineContext)
 
 private fun state() = NavigatorState<TestRoute>(TestRoute.Home)
 
@@ -308,5 +319,161 @@ class NavigatorStateTest {
         assertEquals(listOf(NavLayerRole.Below, NavLayerRole.Moving), swiping.map { it.role })
         assertEquals(home, swiping.first().entry.key)
         assertEquals(swiping.size, swiping.map { it.entry.key }.toSet().size, "no key twice in a frame")
+    }
+
+    @Test
+    fun swipePending() {
+        val s = state()
+        s.push(TestRoute.Dirty)
+        s.beginSwipe()
+        s.commitSwipe()
+        assertEquals(TestRoute.Dirty, s.current.route)
+        assertEquals(s.current, s.pendingPop)
+        s.cancelPendingPop()
+        assertTrue(s.canPop)
+        s.beginSwipe()
+        s.commitSwipe()
+        assertTrue(s.confirmPendingPop())
+        assertEquals(TestRoute.Home, s.current.route)
+        assertFalse(s.confirmPendingPop())
+    }
+
+    @Test
+    fun swipeChecksOnceOnlyAtCommit() {
+        val reasons = mutableListOf<PopReason>()
+        val guarded = object : NavRoute {
+            override val routeName = "edit"
+            override val options = NavOptions(onPopRequest = {
+                reasons += it
+                PopDecision.Deny
+            })
+        }
+        val s = NavigatorState<NavRoute>(TestRoute.Home)
+        s.push(guarded)
+        s.beginSwipe()
+        s.cancelSwipe()
+        assertTrue(reasons.isEmpty())
+        s.beginSwipe()
+        s.commitSwipe()
+        s.commitSwipe()
+        assertEquals(listOf(PopReason.EdgeSwipe), reasons)
+        assertEquals(guarded.routeName, s.current.route.routeName)
+        assertTrue(s.canPop)
+    }
+
+    @Test
+    fun deniedPopKeepsOverlay() {
+        val s = state()
+        s.push(TestRoute.Guarded)
+        val overlays = OverlayController()
+        OverlayManager.bind(overlays)
+        try {
+            overlays.show {}
+            assertFalse(s.pop())
+            assertTrue(overlays.hasOverlay())
+        } finally {
+            OverlayManager.unbind()
+        }
+    }
+
+    @Test
+    fun routeChangesDismissOnlyOnCommit() {
+        val overlays = OverlayController()
+        val s = state()
+        OverlayManager.bind(overlays)
+        try {
+            var calls = 0
+            fun expectCommit(action: () -> Unit) {
+                val before = calls
+                overlays.show(onDismiss = { calls++ }) {}
+                action()
+                assertEquals(before + 1, calls)
+            }
+            expectCommit { s.push(TestRoute.Detail) }
+            expectCommit { s.replace(TestRoute.Dirty) }
+            expectCommit {
+                assertFalse(s.pop())
+                assertFalse(s.pop())
+                assertTrue(overlays.hasOverlay())
+                assertTrue(s.confirmPendingPop())
+            }
+            expectCommit {
+                assertFalse(s.pop())
+                assertFalse(s.popTo(TestRoute.Detail))
+                assertTrue(overlays.hasOverlay())
+                s.push(TestRoute.Detail)
+            }
+            expectCommit {
+                s.beginSwipe()
+                s.cancelSwipe()
+                assertTrue(overlays.hasOverlay())
+                s.beginSwipe()
+                s.commitSwipe()
+            }
+            s.push(TestRoute.Detail)
+            expectCommit { assertTrue(s.pop()) }
+            s.push(TestRoute.Dirty)
+            expectCommit { assertTrue(s.forcePop()) }
+            s.push(TestRoute.Detail)
+            s.push(TestRoute.Guarded)
+            expectCommit { assertTrue(s.popTo(TestRoute.Home)) }
+            s.push(TestRoute.Dirty)
+            assertFalse(s.pop())
+            expectCommit { s.resetTo(TestRoute.Home) }
+            assertFalse(s.confirmPendingPop())
+        } finally {
+            OverlayManager.unbind()
+        }
+    }
+
+    @Test
+    fun retainedWorkUsesHostDispatcherAndOutlivesHiddenTab() {
+        val dispatcher = StandardTestDispatcher()
+        val host = CoroutineScope(dispatcher + SupervisorJob())
+        val s = state()
+        s.push(TestRoute.Detail)
+        val entry = s.retainedOf(s.current.key, host.coroutineContext)
+        val events = mutableListOf<String>()
+        entry.retain("first") { AutoCloseable { events += "first" } }
+        entry.retain("second") { AutoCloseable { events += "second" } }
+        val worker = entry.coroutineScope.launch {
+            events += "started"
+            awaitCancellation()
+        }
+        host.cancel()
+        dispatcher.scheduler.runCurrent()
+        assertEquals(listOf("started"), events)
+        val failed = kotlinx.coroutines.CompletableDeferred<Unit>(entry.coroutineScope.coroutineContext[kotlinx.coroutines.Job])
+        failed.completeExceptionally(IllegalStateException("child failure"))
+        assertTrue(worker.isActive)
+        entry.coroutineScope.launch { events += "late" }
+        s.pop()
+        dispatcher.scheduler.runCurrent()
+        assertTrue(worker.isCancelled)
+        assertEquals(listOf("started", "second", "first"), events)
+    }
+
+    @Test
+    fun repeatedNavigationAndOverlaysReleaseEveryInstance() {
+        val s = state()
+        val overlays = OverlayController()
+        var removed = 0
+        var closed = 0
+        var dismissed = 0
+        s.attachForTest { removed++ }
+        repeat(10_000) {
+            s.push(TestRoute.Detail)
+            s.retainedOf(s.current.key).retain("resource") { AutoCloseable { closed++ } }
+            s.pop()
+            val id = overlays.show(onDismiss = { dismissed++ }) {}
+            overlays.dismiss(id)
+            overlays.dismiss(id)
+            overlays.remove(id)
+        }
+        assertEquals(10_000, removed)
+        assertEquals(10_000, closed)
+        assertEquals(10_000, dismissed)
+        assertEquals(1, s.entriesForTest.size)
+        assertTrue(overlays.items.isEmpty())
     }
 }

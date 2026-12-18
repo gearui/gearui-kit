@@ -60,7 +60,7 @@ enum class PopReason
 // - [Allow]: proceed; Navigator continues the pop.
 // - [Deny]: the caller swallows this BACK and the stack is unchanged.
 // - [Pending]: this BACK counts as consumed and the caller shows a confirmation. Navigator keeps
-//   no continuation, so the caller must call [NavigatorController.forcePop] to actually pop; doing nothing cancels.
+//   the entry pending until [NavigatorController.confirmPendingPop] or [NavigatorController.cancelPendingPop].
 enum class PopDecision
     // members: entries: Allow, Deny, Pending
 

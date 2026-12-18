@@ -1,6 +1,7 @@
 package com.gearui.overlay
 
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -106,5 +107,56 @@ class OverlayContractTest {
         controller.dispatchEvent(OverlayEvent.BackPress)
         controller.dismiss(id)
         assertEquals(0, calls[0])
+    }
+
+    @Test
+    fun backOneLayer() {
+        val (controller, calls) = controllerWith(
+            OverlayDismissPolicy.Sheet, OverlayDismissPolicy.Modal, OverlayDismissPolicy.toast()
+        )
+        controller.dispatchEvent(OverlayEvent.BackPress)
+        assertEquals(listOf(0, 1, 0), calls.toList())
+        controller.dispatchEvent(OverlayEvent.BackPress)
+        assertEquals(listOf(0, 1, 0), calls.toList())
+        controller.remove(controller.items[1].id)
+        controller.dispatchEvent(OverlayEvent.BackPress)
+        assertEquals(listOf(1, 1, 0), calls.toList())
+    }
+
+    @Test
+    fun manualOverlayBlocksBackToSheet() {
+        val (controller, calls) = controllerWith(OverlayDismissPolicy.Sheet, OverlayDismissPolicy.Manual)
+        controller.dispatchEvent(OverlayEvent.BackPress)
+        assertEquals(listOf(0, 0), calls.toList())
+    }
+
+    @Test
+    fun backUsesVisualOrderEvenWhenASheetMountsLater() {
+        val controller = OverlayController()
+        val calls = mutableListOf<String>()
+        controller.show(
+            options = OverlayOptions(zIndex = 2f, dismissPolicy = OverlayDismissPolicy.Modal),
+            onDismiss = { calls += "dialog" },
+        ) {}
+        controller.show(
+            options = OverlayOptions(dismissPolicy = OverlayDismissPolicy.Sheet),
+            onDismiss = { calls += "sheet" },
+        ) {}
+        controller.dispatchEvent(OverlayEvent.BackPress)
+        assertEquals(listOf("dialog"), calls)
+    }
+
+    @Test
+    fun dialogReturnsFocusOnlyToItsExposedParent() {
+        val (controller, _) = controllerWith(OverlayDismissPolicy.Sheet, OverlayDismissPolicy.Modal)
+        val (sheet, dialog) = controller.items.toList()
+        controller.dismiss(dialog.id)
+        controller.remove(dialog.id)
+        assertTrue(controller.canRestoreFocus(dialog))
+        controller.show(options = OverlayOptions(dismissPolicy = OverlayDismissPolicy.Modal)) {}
+        assertFalse(controller.canRestoreFocus(dialog))
+        controller.dismissAll()
+        assertFalse(controller.canRestoreFocus(dialog))
+        assertTrue(controller.canRestoreFocus(sheet))
     }
 }

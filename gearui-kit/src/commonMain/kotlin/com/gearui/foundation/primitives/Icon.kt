@@ -85,7 +85,10 @@ fun Icon(
     when (val asset = icon.resolve(fill)) {
         is VectorAsset -> {
             val px = with(LocalDensity.current) { size.toPx() }
-            val path = remember(asset.path, asset.viewport, px) { vectorPath(asset.path, asset.viewport, px) }
+            val cache = LocalIconPaths.current
+            val path = remember(cache, asset.path, asset.viewport, px) {
+                cache?.resolve(asset.path, asset.viewport, px) ?: vectorPath(asset.path, asset.viewport, px)
+            }
             val color = if (tint == Color.Unspecified) Theme.colors.foreground else tint
             Canvas(modifier.size(size)) { drawPath(path, color) }
         }

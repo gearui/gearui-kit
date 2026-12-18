@@ -11,11 +11,11 @@ import com.gearui.foundation.scroll.*
 import com.gearui.components.cellgroup.separatorBeforeRow
 import com.gearui.components.cellgroup.separatorCoveredByPress
 import com.gearui.foundation.control.ControlGeometry
-import com.gearui.foundation.list.LocalRowInteractionSource
+import com.gearui.foundation.list.LocalRowPress
+import com.gearui.foundation.list.RowPressScope
 import com.gearui.theme.Theme
 import com.tencent.kuikly.compose.foundation.background
 import com.tencent.kuikly.compose.foundation.interaction.MutableInteractionSource
-import com.tencent.kuikly.compose.foundation.interaction.collectIsPressedAsState
 import com.gearui.foundation.list.CellDefaults
 import com.gearui.primitives.Divider
 import com.gearui.overlay.OverlayManager
@@ -108,10 +108,15 @@ internal class ListScopeImpl(
     @Composable
     private fun Row(index: Int, content: @Composable () -> Unit) {
         val interaction = remember { MutableInteractionSource() }
-        val pressed by interaction.collectIsShownPressedAsState()
-        LaunchedEffect(pressed) {
-            if (pressed) pressedRow.value = index
-            else if (pressedRow.value == index) pressedRow.value = NO_ROW
+        // Only ruled lists need a container observer. Share it with the
+        // cell so one timer drives both the highlight and its separators.
+        val shown = if (divider) interaction.collectIsShownPressedAsState() else null
+        val row = remember(interaction, shown) { RowPressScope(interaction, shown) }
+        if (shown?.value == true) {
+            DisposableEffect(index, pressedRow) {
+                pressedRow.value = index
+                onDispose { if (pressedRow.value == index) pressedRow.value = NO_ROW }
+            }
         }
         if (divider && separatorBeforeRow(index)) {
             val covered = separatorCoveredByPress(index) { pressedRow.value == it }
@@ -126,7 +131,7 @@ internal class ListScopeImpl(
                 Divider(insetStart = CellDefaults.Default.paddingHorizontal)
             }
         }
-        CompositionLocalProvider(LocalRowInteractionSource provides interaction) {
+        CompositionLocalProvider(LocalRowPress provides row) {
             content()
         }
     }

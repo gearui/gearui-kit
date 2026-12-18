@@ -20,9 +20,9 @@ import com.tencent.kuikly.compose.foundation.layout.padding
 import com.tencent.kuikly.compose.ui.Alignment
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import com.gearui.foundation.list.LocalRowInteractionSource
+import com.gearui.foundation.list.LocalRowPress
+import com.gearui.foundation.list.RowPressScope
 import com.tencent.kuikly.compose.foundation.interaction.MutableInteractionSource
-import com.tencent.kuikly.compose.foundation.interaction.collectIsPressedAsState
 import com.tencent.kuikly.compose.foundation.layout.Box
 import com.tencent.kuikly.compose.foundation.layout.height
 import com.gearui.foundation.control.ControlGeometry
@@ -147,8 +147,12 @@ fun <T> CellGroup(
             val sources = remember { HashMap<Any, MutableInteractionSource>() }
             val rowSources = keys.map { k -> sources.getOrPut(k) { MutableInteractionSource() } }
             sources.keys.retainAll(keys.toSet())
-            val pressed = keys.mapIndexed { index, k ->
-                rowKey(k) { rowSources[index].collectIsShownPressedAsState().value }
+            val rows = keys.mapIndexed { index, k ->
+                rowKey(k) {
+                    val source = rowSources[index]
+                    val shown = source.collectIsShownPressedAsState()
+                    remember(source, shown) { RowPressScope(source, shown) }
+                }
             }
 
             items.forEachIndexed { index, item ->
@@ -156,7 +160,7 @@ fun <T> CellGroup(
                     // Before each row but the first, so "no separator after the last"
                     // needs no count and cannot be got wrong.
                     if (separatorBeforeRow(index)) {
-                        val covered = separatorCoveredByPress(index) { pressed.getOrElse(it) { false } }
+                        val covered = separatorCoveredByPress(index) { rows[it].shown?.value == true }
                         if (covered) {
                             Box(
                                 modifier = Modifier
@@ -168,7 +172,7 @@ fun <T> CellGroup(
                             Divider(thickness = ControlGeometry.separatorThickness, insetStart = separatorInset)
                         }
                     }
-                    CompositionLocalProvider(LocalRowInteractionSource provides rowSources[index]) {
+                    CompositionLocalProvider(LocalRowPress provides rows[index]) {
                         itemContent(item)
                     }
                 }

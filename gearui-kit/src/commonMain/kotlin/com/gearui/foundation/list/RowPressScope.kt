@@ -1,5 +1,6 @@
 package com.gearui.foundation.list
 
+import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
 import com.tencent.kuikly.compose.foundation.interaction.MutableInteractionSource
 
@@ -14,4 +15,9 @@ import com.tencent.kuikly.compose.foundation.interaction.MutableInteractionSourc
  * Null means "nobody is watching": the row makes its own source, as a standalone
  * [com.gearui.components.cell.Cell] does.
  */
-internal val LocalRowInteractionSource = compositionLocalOf<MutableInteractionSource?> { null }
+internal class RowPressScope(
+    val source: MutableInteractionSource,
+    val shown: State<Boolean>?,
+)
+
+internal val LocalRowPress = compositionLocalOf<RowPressScope?> { null }

@@ -8,7 +8,7 @@ import com.gearui.components.select.SelectOption
 import com.gearui.foundation.interaction.choiceSemantics
 import com.gearui.foundation.layout.Spacing
 import com.gearui.foundation.list.CellDefaults
-import com.gearui.foundation.list.LocalRowInteractionSource
+import com.gearui.foundation.list.LocalRowPress
 import com.gearui.foundation.motion.rowPressFeedback
 import com.gearui.foundation.primitives.Icon
 import com.gearui.foundation.primitives.Text
@@ -58,10 +58,12 @@ fun <T> ListBox(
 private fun <T> ListBoxRow(option: SelectOption<T>, selected: Boolean, usable: Boolean, choose: () -> Unit) {
     val colors = Theme.colors
     val tokens = CellDefaults.Default
-    val interaction = LocalRowInteractionSource.current ?: remember { MutableInteractionSource() }
+    val row = LocalRowPress.current
+    val interaction = row?.source ?: remember { MutableInteractionSource() }
     Row(Modifier.fillMaxWidth().heightIn(min = tokens.minHeight)
         .choiceSemantics(option.label, selected, Role.Button, if (usable) choose else null)
-        .rowPressFeedback(interaction, RectangleShape, enabled = usable, scale = false, base = colors.surface)
+        .rowPressFeedback(interaction, RectangleShape, enabled = usable, scale = false,
+            base = colors.surface, shownPressed = row?.shown)
         .clickable(enabled = usable, interactionSource = interaction, indication = null, onClick = choose)
         .padding(horizontal = tokens.paddingHorizontal, vertical = tokens.paddingVertical),
         verticalAlignment = Alignment.CenterVertically) {

@@ -1,6 +1,10 @@
 package com.gearui
 
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import com.gearui.foundation.primitives.IconPathCache
+import com.gearui.foundation.primitives.LocalIconPaths
 import com.gearui.system.applyPlatformInterfaceStyle
 import androidx.compose.runtime.Composable
 import com.gearui.components.toast.ToastHost
@@ -131,7 +135,9 @@ fun App(
                         ) {
                             KeyboardDismissContainer(mode = keyboardDismissMode) {
                                 OverlayRoot {
-                                    content()
+                                    CompositionLocalProvider(LocalIconPaths provides remember { IconPathCache() }) {
+                                        content()
+                                    }
                                     ToastHost()
                                     // 🔴 The ONE host for the imperative ActionSheet.
                                     //

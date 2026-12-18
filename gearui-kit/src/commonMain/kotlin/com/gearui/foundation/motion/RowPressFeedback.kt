@@ -1,6 +1,7 @@
 package com.gearui.foundation.motion
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,13 +58,13 @@ internal fun Modifier.rowPressFeedback(
     scale: Boolean = true,
     /** The row's own background, if it has one. See the class note. */
     base: Color = Color.Transparent,
+    shownPressed: State<Boolean>? = null,
 ): Modifier {
     val colors = Theme.colors
-    val pressed by interaction.collectIsShownPressedAsState()
+    val pressed by (shownPressed ?: interaction.collectIsShownPressedAsState())
     val active = pressed && enabled
     val spec = tween<Float>(FeedbackDefaults.menuItemPressDuration)
     val fill by animateFloatAsState(if (active) 1f else 0f, spec)
-    val pressScale by animateFloatAsState(if (active && scale) FeedbackDefaults.menuItemPressScale else 1f, spec)
     val pressedFill = if (danger) {
         colors.destructive.copy(alpha = FeedbackDefaults.menuItemDangerPressOpacity)
     } else {
@@ -75,12 +76,16 @@ internal fun Modifier.rowPressFeedback(
         base.alpha > 0f -> base
         else -> null
     }
-    return this
-        .graphicsLayer {
+    // Full-width rows only animate their fill. Avoid a second animation and
+    // an identity transform on every visible cell.
+    val scaled = if (scale) {
+        val pressScale by animateFloatAsState(if (active) FeedbackDefaults.menuItemPressScale else 1f, spec)
+        graphicsLayer {
             scaleX = pressScale
             scaleY = pressScale
         }
-        .clip(shape)
+    } else this
+    return scaled.clip(shape)
         .then(if (paint != null) Modifier.background(paint) else Modifier)
 }
 

@@ -165,6 +165,7 @@ class OverlayController {
      * All dismissal logic lives here; component code must contain none of it.
      */
     fun dispatchEvent(event: OverlayEvent) {
+        if (_items.isEmpty()) return
         if (event == OverlayEvent.BackPress) {
             val top = backTarget() ?: return
             if (top.options.dismissPolicy.backPress) dismiss(top.id)

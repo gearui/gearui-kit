@@ -139,9 +139,9 @@ object ComponentConfig {
     /**
      * Components in a category
      */
-    fun getByCategory(category: ComponentCategory): List<ComponentInfo> {
-        return all.filter { it.category == category }
-    }
+    fun getByCategory(category: ComponentCategory): List<ComponentInfo> = byCategory[category].orEmpty()
+
+    private val byCategory = all.groupBy { it.category }
 
     /**
      * Component by ID

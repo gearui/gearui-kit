@@ -31,10 +31,12 @@ fun Modifier.rowClickable(
     background: Color = Theme.colors.surface,
     enabled: Boolean = true,
 ): Modifier {
-    val interaction = LocalRowInteractionSource.current ?: remember { MutableInteractionSource() }
+    val row = LocalRowPress.current
+    val interaction = row?.source ?: remember { MutableInteractionSource() }
     val activation = rememberActivationTracker()
     return this
-        .rowPressFeedback(interaction = interaction, shape = RectangleShape, enabled = enabled, scale = false, base = background)
+        .rowPressFeedback(interaction = interaction, shape = RectangleShape, enabled = enabled, scale = false,
+            base = background, shownPressed = row?.shown)
         .activationTarget(activation)
         .clickable(interactionSource = interaction, indication = null, enabled = enabled) {
             activation.mark()

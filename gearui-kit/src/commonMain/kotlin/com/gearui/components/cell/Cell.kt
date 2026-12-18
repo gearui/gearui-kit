@@ -67,7 +67,7 @@ fun Cell(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = tokens.minHeight)
-            .graphicsLayer { alpha = if (enabled) 1f else tokens.disabledAlpha }
+            .then(if (enabled) Modifier else Modifier.graphicsLayer { alpha = tokens.disabledAlpha })
             .then(
                 // A row that does something has to answer the finger. Cell was a bare
                 // clickable: it ran the action with nothing on screen acknowledging the

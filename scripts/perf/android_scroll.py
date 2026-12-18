@@ -10,6 +10,11 @@ TIMINGS = ("app_duration", "start_delay", "do_frame", "ui_to_draw", "draw", "con
             "prepare", "flush", "cpu", "runnable", "dequeue", "dequeue_blocked", "finish_gap")
 
 
+# RenderThread trace slices count Skia operations, not individual paths or GPU passes.
+OPS = ("convex_ops", "atlas_path_ops", "stencil_ops", "round_rect_ops",
+       "fill_round_ops", "fill_rect_ops", "text_ops")
+
+
 def summarize(rows):
     if not rows or len(rows) != int(rows[0]["app_count"]):
         raise ValueError("Missing or unmatched FrameTimeline frames")
@@ -40,6 +45,8 @@ def summarize(rows):
         "app_flags": Counter(r["app_jank"] for r in rows),
         "sf_flags": Counter(r["sf_jank"] for r in rows),
         "present": Counter(r["present"] for r in rows),
+        "ops_per_frame": {k: round(statistics.mean(int(r[k]) for r in rows), 3) for k in OPS},
+        "sf_gpu_composition": Counter(r["sf_gpu"] for r in rows),
         "dequeue_after_queue": sum(int(r["after_queue"]) for r in rows),
         "all": stats(rows),
         "stuffed": stats(stuffed),

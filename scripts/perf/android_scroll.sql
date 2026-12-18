@@ -32,9 +32,17 @@ WITH ui AS (
     SELECT d.id, max(iif(b.name='queueBuffer', b.ts+b.dur, NULL)) AS queued,
         sum(iif(b.name='prepareTree',b.dur,0)) AS prepare,
         sum(iif(b.name='AAFlatteningConvexPathOp',b.dur,0)) AS convex,
-        sum(iif(b.name='flush commands',b.dur,0)) AS flush
+        sum(iif(b.name='flush commands',b.dur,0)) AS flush,
+        sum(b.name='AAFlatteningConvexPathOp') AS convex_ops,
+        sum(b.name='DrawAtlasPathOp') AS atlas_path_ops,
+        sum(b.name='PathStencilCoverOp') AS stencil_ops,
+        sum(b.name='CircularRRectOp') AS round_rect_ops,
+        sum(b.name='FillRRectOp') AS fill_round_ops,
+        sum(b.name='FillRectOp') AS fill_rect_ops,
+        sum(b.name='AtlasTextOp') AS text_ops
     FROM draws d JOIN rt b ON d.utid=b.utid AND b.ts >= d.ts AND b.ts+b.dur <= d.ts+d.dur
-    WHERE b.name IN ('queueBuffer','prepareTree','flush commands','AAFlatteningConvexPathOp')
+    WHERE b.name IN ('queueBuffer','prepareTree','flush commands','AAFlatteningConvexPathOp',
+        'DrawAtlasPathOp','PathStencilCoverOp','CircularRRectOp','FillRRectOp','FillRectOp','AtlasTextOp')
     GROUP BY d.id
 ), times AS (
     SELECT id, sum(dt) AS covered,
@@ -50,6 +58,9 @@ SELECT a.surface_frame_token AS token, a.display_frame_token AS display_token,
     a.jank_type AS app_jank, a.present_type AS present, a.dur AS app_duration,
     f.jank_type AS sf_jank, f.ts+f.dur AS sf_end, f.ts+f.dur-a.ts-a.dur AS finish_gap,
     ui.ts-e.ts AS start_delay, ui.dur AS do_frame, d.ts-ui.ts AS ui_to_draw,
+    f.gpu_composition AS sf_gpu,
+    ph.convex_ops, ph.atlas_path_ops, ph.stencil_ops, ph.round_rect_ops,
+    ph.fill_round_ops, ph.fill_rect_ops, ph.text_ops,
     ph.prepare, ph.flush, ph.convex, d.dequeue_ts >= ph.queued AS after_queue,
     d.dur AS draw, d.dequeue, t.cpu, t.runnable, t.dequeue_blocked, t.covered,
     (SELECT count(*) FROM actual_frame_timeline_slice x JOIN process p USING (upid)

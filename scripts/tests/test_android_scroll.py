@@ -3,11 +3,12 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from perf.android_scroll import TIMINGS, summarize  # noqa: E402
+from perf.android_scroll import OPS, TIMINGS, summarize  # noqa: E402
 
 
 def frame(i):
-    return dict({k: "1500000" for k in TIMINGS}, covered="1500000", token=str(i),
+    return dict({k: "1500000" for k in TIMINGS}, **dict.fromkeys(OPS, "0"),
+                sf_gpu="0", covered="1500000", token=str(i),
                 display_token=str(i + 10), sf_end=str(i * 17000000), after_queue="1",
                 app_count="2", losses="0", app_jank="None", sf_jank="None", present="On-time")
 
@@ -23,6 +24,11 @@ class ScrollTraceTest(unittest.TestCase):
         self.assertEqual(result["missed_and_stuffed"], 1)
         self.assertEqual(result["missed"]["count"], 1)
         self.assertEqual(result["stuffed"]["mean_ms"]["cpu"], 1.5)
+
+    def test_operations_are_normalized_per_frame_and_unknown_composition_is_preserved(self):
+        result = summarize([frame(1), dict(frame(2), convex_ops="3", sf_gpu="[NULL]")])
+        self.assertEqual(result["ops_per_frame"]["convex_ops"], 1.5)
+        self.assertEqual(result["sf_gpu_composition"], {"0": 1, "[NULL]": 1})
 
     def test_reject_partial_or_ambiguous_data(self):
         for bad in ([], [frame(1)], [frame(1), frame(1)]):

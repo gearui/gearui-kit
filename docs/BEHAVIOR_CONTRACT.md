@@ -57,6 +57,11 @@ API change does.
    A manual layer or a layer still exiting consumes repeat Back. A toast does not
    intercept it. See `OverlayContractTest.backOneLayer`.
 
+8. A keyboard-dismissing modal isolates page `Input` and `Textarea` editors.
+   Keys sent while the modal is open must not change the underlying draft.
+   Cancelling preserves the draft and the field can be focused again.
+   See the Android `dirty_editor` interaction and S1 in the 1.1 quality record.
+
 ## 3. Navigation
 
 1. `push`, `pop`, `replace`, `popTo` and `resetTo` change the stack; Back and the edge swipe

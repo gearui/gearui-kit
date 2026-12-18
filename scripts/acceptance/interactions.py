@@ -264,8 +264,11 @@ def dirty_editor(p):
         check("dirty_editor", "confirmation replaces keyboard", p.shown("继续编辑") and not p.keyboard_up())
     else:
         check("dirty_editor", "confirmation opens", p.shown("继续编辑"))
+    if p.d.platform == "android":
+        # Hardware keyboard input must not reach the editor under a modal.
+        p.type("x")
     tap("继续编辑")
-    check("dirty_editor", "cancel keeps the draft", p.shown("abc"))
+    check("dirty_editor", "cancel keeps the draft", p.shown("abc", exact=True))
     tap("abc")
     p.type("d")
     check("dirty_editor", "same draft is editable", p.shown("abcd"))

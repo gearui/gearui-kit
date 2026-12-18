@@ -1,5 +1,7 @@
 package com.gearui.components.input
 
+import androidx.compose.runtime.key
+import com.gearui.overlay.LocalEditorBlockedByModal
 import com.tencent.kuikly.compose.ui.text.style.TextOverflow
 import com.gearui.components.form.FormLayout
 import kotlinx.coroutines.launch
@@ -223,8 +225,9 @@ fun Input(
     // Input content
     @Composable
     fun InputField() {
-        val canFocus = enabled && !readOnly
-        var focusRequestTick by remember { mutableStateOf(0) }
+        val editorEnabled = enabled && !LocalEditorBlockedByModal.current.value
+        val canFocus = editorEnabled && !readOnly
+        var focusRequestTick by remember(canFocus) { mutableStateOf(0) }
 
         LaunchedEffect(focusRequestTick, canFocus) {
             if (focusRequestTick > 0 && canFocus) {
@@ -351,109 +354,112 @@ fun Input(
                         val fieldValue =
                             if (caretState.composition != null || caretState.text == shown || burst.holding) caretState
                             else TextFieldValue(shown, TextRange(shown.length))
-                        BasicTextField(
-                            value = fieldValue,
-                            onValueChange = { newValue ->
-                                if (!readOnly && enabled) {
-                                    if (format != null) {
-                                        val edit = formattedInputEdit(format, fieldValue.text, newValue)
-                                        edit.raw?.let { if (it != value) onValueChange(it) }
-                                        if (burst.isBurst(newValue.text) && newValue.composition == null) {
-                                            burst.hold(fieldValue.text)
-                                            caretState = newValue
-                                            burst.release?.cancel()
-                                            burst.release = holdScope.launch {
-                                                delay(FormatBurst.GAP)
-                                                caretState = formattedInputEdit(format, burst.before, caretState).fieldValue
-                                                burst.holding = false
+                        // Recreate the native editor to detach its previous IME connection.
+                        key(editorEnabled) {
+                            BasicTextField(
+                                value = fieldValue,
+                                onValueChange = { newValue ->
+                                    if (canFocus) {
+                                        if (format != null) {
+                                            val edit = formattedInputEdit(format, fieldValue.text, newValue)
+                                            edit.raw?.let { if (it != value) onValueChange(it) }
+                                            if (burst.isBurst(newValue.text) && newValue.composition == null) {
+                                                burst.hold(fieldValue.text)
+                                                caretState = newValue
+                                                burst.release?.cancel()
+                                                burst.release = holdScope.launch {
+                                                    delay(FormatBurst.GAP)
+                                                    caretState = formattedInputEdit(format, burst.before, caretState).fieldValue
+                                                    burst.holding = false
+                                                }
+                                            } else if (!burst.holding) {
+                                                caretState = edit.fieldValue
                                             }
-                                        } else if (!burst.holding) {
-                                            caretState = edit.fieldValue
+                                        } else if (maxLength == null || newValue.text.length <= maxLength) {
+                                            caretState = newValue
+                                            if (newValue.text != value) onValueChange(newValue.text)
                                         }
-                                    } else if (maxLength == null || newValue.text.length <= maxLength) {
-                                        caretState = newValue
-                                        if (newValue.text != value) onValueChange(newValue.text)
                                     }
-                                }
-                            },
-                            textStyle = TextStyle(
-                                fontSize = inputTextStyle.fontSize,
-                                fontWeight = inputTextStyle.fontWeight,
-                                fontFamily = inputTextStyle.resolveFontFamily(),
-                                letterSpacing = inputTextStyle.letterSpacing,
-                                color = inputColors.foreground,
-                                textAlign = textAlign
-                            ),
-                            cursorBrush = SolidColor(colors.primary),
-                            keyboardOptions = KeyboardOptions(
-                                // password must go through KeyboardType.Password: on Kuikly iOS the masking
-                                // channel is the native secureTextEntry (triggered by keyboardType=password),
-                                // and visualTransformation has no effect across the Kuikly bridge.
-                                keyboardType = if (password) KeyboardType.Password else (format?.keyboardType ?: keyboardType).let {
-                                    if (it == KeyboardType.Number) numericKeyboardType() else it
                                 },
-                                imeAction = when {
-                                    onSend != null -> ImeAction.Send
-                                    maxLines == 1 -> ImeAction.Done
-                                    else -> ImeAction.Default
-                                }
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onSend = { onSend?.invoke() },
-                                onDone = {
-                                    if (blurOnImeDone && maxLines == 1) {
-                                        focusManager.clearFocus(force = true)
-                                        keyboardController?.hide()
+                                textStyle = TextStyle(
+                                    fontSize = inputTextStyle.fontSize,
+                                    fontWeight = inputTextStyle.fontWeight,
+                                    fontFamily = inputTextStyle.resolveFontFamily(),
+                                    letterSpacing = inputTextStyle.letterSpacing,
+                                    color = inputColors.foreground,
+                                    textAlign = textAlign
+                                ),
+                                cursorBrush = SolidColor(colors.primary),
+                                keyboardOptions = KeyboardOptions(
+                                    // password must go through KeyboardType.Password: on Kuikly iOS the masking
+                                    // channel is the native secureTextEntry (triggered by keyboardType=password),
+                                    // and visualTransformation has no effect across the Kuikly bridge.
+                                    keyboardType = if (password) KeyboardType.Password else (format?.keyboardType ?: keyboardType).let {
+                                        if (it == KeyboardType.Number) numericKeyboardType() else it
+                                    },
+                                    imeAction = when {
+                                        onSend != null -> ImeAction.Send
+                                        maxLines == 1 -> ImeAction.Done
+                                        else -> ImeAction.Default
+                                    }
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onSend = { onSend?.invoke() },
+                                    onDone = {
+                                        if (blurOnImeDone && maxLines == 1) {
+                                            focusManager.clearFocus(force = true)
+                                            keyboardController?.hide()
+                                        }
+                                    }
+                                ),
+                                singleLine = maxLines == 1,
+                                maxLines = maxLines,
+                                readOnly = readOnly,
+                                enabled = editorEnabled,
+                                visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
+                                // The onValueChange guard above only protects the Compose value. The native
+                                // field keeps whatever was typed, so a rejected keystroke leaves the platform
+                                // view and the counter out of sync. Kuikly's maxLength modifier enforces the
+                                // limit inside the native field itself.
+                                modifier = Modifier.fieldName(label ?: LocalControlLabel.current ?: placeholder).keyboardDismissExempt().avoidsKeyboard(isFocused)
+                                    .then(
+                                        when {
+                                            // Accept the entire paste before stripping a country code or separators.
+                                            // InputFormat.edit enforces the raw length after normalization.
+                                            format != null -> Modifier
+                                            maxLength != null -> Modifier.maxLength(maxLength)
+                                            else -> Modifier
+                                        }
+                                    )
+                                    .then(if (explicitKeyboardType != null) Modifier.setProp("keyboardType", explicitKeyboardType) else Modifier)
+                                    .fillMaxWidth()
+                                    .focusRequester(inputFocusRequester)
+                                    .onFocusChanged { focusState ->
+                                        isFocused = focusState.isFocused
+                                        onFocusChanged?.invoke(focusState.isFocused)
+                                    },
+                                decorationBox = { innerTextField ->
+                                    Box(
+                                        contentAlignment = when (textAlign) {
+                                            TextAlign.Center -> Alignment.Center
+                                            TextAlign.End -> Alignment.CenterEnd
+                                            else -> Alignment.CenterStart
+                                        }
+                                    ) {
+                                        if (value.isEmpty() && placeholder.isNotEmpty()) {
+                                            Text(
+                                                text = placeholder,
+                                                style = inputTextStyle,
+                                                color = inputColors.placeholder,
+                                                maxLines = maxLines,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                        innerTextField()
                                     }
                                 }
-                            ),
-                            singleLine = maxLines == 1,
-                            maxLines = maxLines,
-                            readOnly = readOnly,
-                            enabled = enabled,
-                            visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
-                            // The onValueChange guard above only protects the Compose value. The native
-                            // field keeps whatever was typed, so a rejected keystroke leaves the platform
-                            // view and the counter out of sync. Kuikly's maxLength modifier enforces the
-                            // limit inside the native field itself.
-                            modifier = Modifier.fieldName(label ?: LocalControlLabel.current ?: placeholder).keyboardDismissExempt().avoidsKeyboard(isFocused)
-                                .then(
-                                    when {
-                                        // Accept the entire paste before stripping a country code or separators.
-                                        // InputFormat.edit enforces the raw length after normalization.
-                                        format != null -> Modifier
-                                        maxLength != null -> Modifier.maxLength(maxLength)
-                                        else -> Modifier
-                                    }
-                                )
-                                .then(if (explicitKeyboardType != null) Modifier.setProp("keyboardType", explicitKeyboardType) else Modifier)
-                                .fillMaxWidth()
-                                .focusRequester(inputFocusRequester)
-                                .onFocusChanged { focusState ->
-                                    isFocused = focusState.isFocused
-                                    onFocusChanged?.invoke(focusState.isFocused)
-                                },
-                            decorationBox = { innerTextField ->
-                                Box(
-                                    contentAlignment = when (textAlign) {
-                                        TextAlign.Center -> Alignment.Center
-                                        TextAlign.End -> Alignment.CenterEnd
-                                        else -> Alignment.CenterStart
-                                    }
-                                ) {
-                                    if (value.isEmpty() && placeholder.isNotEmpty()) {
-                                        Text(
-                                            text = placeholder,
-                                            style = inputTextStyle,
-                                            color = inputColors.placeholder,
-                                            maxLines = maxLines,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                    innerTextField()
-                                }
-                            }
-                        )
+                            )
+                        }
                     }
 
                     // Clear button

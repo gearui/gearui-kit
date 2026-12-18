@@ -55,6 +55,10 @@ import kotlinx.coroutines.delay
  */
 val LocalInputBlockedByOverlay = staticCompositionLocalOf { false }
 
+// Native editors can keep accepting IME events after Compose clears focus.
+// Only block the underlying page. A ComboBox must keep its own editor active.
+internal val LocalEditorBlockedByModal = staticCompositionLocalOf<State<Boolean>> { mutableStateOf(false) }
+
 /**
  * Whether the overlay containing this content is on its way in or on its way out.
  *
@@ -178,6 +182,13 @@ fun OverlayHost(
     // be usable again as the panel slides away, not a fifth of a second later.
     val blocksContentBelow = controller.items.any { !it.exiting.value && !it.options.passThroughOutside }
 
+    // Lazy page content may retain its composition locals across presentation.
+    val editorBlocked = remember(controller) {
+        derivedStateOf {
+            controller.items.any { !it.exiting.value && it.options.modal && it.options.dismissKeyboardOnShow }
+        }
+    }
+
     var hostSize by remember { mutableStateOf(IntSize.Zero) }
     // Clipped: a panel as wide as the screen draws its shadow past both edges, and on the
     // Web that overflow made the whole page scroll sideways.
@@ -213,6 +224,7 @@ fun OverlayHost(
         ) {
             CompositionLocalProvider(
                 LocalInputBlockedByOverlay provides blocksContentBelow,
+                LocalEditorBlockedByModal provides editorBlocked,
                 LocalOverlayViewportSize provides hostSize,
             ) {
                 content()

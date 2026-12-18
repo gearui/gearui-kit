@@ -1,4 +1,6 @@
 package com.gearui.components.textarea
+import androidx.compose.runtime.key
+import com.gearui.overlay.LocalEditorBlockedByModal
 import com.gearui.foundation.keyboard.avoidsKeyboard
 import com.gearui.foundation.interaction.focusOnTap
 import com.gearui.foundation.interaction.LocalControlLabel
@@ -280,7 +282,8 @@ private fun TextareaInputArea(
 ) {
     val colors = Theme.colors
     val inputFocusRequester = focusRequester ?: remember { FocusRequester() }
-    val canFocus = enabled && !readOnly
+    val editorEnabled = enabled && !LocalEditorBlockedByModal.current.value
+    val canFocus = editorEnabled && !readOnly
     val inputColors = LocalInputColors.current
     val focusedState = remember { mutableStateOf(false) }
     val hoverSource = remember { MutableInteractionSource() }
@@ -293,7 +296,7 @@ private fun TextareaInputArea(
         inputColors, fieldShape, focusedState, hoveredState, enabled,
         if (error != null) colors.destructive else null,
     )
-    var focusRequestTick by remember { mutableStateOf(0) }
+    var focusRequestTick by remember(canFocus) { mutableStateOf(0) }
 
     LaunchedEffect(focusRequestTick, canFocus) {
         if (focusRequestTick > 0 && canFocus) {
@@ -405,45 +408,48 @@ private fun TextareaInputArea(
                     val fieldValue =
                         if (caretState.text == value) caretState
                         else TextFieldValue(value, TextRange(value.length))
-                    BasicTextField(
-                        value = fieldValue,
-                        onValueChange = { newValue ->
-                            if (maxLength == null || newValue.text.length <= maxLength) {
-                                caretState = newValue
-                                if (newValue.text != value) onValueChange(newValue.text)
-                            }
-                        },
-                        // Rejecting a value in onValueChange does not reset the native field; the
-                        // platform view would keep the extra text while the counter stops at the
-                        // limit. Kuikly's maxLength modifier enforces it inside the native field.
-                        modifier = Modifier.multiLineFieldName(accessibilityLabel ?: LocalControlLabel.current ?: placeholder).keyboardDismissExempt().avoidsKeyboard(focusedState.value)
-                            .then(if (maxLength != null) Modifier.maxLength(maxLength) else Modifier)
-                            .fillMaxWidth()
-                            .focusRequester(inputFocusRequester)
-                            .onFocusChanged {
-                                focusedState.value = it.isFocused
-                                onFocusChanged?.invoke(it.isFocused)
-                            },
-                        enabled = enabled,
-                        readOnly = readOnly,
-                        textStyle = inputTextStyle,
-                        cursorBrush = SolidColor(colors.primary),
-                        singleLine = false,
-                        minLines = minLines,
-                        maxLines = effectiveMaxLines,
-                        decorationBox = { innerTextField ->
-                            Box(modifier = Modifier.fillMaxWidth()) {
-                                if (value.isEmpty() && placeholder.isNotEmpty()) {
-                                    Text(
-                                        text = placeholder,
-                                        style = placeholderTextStyle,
-                                        color = if (!compact) inputColors.placeholder else colors.mutedForeground,
-                                    )
+                    // Recreate the native editor to detach its previous IME connection.
+                    key(editorEnabled) {
+                        BasicTextField(
+                            value = fieldValue,
+                            onValueChange = { newValue ->
+                                if (canFocus && (maxLength == null || newValue.text.length <= maxLength)) {
+                                    caretState = newValue
+                                    if (newValue.text != value) onValueChange(newValue.text)
                                 }
-                                innerTextField()
+                            },
+                            // Rejecting a value in onValueChange does not reset the native field; the
+                            // platform view would keep the extra text while the counter stops at the
+                            // limit. Kuikly's maxLength modifier enforces it inside the native field.
+                            modifier = Modifier.multiLineFieldName(accessibilityLabel ?: LocalControlLabel.current ?: placeholder).keyboardDismissExempt().avoidsKeyboard(focusedState.value)
+                                .then(if (maxLength != null) Modifier.maxLength(maxLength) else Modifier)
+                                .fillMaxWidth()
+                                .focusRequester(inputFocusRequester)
+                                .onFocusChanged {
+                                    focusedState.value = it.isFocused
+                                    onFocusChanged?.invoke(it.isFocused)
+                                },
+                            enabled = editorEnabled,
+                            readOnly = readOnly,
+                            textStyle = inputTextStyle,
+                            cursorBrush = SolidColor(colors.primary),
+                            singleLine = false,
+                            minLines = minLines,
+                            maxLines = effectiveMaxLines,
+                            decorationBox = { innerTextField ->
+                                Box(modifier = Modifier.fillMaxWidth()) {
+                                    if (value.isEmpty() && placeholder.isNotEmpty()) {
+                                        Text(
+                                            text = placeholder,
+                                            style = placeholderTextStyle,
+                                            color = if (!compact) inputColors.placeholder else colors.mutedForeground,
+                                        )
+                                    }
+                                    innerTextField()
+                                }
                             }
-                        }
-                    )
+                        )
+                    }
                 }
                 if (!compact) FieldFocusOverlay(inputColors, fieldShape, focusedState, enabled,
                     if (error != null) colors.destructive else null)

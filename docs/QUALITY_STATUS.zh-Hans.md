@@ -10,15 +10,18 @@ Maven Central。发布时仍开放的门禁项见 CHANGELOG 与 RELEASE_1.0_TODO
 
 ## 1.1 稳定性专项开发验证（2026-12-19）
 
-**暂不放行。** 代码 `3225800`，逐项记录见 [1.1 TODO](./RELEASE_1.1_TODO.zh-Hans.md)。本轮只在隔离 Maven 仓库验证。下列结果不覆盖真实读屏和生产设备。
+**暂不放行。** 移动端制品基线 `3225800`，Web 和兼容性复验 `48e4c3a`，逐项记录见 [1.1 TODO](./RELEASE_1.1_TODO.zh-Hans.md)。下游制品只在隔离 Maven 仓库验证。下列结果不覆盖真实读屏和生产设备。
 
 | 范围 | 结果与复跑方式 |
 | --- | --- |
-| Android / iOS | `./gradlew :gearui-kit:testDebugUnitTest` 406/406，`bash scripts/ios_native_tests.sh` 405/405。Android 16 模拟器与 iPhone 17 模拟器均通过草稿恢复流程。最后增加的嵌套焦点归属逻辑只通过了单测。 |
-| API / lint | `./gradlew :gearui-kit:apiCheck :gearui-kit:lintDebug` 成功。与 v1.0.0 快照对照未发现手写 API 删除。对比升级前的 1.1 基线，Android 有 3 个 Compose 合成 getter 更名、5 个无参构造新增，KLib 移除 88 行编译器生成的 stableprop 声明并新增 Input、AutoResizeTextarea、Text 重载。已更新快照。下游须重新编译。Lint 报告 0 错误、3 警告，但日志另有 Kotlin 元数据 2.4.0 与读取器预期 2.2.0 不匹配，仍需升级工具链复核。 |
+| Android / iOS | `./gradlew :gearui-kit:testDebugUnitTest` 406/406，`bash scripts/ios_native_tests.sh` 405/405。Android 16 模拟器与 iPhone 17 模拟器均通过草稿恢复流程。嵌套焦点归属另有 Web 实测。 |
+| API / lint | `./gradlew :gearui-kit:apiCheck :gearui-kit:lintDebug` 成功。与 v1.0.0 快照对照未发现手写 API 删除。对比升级前的 1.1 基线，Android 有 3 个 Compose 合成 getter 更名、5 个无参构造新增，KLib 移除 88 行编译器生成的 stableprop 声明并新增 Input、AutoResizeTextarea、Text 重载。已更新快照。下游须重新编译。AGP 8.13.2 使用实验属性 `android.experimental.lint.version=9.5.3`，Kotlin 2.4 元数据诊断消失。Lint 0 错误、4 条版本更新警告。 |
 | 守卫 | Python 单测 149/149，Token、组件规范生成检查和 `scripts/ci/check_*.sh` 全部通过。 |
-| Web | `:sample:jsApp:jsBrowserDevelopmentExecutableDistribution` 成功。Chrome Headless 156 执行 `:gearui-kit:jsBrowserTest` 时 405 项中 68 项失败。打开 `?route=navigator-v1-demo&theme=light&lang=zh-Hans` 时，Compose 1.7.3 读取首个 Snapshot 即报 TypeError。禁用增量编译可复现。仅在 JS 试用 Runtime 1.8.2 可使该轮单测全过，但 Sample 访问 ProvidedValue 稳定性字段时触发 IrLinkageError，已撤销试验。键盘和焦点不能验收。 |
+| Web 单测与打包 | Chrome Headless 156 执行 `:gearui-kit:jsBrowserTest` 405/405，无跳过（修复前失败 68 项）。分别运行 `:sample:jsApp:jsBrowserDevelopmentExecutableDistribution`、`:sample:jsBrowserProductionWebpack` 成功。本机因 Node 下载 TLS 失败，使用系统 Node 26、npm 和离线 Gradle 缓存。 |
+| Web 页面 | [复跑命令](../sample/jsApp/README.zh-Hans.md)。开发宿主分别加载开发和生产业务包，草稿 abc 在 390 → 1024 → 390 缩放后保持焦点，可输入至 abcd。Tab 留在确认框内，Escape 保留草稿，放弃后页面只移除一次。BottomSheet → Dialog 两次 Escape 逐层恢复焦点，关闭计数各一次。开发包另通过 ComboBox、Select、Popover 的定位、滚动与回填。 |
 | OHOS | `2.0.21-KBA-010` 与 `2.33.1-2.0.21-ohos` 保持不变。Sample 声明 `@kuikly-open/render` 为 `^2.30.0`，本机无 ohpm、hdc 或 DevEco，未验证实际解析版本、HAP 或设备。 |
+
+**Web 兼容性。** Compose JS 1.7.3 中旧版 AtomicFU 生成的读取函数缺少显式返回，Kotlin 2.4.21 链接后首次读取 Snapshot 得到 undefined。单独升 Runtime 1.8.2 会让 Kuikly 的 ProvidedValue 链接失败。保留原坐标，在最终 JS 链接前校验五个库的 IR 哈希及匹配数，给 Sample 所用的 24 处读取补返回。只写 build 目录副本。升级依赖时需去掉脚本复测。Maven 使用者须自行接入。
 
 **下游复验方法。** 用 `./gradlew -Dmaven.repo.local="$repo" -PPOM_VERSION=1.1.0-local.2 :gearui-kit:publishToMavenLocal` 生成制品。隔离副本使用 privchat-app@e2e1320f、privchat-ui@a7f6366，均移除 Kit 的 includeBuild 并显式依赖本地版本。Android 使用相同的 Maven 路径运行 `:androidApp:dependencyInsight --configuration devDebugRuntimeClasspath --dependency com.gearui:gearui-kit` 与 `:androidApp:assembleDevDebug`。iOS 模拟器使用地图模式 none，PulseKit 关闭本地依赖替换以避开本地 neton-io 的 Kotlin 2.5.0 ABI。最终 `1.1.0-local.2` 验证通过，记录如下。
 

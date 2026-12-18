@@ -5,6 +5,10 @@
 Main is `1.1.0-beta1` (not published; consumed from source). The latest release on Maven
 Central is 1.0.0.
 
+- **Web** — restored Compose JS 1.7.3 atomic reads under Kotlin 2.4.21.
+  Web consumers must apply the [link workaround](./sample/jsApp/README.md#kotlin-2421-and-compose-js-173)
+  in their executable module. Browser CI now exercises the editor, nested
+  dialogs, keyboard focus and anchored overlays on the running sample.
 - **Navigation and overlays** — a committed swipe now asks `onPopRequest(EdgeSwipe)`
   once. Resolve `Pending` with `confirmPendingPop()` or `cancelPendingPop()`. Rejected
   navigation keeps overlays open. Back hides the keyboard first, then handles one

@@ -20,6 +20,8 @@
 - [x] R2 `1.1.0-local.2` 已在隔离 Maven 仓库生成，Android dependencyInsight、KSP、assembleDevDebug、安装与登录页冷启动通过。iOS Pod 安装、arm64 模拟器框架链接、Xcode 整包与独立模拟器启动均通过（地图模式 none）。
 - [x] R2 KuiklyUI 2.33.1 无障碍补丁测试 6 项、31 个断言通过，显式设置 `KUIKLY_TEST_VERSION=2.33.1`。
 - [x] R4 Android 模拟器 benchmark 采集脚本已跑通，包含启动、主题、滚动帧间隔和 PSS。此结果只验脚本，仍需真机同条件对照。
+- [x] R4 Android 无障碍树。Android 16 arm64 模拟器，`ddc92f7` benchmark，`python3 scripts/acceptance/interactions.py android <serial> --only dirty_editor` 10/10。压缩树中确认框标题和两个操作各出现一次，后台编辑器隐藏，取消后草稿和返回按钮恢复。
+- [ ] R4 真机读屏。分别开启 TalkBack 和 VoiceOver，按 S4 实听标题、正文、操作名称和顺序。确认焦点留在弹窗内，取消后回到触发控件，放弃后回到上页，记录系统、读屏版本和实际落点。
 - [x] R3 OHOS 原生构建。Kit、Sample 均编译出 ohosArm64 KLIB，Kotlin/Native 链接生成 libshared.so 和 libshared_api.h。ohpm 5.0.2 实际安装 render 2.32.0。
 - [x] R3 OpenHarmony HAP。`3b31339` 使用 [命令行构建脚本](../scripts/openharmony_sample.sh)，SDK 26.0.0.38，36 个任务通过。未签名 Debug 包已校验 ArkTS、图片、六个 arm64 库及本地 Kotlin 产物一致性。
 - [ ] R3 真机。为目标设备签名、安装、启动 MainDemo，复验编辑页和浮层。当前 hdc 无目标，本轮未在 DevEco 的 HarmonyOS 产品上复验。

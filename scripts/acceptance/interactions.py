@@ -254,21 +254,37 @@ def dirty_editor(p):
         left, top, right, bottom = bounds
         p.tap_xy((left + right) / 2, (top + bottom) / 2)
 
+    def accessible_labels():
+        # As in navigation_picker, the uncompressed dump includes views
+        # marked IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS.
+        return [label for label, _ in p.d.nodes(p.d.dump(compressed=True))]
+
     tap("push dirty_editor")
     tap("输入草稿")
     p.type("abc")
     if p.d.platform == "android":
         check("dirty_editor", "draft has focus and keyboard", p.keyboard_up() and p.focused_field() is not None)
+        check("dirty_editor", "draft and trigger accessible before modal",
+              {"abc", "尝试返回"}.issubset(accessible_labels()))
     tap("尝试返回")
     if p.d.platform == "android":
         check("dirty_editor", "confirmation replaces keyboard", p.shown("继续编辑") and not p.keyboard_up())
     else:
         check("dirty_editor", "confirmation opens", p.shown("继续编辑"))
     if p.d.platform == "android":
+        labels = accessible_labels()
+        check("dirty_editor", "modal exposes its title and both actions",
+              all(labels.count(name) == 1 for name in ("放弃编辑？", "继续编辑", "放弃并返回")))
+        check("dirty_editor", "modal hides editor from accessibility",
+              not {"abc", "尝试返回", "Dirty Editor"}.intersection(labels))
         # Hardware keyboard input must not reach the editor under a modal.
         p.type("x")
     tap("继续编辑")
     check("dirty_editor", "cancel keeps the draft", p.shown("abc", exact=True))
+    if p.d.platform == "android":
+        labels = accessible_labels()
+        check("dirty_editor", "cancel restores editor accessibility",
+              {"abc", "尝试返回"}.issubset(labels) and "放弃并返回" not in labels)
     tap("abc")
     p.type("d")
     check("dirty_editor", "same draft is editable", p.shown("abcd"))

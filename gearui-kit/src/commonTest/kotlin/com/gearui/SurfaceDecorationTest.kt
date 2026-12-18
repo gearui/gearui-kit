@@ -8,9 +8,18 @@ import com.tencent.kuikly.compose.ui.text.font.FontFamily
 import com.tencent.kuikly.compose.ui.text.font.FontListFontFamily
 import com.tencent.kuikly.compose.ui.text.font.FontWeight
 import com.tencent.kuikly.compose.ui.text.font.KuiklyFont
+import com.tencent.kuikly.compose.ui.graphics.Color
+import com.tencent.kuikly.compose.ui.unit.dp
 import kotlin.test.*
 
 class SurfaceDecorationTest {
+    @Test fun invisibleBordersDoNotNeedAForegroundCanvas() {
+        assertFailsWith<IllegalArgumentException> { SurfaceBorder(Color.Transparent, (-1).dp).visibleStroke() }
+        assertFalse(SurfaceBorder(Color.Transparent, 1.dp).visibleStroke())
+        assertFalse(SurfaceBorder(Color.Black, 0.dp).visibleStroke())
+        assertTrue(SurfaceBorder(Color.Black.copy(alpha = .1f), .5.dp).visibleStroke())
+    }
+
     @Test fun sharpShadowIsSingleBand() {
         assertEquals(listOf(ShadowBand(0f, .4f)), shadowBands(0f, .4f))
         assertTrue(shadowBands(12f, 0f).isEmpty())

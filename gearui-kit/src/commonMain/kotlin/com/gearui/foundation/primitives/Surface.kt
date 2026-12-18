@@ -64,6 +64,7 @@ internal fun SurfaceWithShape(
     shape: Shape,
     /** Centre for a control's label; a container (Card) aligns its content to the top start. */
     contentAlignment: Alignment = Alignment.Center,
+    clippedByParent: Boolean = false,
     content: @Composable BoxScope.() -> Unit
 ) {
     // =========================
@@ -98,8 +99,10 @@ internal fun SurfaceWithShape(
     Box(
         modifier = modifier
             .then(if (tokens.height > 0.dp) Modifier.height(tokens.height) else Modifier)
-            .scale(targetScale)
-            .clip(shape)
+            // A Card already clips its content to the same bounds. A scaled
+            // press needs its own smaller outline inside those bounds.
+            .then(if (targetScale != 1f) Modifier.scale(targetScale) else Modifier)
+            .then(if (clippedByParent && targetScale == 1f) Modifier else Modifier.clip(shape))
             .background(backgroundColor)
             .then(
                 if (tokens.borderWidth > 0.dp) {

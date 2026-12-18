@@ -189,24 +189,23 @@ private fun DrawScope.paintDecoration(
         require(listOf(it.offsetX.value, it.offsetY.value, it.blur.value, it.spread.value).all { v -> v.isFinite() })
         require(it.blur.value >= 0f)
     }
-    require(border == null || (border.width.value.isFinite() && border.width.value >= 0f))
     val margin = bleed.toPx()
     val base = shape.createOutline(Size(max(0f, size.width - margin * 2), max(0f, size.height - margin * 2)), layoutDirection, this).roundRect()
     val rect = RoundRect(base.left + margin, base.top + margin, base.right + margin, base.bottom + margin,
         base.topLeftCornerRadius, base.topRightCornerRadius, base.bottomRightCornerRadius, base.bottomLeftCornerRadius)
-    val boundary = rect.path()
-    val layers = shadows.asReversed().map { shadow ->
-        shadow to shadowBands(shadow.blur.toPx(), shadow.color.alpha).map { band ->
-            val amount = if (shadow.inset) shadow.spread.toPx() + band.extent else -shadow.spread.toPx() - band.extent
-            Triple(rect.insetBy(amount), band.alpha, Offset(shadow.offsetX.toPx(), shadow.offsetY.toPx()))
-        }
-    }
+    // Outer shadows draw strokes directly. Only insets and borders need a clip path.
+    val boundary = if (border != null || shadows.any { it.inset }) rect.path() else null
     fun DrawScope.paintShadows(inset: Boolean) {
-        for ((shadow, bands) in layers) {
+        for (shadow in shadows.asReversed()) {
             if (shadow.inset != inset) continue
-            val canvasBounds = Rect(0f, 0f, size.width, size.height)
-            if (inset) clipPath(boundary) {
-                for ((bandRect, alpha, offset) in bands) {
+            val bands = shadowBands(shadow.blur.toPx(), shadow.color.alpha)
+            val spread = shadow.spread.toPx()
+            if (inset) clipPath(checkNotNull(boundary)) {
+                val canvasBounds = Rect(0f, 0f, size.width, size.height)
+                val offset = Offset(shadow.offsetX.toPx(), shadow.offsetY.toPx())
+                for (band in bands) {
+                    val bandRect = rect.insetBy(spread + band.extent)
+                    val alpha = band.alpha
                     if (alpha == 0f) continue
                     if (bandRect == null) drawRect(shadow.color.copy(alpha = alpha))
                     else {
@@ -221,15 +220,13 @@ private fun DrawScope.paintDecoration(
                 // canvas op is a path the renderer re-rasterizes on each frame the surface moves; a
                 // path clip plus a dozen surface-sized fills per card cost a scrolling list on
                 // Android over half its frames. Thin rings cover a fraction of that area.
-                val spread = shadow.spread.toPx()
                 val offset = max(abs(shadow.offsetX.toPx()), abs(shadow.offsetY.toPx()))
-                val raw = shadowBands(shadow.blur.toPx(), shadow.color.alpha)
                 var coverage = 0f
-                raw.forEachIndexed { index, band ->
+                bands.forEachIndexed { index, band ->
                     coverage += (1f - coverage) * band.alpha
-                    if (coverage == 0f) return@forEachIndexed
                     val color = shadow.color.copy(alpha = coverage)
-                    val next = raw.getOrNull(index + 1)?.extent
+                    if (color.alpha == 0f) return@forEachIndexed
+                    val next = bands.getOrNull(index + 1)?.extent
                     // Rings and the core lying wholly under the surface are hidden by it.
                     if (-spread - band.extent >= offset) return@forEachIndexed
                     if (next == null) rect.insetBy(-spread - band.extent)?.let { drawPath(it.path(), color) }
@@ -270,7 +267,7 @@ private fun DrawScope.paintDecoration(
     }
     paintShadows(false)
     paintShadows(true)
-    if (border != null && width > 0f) clipPath(boundary) {
+    if (border != null && width > 0f) clipPath(checkNotNull(boundary)) {
         when (border.style.kind) {
             BorderLineStyle.Double -> { ring(0f, width / 3f, border.color); ring(width * 2f / 3f, width / 3f, border.color) }
             BorderLineStyle.Inset, BorderLineStyle.Outset -> bevel(0f, width, border.style.kind == BorderLineStyle.Outset)
@@ -303,6 +300,12 @@ private fun DrawScope.paintDecoration(
     }
 }
 
+// A transparent stroke still creates a full-size canvas and boundary clip on Kuikly.
+internal fun SurfaceBorder.visibleStroke(): Boolean {
+    require(width.value.isFinite() && width.value >= 0f)
+    return width.value > 0f && color.alpha > 0f
+}
+
 /**
  * Token-driven surface decoration on real Canvas nodes (draw modifiers on a
  * Kuikly native Box alone do not provide a canvas). Content remains clipped;
@@ -316,6 +319,7 @@ fun DecoratedSurface(
     border: SurfaceBorder? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val stroke = border?.takeIf { it.visibleStroke() }
     val outer = shadows.filter { !it.inset && it.color.alpha > 0f }
     val inner = shadows.filter { it.inset && it.color.alpha > 0f }
     val density = LocalDensity.current
@@ -348,10 +352,10 @@ fun DecoratedSurface(
         ) { paintDecoration(shape, outer, bleed = bleed) }
         }
         Box(Modifier.clip(shape), propagateMinConstraints = true, content = content)
-        key(size, shape, inner, border) {
-        if (inner.isNotEmpty() || border != null) Canvas(
+        key(size, shape, inner, stroke) {
+        if (inner.isNotEmpty() || stroke != null) Canvas(
             Modifier.matchParentSize()
-        ) { paintDecoration(shape, inner, border) }
+        ) { paintDecoration(shape, inner, stroke) }
         }
     }
 }

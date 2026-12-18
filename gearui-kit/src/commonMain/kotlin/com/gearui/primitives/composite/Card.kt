@@ -96,7 +96,7 @@ fun Card(
     )
 
     DecoratedSurface(
-        modifier = modifier.graphicsLayer { alpha = if (enabled) 1f else FeedbackDefaults.disabledOpacity },
+        modifier = if (enabled) modifier else modifier.graphicsLayer { alpha = FeedbackDefaults.disabledOpacity },
         shape = shape,
         shadows = if (enabled) surfaceShadowStyles().surface else emptyList(),
         border = SurfaceBorder(finalBorderColor, CardDefaults.Default.borderWidth),
@@ -112,6 +112,7 @@ fun Card(
         // A card holds content, not a label: narrower content starts at the padding
         // instead of floating in the middle of the card.
         contentAlignment = Alignment.TopStart,
+        clippedByParent = true,
     ) {
         Column(
             modifier = Modifier.padding(padding),

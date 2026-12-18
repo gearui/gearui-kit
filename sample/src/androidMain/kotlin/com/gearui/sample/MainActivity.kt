@@ -75,7 +75,7 @@ class MainActivity : AppCompatActivity(), KuiklyRenderViewBaseDelegatorDelegate 
             // Automation: `adb shell am start -n … --es route switch --es theme dark`
             listOf("route", "theme", "lang")
                 .mapNotNull { key -> intent.getStringExtra(key)?.let { key to it } }
-                .toMap()
+                .toMap() + ("gearuiShadowV1" to "nine")
         )
     }
 
@@ -93,6 +93,11 @@ class MainActivity : AppCompatActivity(), KuiklyRenderViewBaseDelegatorDelegate 
         super.onDestroy()
         kuiklyDelegator.onDetach()
         StatusBarControllerImpl.unregister()
+    }
+
+    override fun registerExternalRenderView(kuiklyRenderExport: IKuiklyRenderExport) {
+        val cache = ShadowTiles()
+        kuiklyRenderExport.renderViewExport("GearShadowV1", { ShadowView(it, cache) })
     }
 
     // TalkBack for dialogs and sheets: the page behind is out of reach while one is open.

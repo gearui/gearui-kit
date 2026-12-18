@@ -334,7 +334,7 @@ fun DecoratedSurface(
     var size by remember { mutableStateOf(IntSize.Zero) }
     Box(modifier.onSizeChanged { size = it }, propagateMinConstraints = true) {
         key(size, shape, outer) {
-        if (outer.isNotEmpty()) Canvas(
+        if (outer.isNotEmpty()) StaticShadow(size, shape, outer, bleed,
             Modifier.matchParentSize().layout { measurable, constraints ->
                 val pad = ceil(bleed.toPx()).toInt()
                 // Intrinsic passes (for example a parent using IntrinsicSize.Max) measure

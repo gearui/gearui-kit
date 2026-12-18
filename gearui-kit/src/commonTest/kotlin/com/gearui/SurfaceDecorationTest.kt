@@ -9,10 +9,31 @@ import com.tencent.kuikly.compose.ui.text.font.FontListFontFamily
 import com.tencent.kuikly.compose.ui.text.font.FontWeight
 import com.tencent.kuikly.compose.ui.text.font.KuiklyFont
 import com.tencent.kuikly.compose.ui.graphics.Color
+import com.tencent.kuikly.compose.ui.unit.IntSize
 import com.tencent.kuikly.compose.ui.unit.dp
 import kotlin.test.*
 
 class SurfaceDecorationTest {
+    @Test fun staticShadowReusesStraightEdgesButSeparatesPixelGeometry() {
+        val card = IntSize(996, 231)
+        val key = assertNotNull(shadowTileSpec(card, 63f, 21, 2.625f))
+        assertEquals("107", key.substringBefore(':'))
+        assertEquals(key, shadowTileSpec(IntSize(512, 3000), 63f, 21, 2.625f))
+        assertNotEquals(key, shadowTileSpec(card, 62.5f, 21, 2.625f))
+        assertNotEquals(key, shadowTileSpec(card, 63f, 21, 2.6f))
+        assertNotEquals(key, shadowTileSpec(card, 61f, 22, 2.625f))
+    }
+
+    @Test fun staticShadowRequiresRoomForBothCapsAndBoundsRasterMemory() {
+        assertNull(shadowTileSpec(IntSize(173, 500), 63f, 21, 2.625f))
+        assertNull(shadowTileSpec(IntSize(500, 173), 63f, 21, 2.625f))
+        assertNotNull(shadowTileSpec(IntSize(174, 174), 63f, 21, 2.625f))
+        val large = IntSize(2000, 2000)
+        assertNotNull(shadowTileSpec(large, 83f, 21, 2.625f))
+        assertNull(shadowTileSpec(large, 83.1f, 21, 2.625f))
+        assertNull(shadowTileSpec(large, Float.NaN, 21, 2.625f))
+    }
+
     @Test fun invisibleBordersDoNotNeedAForegroundCanvas() {
         assertFailsWith<IllegalArgumentException> { SurfaceBorder(Color.Transparent, (-1).dp).visibleStroke() }
         assertFalse(SurfaceBorder(Color.Transparent, 1.dp).visibleStroke())

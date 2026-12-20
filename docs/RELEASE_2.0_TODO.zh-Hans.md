@@ -29,7 +29,9 @@
 - [x] 回归通过。Kit Android Debug / Release 各 415、JS 浏览器与 iOS 模拟器各 414，apiCheck、lintDebug、23 项脚本检查通过。App DevDebug 常规包构建通过，Android Debug / Release 下共享层各 829、UI 各 296。未在其他平台运行 PrivChat 三栏页面。
 - [x] Android 资料覆盖期间的 IME 回归。privchat-app `7557e22b` 的 `scripts/verification/android-window-ime.sh` 在 Android 16 模拟器通过。首次显示 → 注入 zzz 后隐藏 → 关闭资料后隐藏 → 再点显示。草稿匹配，阅读索引 26、偏移 22px 保持不变。
 - [x] 变高文本列表。privchat-ui `fb5481b` 按窗口、频道、消息键和条内偏移保存位置，单测覆盖同频道隔离和锚点删除。Android 16 的 `adaptive-history.patch` 首次载入 10000 条消息，前插 100 条后消息 5131 的下标 5030 → 5130。第二窗口复用缓存时消息 5031 的下标保持 5030。两轮都是偏移 9 px，插入前后漂移 0 px。每轮继续采样 15 秒，栏数往返时键不变且偏移误差 ≤ 2 px。
-- [ ] 扩展到群资料、非好友资料和图片异步加载。验证输入法组合文本、选区、焦点恢复与重建。窗口移屏、平台分屏、铰链和跨窗口审批仍按后续门禁验收。
+- [x] Android 16 真实 MessagePage 异步缩略图。用 `adaptive-images.patch` 延迟三批交付本地文件，`android-image-display.sh` 核验 240 条图片消息中锚点 221。首屏行高 208 → 185 px，虚拟外屏 312 → 278 px，三批内每轮键与偏移稳定。下载与解密不在此用例内。
+- [x] Android 单任务虚拟显示器往返。1400×1000 / 160 dpi → 1200×800 / 240 dpi → 原显示器。同进程同任务，Activity 两次重建均从窗口记录恢复，偏移 9 → 14 → 9 px。测试固定进入同一会话，未覆盖生产路由栈恢复。
+- [ ] 扩展到群资料、非好友资料和图片网络交付。验证输入法组合文本、选区、焦点恢复与重建。窗口移屏、平台分屏、铰链和跨窗口审批仍按后续门禁验收。
 
 ### D1 · A1 契约评审后进入 A3
 
@@ -72,7 +74,11 @@
 - [x] iPad Pro 11 模拟器 Swift 宿主探针。两个 UIKit 场景分别注册独立 ID，观察到 A 获焦、A 失焦、B 获焦。使用替身页面与回调记录器。PrivChat Kotlin 的 iosSimulatorArm64 编译另行通过。
 - [x] OpenHarmony 26 编译检查。PrivChat 按 UIAbility 主窗口读取键盘避让区并通过本页面发送。通过 `scripts/verification/openharmony-app.sh` 构建实际 App，Kotlin/Native、ArkTS、未签名 Debug HAP 通过。已校验包名、字节码、arm64 库、CRC 和本地 libshared.so 一致性，包内无 .ets 源码。
 - [x] Android 常规 DevDebug 构建通过。App Debug / Release 各 831 项，UI 各 298 项通过，包含 OHOS 平台地址解析回归。
-- [ ] 跨系统宿主验收。保留同时可见的分屏输入、iOS 完整应用多场景 IME 与销毁、OHOS 两窗口独立边距实测、不同 DPI 迁移、读屏实听。
+- [x] OHOS ArkTS 回调级双窗口验证。运行 App 的 `ohos-window-insets.mjs`，在生产监听方法中注入两个独立 UIAbility 窗口替身，验证按窗口换算、焦点交错、隐藏后事件丢弃和销毁后另一窗口仍可更新。
+- [x] OpenHarmony 26.0.0.38 完整 App Debug 未签名 HAP 构建与包校验通过。App `74fe5bfa`、UI `98972e9`，SHA-256 `36beddb966d4dee0dd7309369a83083c4cfd590fbc3e88f13db3fbd257ec5b6e`。
+- [x] iPad Pro 11 模拟器完整 PrivChat Debug 登录页。用 `ios-app-scenes.sh` 让两个真实 KRTextFieldView 按 A → B → 关闭 B → A 交接，逐事件核对桥接值，同屏没有双焦点，失焦高度为零，A 恢复键盘。验收包使用独立 ID，关闭 Pulse 启动检查和地图提供方。
+- [x] Android DevDebug 构建和单测回归。App Debug / Release 各 832 项，UI 各 299 项，覆盖重建后旧代次写入、密度换算和 OHOS 双页面回调隔离。
+- [ ] 跨系统宿主验收。保留同时可见的分屏输入、iOS 登录后业务场景与浮动键盘、OHOS 两窗口独立边距实测、物理屏幕迁移、读屏实听。
 - [ ] 统一导航、手势、浮层、键盘、焦点和生命周期的决策顺序。验证父子浮层、横滑删除与返回冲突、旋转、分屏、后台恢复和强制登出。
 - [ ] 明确返回、外部点击、滚动、超时和锚点卸载的事件目标，为取消、拦截和焦点恢复提供可追踪原因。
 

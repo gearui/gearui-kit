@@ -1,0 +1,14 @@
+{
+  "name": "gearui-window-study",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node study.js"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

@@ -1,0 +1,12 @@
+name,width,left,right,rtl,listX,listWidth,detailX,detailWidth
+phone,390,-1,-1,0,-1,0,0,390
+ipadSplit,507,-1,-1,0,-1,0,0,507
+below,719,-1,-1,0,-1,0,0,719
+threshold,720,-1,-1,0,0,320,320,400
+desktop,1280,-1,-1,0,0,320,320,960
+desktopRtl,1280,-1,-1,1,960,320,0,960
+hinge,900,380,420,0,0,380,420,480
+hingeRtl,900,480,520,1,520,380,0,480
+narrowLeft,900,280,300,0,-1,0,300,600
+narrowRight,900,590,610,0,-1,0,0,590
+tooSmall,720,350,370,0,-1,0,370,350

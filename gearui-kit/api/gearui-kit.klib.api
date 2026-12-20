@@ -4488,6 +4488,7 @@ final class com.gearui.overlay/WindowOverlays { // com.gearui.overlay/WindowOver
     final fun notifyOutsideClick() // com.gearui.overlay/WindowOverlays.notifyOutsideClick|notifyOutsideClick(){}[0]
     final fun notifyRouteChange() // com.gearui.overlay/WindowOverlays.notifyRouteChange|notifyRouteChange(){}[0]
     final fun notifyScroll() // com.gearui.overlay/WindowOverlays.notifyScroll|notifyScroll(){}[0]
+    final fun setWindowFocused(kotlin/Boolean) // com.gearui.overlay/WindowOverlays.setWindowFocused|setWindowFocused(kotlin.Boolean){}[0]
 }
 
 final class com.gearui.primitives/TabState { // com.gearui.primitives/TabState|null[0]

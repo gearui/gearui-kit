@@ -145,7 +145,7 @@ fun OverlayHost(
     val keyboardController = LocalSoftwareKeyboardController.current
     val keyboardUp = keyboardHeight() > 0.dp
     val backTarget = controller.backTarget()
-    if (backTarget != null) {
+    if (backTarget != null && controller.focusGate.active) {
         BackHandler {
             if (keyboardUp) {
                 runCatching { focusManager.clearFocus(force = true) }

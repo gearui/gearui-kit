@@ -96,4 +96,29 @@ class WindowIsolationTest {
         b.updateKeyboardHeight((-1).dp)
         assertEquals(0.dp, b.keyboardHeightOverride)
     }
+
+    @Test fun focusHandoffIsLocalAndSingleUse() {
+        val a = WindowOverlays()
+        val b = WindowOverlays()
+        val first = OverlayController()
+        val second = OverlayController()
+        a.bind(first)
+        b.bind(second)
+        var calls = ""
+        a.setWindowFocused(false)
+        first.focusGate.restore { calls += "old" }
+        first.focusGate.restore { calls += "A" }
+        second.focusGate.restore { calls += "B" }
+        b.setWindowFocused(false)
+        assertEquals("B", calls)
+        repeat(2) { a.setWindowFocused(true) }
+        assertEquals("BA", calls)
+        second.focusGate.restore { fail("route changed") }
+        b.notifyRouteChange()
+        b.setWindowFocused(true)
+        b.setWindowFocused(false)
+        second.focusGate.restore { fail("unbound") }
+        b.unbind(second)
+        second.focusGate.update(true)
+    }
 }

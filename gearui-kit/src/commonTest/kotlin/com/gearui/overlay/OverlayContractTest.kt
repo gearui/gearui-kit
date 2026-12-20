@@ -203,5 +203,7 @@ class OverlayContractTest {
         controller.dismissAll()
         assertFalse(controller.canRestoreFocus(dialog))
         assertTrue(controller.canRestoreFocus(sheet))
+        controller.dispatchEvent(OverlayEvent.RouteChange)
+        assertFalse(controller.canRestoreFocus(sheet))
     }
 }

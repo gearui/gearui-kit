@@ -83,7 +83,8 @@ object OverlayManager
 
 // Event target of one GearWindow. A disposed host cannot detach its replacement.
 class WindowOverlays internal constructor()
-    // members: fun notifyScroll()
+    // members: fun setWindowFocused(value: Boolean)
+    //   fun notifyScroll()
     //   fun notifyOutsideClick()
     //   fun notifyBackPress()
     //   fun notifyRouteChange()

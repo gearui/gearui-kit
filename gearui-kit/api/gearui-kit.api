@@ -6516,6 +6516,7 @@ public final class com/gearui/overlay/WindowOverlays {
 	public final fun notifyOutsideClick ()V
 	public final fun notifyRouteChange ()V
 	public final fun notifyScroll ()V
+	public final fun setWindowFocused (Z)V
 }
 
 public final class com/gearui/primitives/BadgeBorder : java/lang/Enum {

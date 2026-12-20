@@ -27,6 +27,8 @@ enum class OverlayEvent {
  */
 @Stable
 class OverlayController {
+    internal var focusGate by mutableStateOf(FocusGate())
+    private var routeGeneration = 0L
     internal val activation = LastActivated<DeclarativeBaseView<*, *>>()
 
     private val _items = mutableStateListOf<OverlayItem>()
@@ -52,12 +54,14 @@ class OverlayController {
         passThroughBounds: Rect? = null,
         content: @Composable () -> Unit
     ): Long {
+        if (options.holdsFocus) focusGate.cancel()
         val id = nextId++
 
         _items += OverlayItem(
             id = id,
             anchor = mutableStateOf(anchorBounds),
             // A toast or banner does not take focus, so it has none to give back.
+            routeGeneration = routeGeneration,
             returnFocusOwner = if (options.holdsFocus) focusOwner() else null,
             returnFocus = if (options.holdsFocus) activation.takeRecent() else null,
             passThrough = mutableStateOf(passThroughBounds),
@@ -123,14 +127,16 @@ class OverlayController {
         // A dialog may have been opened by a sheet. Restore its trigger only
         // if that same sheet is exposed again, never through a newer modal.
         val target = item.returnFocus
-        if (target?.renderView != null && canRestoreFocus(item)) target.accessibilityFocus()
+        if (target != null && canRestoreFocus(item)) focusGate.restore {
+            if (target.renderView != null && canRestoreFocus(item)) target.accessibilityFocus()
+        }
     }
 
     private fun focusOwner(): Long? =
         topMatching { !it.exiting.value && it.options.holdsFocus }?.id
 
     internal fun canRestoreFocus(item: OverlayItem): Boolean =
-        item.options.holdsFocus && item.returnFocusOwner == focusOwner()
+        item.routeGeneration == routeGeneration && item.options.holdsFocus && item.returnFocusOwner == focusOwner()
 
     /**
      * Dismisses every Overlay
@@ -166,6 +172,12 @@ class OverlayController {
      * All dismissal logic lives here; component code must contain none of it.
      */
     fun dispatchEvent(event: OverlayEvent) {
+        if (event == OverlayEvent.RouteChange) {
+            routeGeneration++
+            activation.clear()
+            focusGate.cancel()
+        }
+        if (event == OverlayEvent.BackPress && !focusGate.active) return
         if (_items.isEmpty()) return
         if (event == OverlayEvent.BackPress) {
             val top = backTarget() ?: return
@@ -212,6 +224,7 @@ internal data class OverlayItem(
     /** The control that opened this overlay, for screen-reader focus when it closes. */
     val returnFocus: DeclarativeBaseView<*, *>? = null,
     val returnFocusOwner: Long? = null,
+    val routeGeneration: Long = 0L,
     val options: OverlayOptions,
     val content: @Composable () -> Unit,
     val onDismiss: (() -> Unit)? = null,
@@ -257,6 +270,18 @@ internal val LocalWindowOverlays = staticCompositionLocalOf { OverlayManager.leg
 
 /** Event target of one GearWindow. A disposed host cannot detach its replacement. */
 class WindowOverlays internal constructor() {
+    private var focused = true
+
+    /** Only the top host may resume a pending accessibility focus return. */
+    fun setWindowFocused(value: Boolean) {
+        if (focused == value) return
+        focused = value
+        hosts.toList().forEach {
+            if (it !== controller) it.focusGate.cancel()
+            it.focusGate.update(value)
+        }
+    }
+
     private val hosts = mutableStateListOf<OverlayController>()
     private val controller get() = hosts.lastOrNull()
 
@@ -281,6 +306,8 @@ class WindowOverlays internal constructor() {
      * Internal: binds the Controller
      */
     internal fun bind(controller: OverlayController) {
+        this.controller?.focusGate?.cancel()
+        controller.focusGate = FocusGate(focused)
         hosts.add(controller)
     }
 
@@ -289,11 +316,15 @@ class WindowOverlays internal constructor() {
      */
     internal fun unbind(host: OverlayController) {
         hosts.remove(host)
+        host.focusGate.dispose()
         host.activation.clear()
     }
 
     internal fun clear() {
-        hosts.forEach { it.activation.clear() }
+        hosts.forEach {
+            it.focusGate.dispose()
+            it.activation.clear()
+        }
         hosts.clear()
     }
 
@@ -336,3 +367,32 @@ class WindowOverlays internal constructor() {
 /** Whether an overlay takes the user's attention (a dialog, a sheet, a menu), not a passing toast or banner. */
 internal val OverlayOptions.holdsFocus: Boolean
     get() = !passThroughOutside && dismissPolicy.timeoutMillis == null
+
+internal class FocusGate(initial: Boolean = true) {
+    var active by mutableStateOf(initial)
+        private set
+    private var disposed = false
+    private var pending: (() -> Unit)? = null
+
+    fun restore(action: () -> Unit) {
+        if (disposed) return
+        if (active) action() else pending = action
+    }
+
+    fun update(value: Boolean) {
+        if (disposed) return
+        active = value
+        if (!value) return
+        val action = pending
+        cancel()
+        action?.invoke()
+    }
+
+    fun cancel() { pending = null }
+
+    fun dispose() {
+        disposed = true
+        active = false
+        cancel()
+    }
+}

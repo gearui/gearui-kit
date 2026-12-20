@@ -130,6 +130,10 @@ Source: `commonMain/kotlin/com/gearui/overlay/OverlayHost.kt`
 // Only page content sees `true` — overlay content is composed outside the provider.
 val LocalInputBlockedByOverlay = staticCompositionLocalOf { false }
 
+// Custom native text fields must suppress edits while covered by a modal.
+@Composable
+fun isEditorBlockedByModal(): Boolean
+
 // Whether the overlay containing this content is on its way in or on its way out.
 //
 // `true` from the frame the overlay mounts until it is dismissed; `false` for the whole

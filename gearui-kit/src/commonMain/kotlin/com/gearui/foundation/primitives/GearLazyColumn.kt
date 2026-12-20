@@ -52,12 +52,15 @@ import kotlin.math.abs
  * Tells what lives in a list that the list has started scrolling vertically — a swipe
  * cell closes its open actions then, as the platform's lists do, wherever the drag began.
  */
-internal object ListScroll {
+internal class ListScroll {
     var count by mutableStateOf(0)
         private set
 
     fun started() { count++ }
 }
+
+// Legacy roots without GearWindow retain the previous shared behavior.
+internal val LocalListScroll = androidx.compose.runtime.staticCompositionLocalOf { ListScroll() }
 
 // Pointer input reads the origin directly. Only keyboard avoidance observes the
 // bottom edge. Kuikly can report the same list bounds on every scroll callback.
@@ -134,6 +137,7 @@ fun GearLazyColumn(
     // Adding boundsInRoot cancels that shift. isScrollInProgress is unsuitable:
     // programmatic scrolling also sets it and would dismiss the keyboard just
     // after an input gains focus.
+    val scroll = LocalListScroll.current
     val geometry = remember { ListGeometry() }
 
     CompositionLocalProvider(LocalKeyboardAvoider provides avoider) {
@@ -145,7 +149,7 @@ fun GearLazyColumn(
                     listBottomInRoot = bounds.bottom
                 }
             }
-            .pointerInput(Unit) {
+            .pointerInput(scroll) {
                 val dragThreshold = 10f
 
                 awaitEachGesture {
@@ -162,7 +166,7 @@ fun GearLazyColumn(
                         if (!notified && moved.getDistance() > dragThreshold) {
                             OverlayManager.notifyScroll()
                             focusManager.clearFocus()
-                            if (abs(moved.y) > abs(moved.x)) ListScroll.started()
+                            if (abs(moved.y) > abs(moved.x)) scroll.started()
                             notified = true
                         }
                     }

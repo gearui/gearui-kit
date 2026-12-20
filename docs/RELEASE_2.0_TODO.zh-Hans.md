@@ -20,6 +20,16 @@
 - [ ] 以相同夹具完成 Kuikly Compose 实际渲染，比较各栏 bounds、草稿、选区和焦点。附截图和结构化失败差异。
 - [ ] 原生桌面分别在 macOS、Windows 验证窗口创建、中文输入、焦点、辅助技术、分发与许可，给出后端选择及维护成本。单独维护 Web 支持表。
 
+### 首批实现与分项验证 · 2026-12-21
+
+- [x] [AdaptiveScaffold](../gearui-kit/src/commonMain/kotlin/com/gearui/components/scaffold/AdaptiveScaffold.kt) 实现会话模板的单栏、双栏、资料停靠与覆盖模式。[AdaptiveScaffoldTest](../gearui-kit/src/commonTest/kotlin/com/gearui/AdaptiveScaffoldTest.kt) 验证 720、1040 两侧 ±1 往返 100 次的纯决策，真实渲染次数另计。
+- [x] [GearWindow](../gearui-kit/src/commonMain/kotlin/com/gearui/runtime/GearRuntime.kt) 为每次挂载提供运行时、尺寸与协程作用域。迁移 ListScroll 与 SwipeCell。双实例单测检查滚动计数互不影响，取消后的迟到尺寸被丢弃。
+- [x] Android 好友单聊返回测试 AdaptiveChatTest 通过。系统返回、提交侧滑与程序返回各先关闭本路由资料，第二次允许离开，保留另一路由与搜索锚点。
+- [x] Android 模拟器使用 privchat-app `f9f29407`、privchat-ui `f7a042f` 和合成单聊数据。按 App 的 `scripts/verification/adaptive-chat.md` 复跑 390 → 800 → 1100 → 800 → 390 三轮。详情宽度 390 / 480 / 460 / 480 / 390，列表与资料各 320。仅一次挂载和一次加载。上翻后首项索引 26、偏移 1px 保持不变。覆盖期间硬件注入未改写草稿。此项只验收等高消息容器切换。
+- [x] 回归通过。Kit Android Debug / Release 各 415、JS 浏览器与 iOS 模拟器各 414，apiCheck、lintDebug、23 项脚本检查通过。App DevDebug 常规包构建通过，Android Debug / Release 下共享层各 829、UI 各 296。未在其他平台运行 PrivChat 三栏页面。
+- [ ] Android 资料覆盖时通过 adb 注入按键后系统 IME 仍可能弹出。核对窗口输入连接与键盘收起时序，验收时同时检查系统可见性、编辑值和锚点。
+- [ ] 扩展到群资料、非好友资料、不同消息高度和图片异步加载。验证输入法组合文本、选区、焦点恢复与重建。窗口移屏、平台分屏、铰链和跨窗口审批仍按后续门禁验收。
+
 ### D1 · A1 契约评审后进入 A3
 
 - [ ] 固化 WindowSnapshot、PanePolicy、LayoutPlan、Intent 的兼容性与线程约束。模拟两窗口不同 DPI，销毁后旧代次事件不得写入。

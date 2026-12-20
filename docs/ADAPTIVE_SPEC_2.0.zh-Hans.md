@@ -1,6 +1,6 @@
 # GearUI 2.0 自适应布局与交互规范
 
-草案 0.1 · 2026-12-21 · 面向组件、宿主、PrivChat 和测试团队。以下“必须”用于 2.0 验收。“建议”允许宿主有记录地替换。仅[原型](../research/v2/README.md)所列子集已验证，本文没有改变 1.1 API。
+草案 0.1 · 2026-12-21 · 面向组件、宿主、PrivChat 和测试团队。以下“必须”用于 2.0 验收。“建议”允许宿主有记录地替换。[对照原型](../research/v2/README.md)与第 07 节列出已实现范围。1.1 API 保持冻结。
 
 ## 01 · 同一任务可连续完成
 
@@ -115,3 +115,25 @@ B3. 正在编辑的页面搬移时保留草稿、光标与选区。平台无法�
 | V6 | 同数据、同设备、同刷新率、Release 配置重复跑 5 轮 | 每轮输出样本数、可交互时间、显示间隔及帧耗时 P50/P95/P99、峰值内存、代码量和接入步骤。分开报告冷暖启动与平台差异 |
 
 每次验证附代码 SHA、工具链、宿主、输入轨迹、预期与实际矩形、匿名状态差异和限制。性能按[2.0 清单](./RELEASE_2.0_TODO.zh-Hans.md)门槛验收，模拟结果不能替代设备性能或读屏实听。
+
+## 07 · 首个可运行切片 · 2.0 开发分支
+
+[GearWindow](../gearui-kit/src/commonMain/kotlin/com/gearui/runtime/GearRuntime.kt) 在每个宿主根创建独立运行时，跟随组合取消协程。窗口尺寸只供窗口级功能观察，嵌套 [AdaptiveScaffold](../gearui-kit/src/commonMain/kotlin/com/gearui/components/scaffold/AdaptiveScaffold.kt) 使用自己的有界约束。每个窗口的列表滚动信号单独分发，未迁移的单窗入口继续使用兼容默认值。窗口身份目前由运行时实例表示，复用宿主时调用方必须按窗口身份 key。
+
+```kotlin
+key(windowId) {
+    GearWindow {
+        AdaptiveScaffold(
+            selected = selectedId != null,
+            list = { ConversationList(listState, onSelect) },
+            detail = { ConversationOrPlaceholder(selectedId) },
+            supporting = if (showProfile) ({ Profile(onClose) }) else null,
+            onDismissSupporting = onClose,
+        )
+    }
+}
+```
+
+示例中的业务组件由调用方实现。与第 02 节目标签名相比，首版由应用持有选择和资料开关。宽度变化只投影已有路由。无选择时宽屏由 detail 提供空态，窄屏由 list 占满。折叠时列表可能退出组合，需要保留的状态由外层持有。覆盖层必须提供不透明背景、关闭入口和宿主返回策略。自定义输入框通过 isEditorBlockedByModal() 暂停接收编辑，同时将控制器保留在可编辑节点之外。
+
+边界包括各系统原生窗口事件、折叠遮挡、动态字体最小宽度和应用重建。OverlayManager、RuntimeInsetsBridge 与 LastActivated 仍待迁移，现阶段不能声明整个运行时已实现多窗隔离。

@@ -424,6 +424,25 @@ fun BackTopCustom(
 
 ## components/scaffold
 
+### `AdaptiveScaffold` — `import com.gearui.components.scaffold.*`
+
+Source: `commonMain/kotlin/com/gearui/components/scaffold/AdaptiveScaffold.kt`
+
+```kotlin
+// Uses the bounded content width after navigation and insets. Keep selection and list scroll
+// state in the caller. The detail and supporting slots retain their identity across breakpoints.
+// Supply an opaque supporting surface with its own close action.
+@Composable
+fun AdaptiveScaffold(
+    selected: Boolean,
+    list: @Composable () -> Unit,
+    detail: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    supporting: (@Composable () -> Unit)? = null,
+    onDismissSupporting: () -> Unit = {},
+)
+```
+
 ### `PageScaffold` — `import com.gearui.components.scaffold.*`
 
 Source: `commonMain/kotlin/com/gearui/components/scaffold/PageScaffold.kt`

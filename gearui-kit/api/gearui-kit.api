@@ -3256,6 +3256,10 @@ public final class com/gearui/components/result/ResultStatus : java/lang/Enum {
 	public static fun values ()[Lcom/gearui/components/result/ResultStatus;
 }
 
+public final class com/gearui/components/scaffold/AdaptiveScaffoldKt {
+	public static final fun AdaptiveScaffold (ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lcom/tencent/kuikly/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/gearui/components/scaffold/PageScaffoldKt {
 	public static final fun PageScaffold-1aA8QqQ (Lcom/tencent/kuikly/compose/ui/Modifier;ZZZLcom/tencent/kuikly/compose/ui/graphics/Color;Lcom/tencent/kuikly/compose/ui/graphics/Color;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun PageScaffold-H6BCnbY (Lcom/tencent/kuikly/compose/ui/Modifier;ZZZLcom/tencent/kuikly/compose/ui/graphics/Color;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
@@ -6415,6 +6419,7 @@ public final class com/gearui/overlay/OverlayHostKt {
 	public static final fun OverlayHost (Lcom/gearui/overlay/OverlayController;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
 	public static final fun getLocalInputBlockedByOverlay ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 	public static final fun getLocalOverlayVisible ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+	public static final fun isEditorBlockedByModal (Landroidx/compose/runtime/Composer;I)Z
 }
 
 public final class com/gearui/overlay/OverlayKt {
@@ -6597,6 +6602,18 @@ public final class com/gearui/primitives/composite/CardKt {
 
 public final class com/gearui/primitives/composite/ListItemKt {
 	public static final fun ListItem (Ljava/lang/String;Lcom/tencent/kuikly/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/gearui/runtime/GearRuntime {
+	public static final field $stable I
+	public final fun getHeight-UdJoRJA ()F
+	public final fun getScope ()Lkotlinx/coroutines/CoroutineScope;
+	public final fun getWidth-UdJoRJA ()F
+}
+
+public final class com/gearui/runtime/GearRuntimeKt {
+	public static final fun GearWindow (Lcom/tencent/kuikly/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun getLocalGearRuntime ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
 public final class com/gearui/runtime/KeyboardInset {

@@ -55,6 +55,10 @@ import kotlinx.coroutines.delay
  */
 val LocalInputBlockedByOverlay = staticCompositionLocalOf { false }
 
+/** Custom native text fields must suppress edits while covered by a modal. */
+@Composable
+fun isEditorBlockedByModal(): Boolean = LocalEditorBlockedByModal.current.value
+
 // Native editors can keep accepting IME events after Compose clears focus.
 // Only block the underlying page. A ComboBox must keep its own editor active.
 internal val LocalEditorBlockedByModal = staticCompositionLocalOf<State<Boolean>> { mutableStateOf(false) }

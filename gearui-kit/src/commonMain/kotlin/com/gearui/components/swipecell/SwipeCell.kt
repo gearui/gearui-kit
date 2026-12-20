@@ -4,7 +4,7 @@ import com.gearui.foundation.typography.IconSizes
 import com.gearui.foundation.primitives.Icon
 import com.gearui.components.icon.IconSource
 import kotlinx.coroutines.flow.drop
-import com.gearui.foundation.primitives.ListScroll
+import com.gearui.foundation.primitives.LocalListScroll
 import com.gearui.gestures.ownsHorizontalDrag
 import com.gearui.gestures.detectSidewaysDrag
 import androidx.compose.runtime.*
@@ -288,8 +288,9 @@ fun SwipeCell(
         // The list scrolled (from this row or any other): an open row closes, unless it
         // is the one under the finger.
         var dragging by remember { mutableStateOf(false) }
-        LaunchedEffect(state) {
-            snapshotFlow { ListScroll.count }.drop(1).collect {
+        val scroll = LocalListScroll.current
+        LaunchedEffect(state, scroll) {
+            snapshotFlow { scroll.count }.drop(1).collect {
                 if (!dragging && state.isOpen) state.close()
             }
         }

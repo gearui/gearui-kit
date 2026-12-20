@@ -27,6 +27,7 @@ enum class OverlayEvent {
  */
 @Stable
 class OverlayController {
+    internal val activation = LastActivated<DeclarativeBaseView<*, *>>()
 
     private val _items = mutableStateListOf<OverlayItem>()
     internal val items: List<OverlayItem> get() = _items
@@ -58,7 +59,7 @@ class OverlayController {
             anchor = mutableStateOf(anchorBounds),
             // A toast or banner does not take focus, so it has none to give back.
             returnFocusOwner = if (options.holdsFocus) focusOwner() else null,
-            returnFocus = if (options.holdsFocus) LastActivated.takeRecent() else null,
+            returnFocus = if (options.holdsFocus) activation.takeRecent() else null,
             passThrough = mutableStateOf(passThroughBounds),
             options = options,
             content = content,
@@ -241,7 +242,23 @@ val LocalOverlayController = staticCompositionLocalOf<OverlayController> {
  * Events originate in component code and are consumed by the Overlay Runtime.
  */
 object OverlayManager {
-    private var controller by mutableStateOf<OverlayController?>(null)
+    internal val legacy = WindowOverlays()
+    internal fun bind(controller: OverlayController) = legacy.bind(controller)
+    internal fun unbind() = legacy.clear()
+    internal suspend fun observeScroll(position: () -> Pair<Int, Int>) = legacy.observeScroll(position)
+    fun notifyScroll() = legacy.notifyScroll()
+    fun notifyOutsideClick() = legacy.notifyOutsideClick()
+    fun notifyBackPress() = legacy.notifyBackPress()
+    fun notifyRouteChange() = legacy.notifyRouteChange()
+    fun hasOverlay(): Boolean = legacy.hasOverlay()
+}
+
+internal val LocalWindowOverlays = staticCompositionLocalOf { OverlayManager.legacy }
+
+/** Event target of one GearWindow. A disposed host cannot detach its replacement. */
+class WindowOverlays internal constructor() {
+    private val hosts = mutableStateListOf<OverlayController>()
+    private val controller get() = hosts.lastOrNull()
 
     // With no scroll-sensitive overlay, snapshotFlow tracks only the binding
     // and overlay stack. It does not subscribe to changes in the list position.
@@ -264,14 +281,20 @@ object OverlayManager {
      * Internal: binds the Controller
      */
     internal fun bind(controller: OverlayController) {
-        this.controller = controller
+        hosts.add(controller)
     }
 
     /**
      * Internal: unbinds the Controller
      */
-    internal fun unbind() {
-        this.controller = null
+    internal fun unbind(host: OverlayController) {
+        hosts.remove(host)
+        host.activation.clear()
+    }
+
+    internal fun clear() {
+        hosts.forEach { it.activation.clear() }
+        hosts.clear()
     }
 
     /**

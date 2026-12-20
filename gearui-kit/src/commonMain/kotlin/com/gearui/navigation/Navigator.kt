@@ -21,6 +21,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import com.gearui.overlay.OverlayManager
+import com.gearui.overlay.LocalWindowOverlays
+import com.gearui.overlay.WindowOverlays
 import com.gearui.gestures.LocalPageSwipeBackGate
 import com.gearui.gestures.PageSwipeBackGate
 import com.gearui.gestures.SwipeBackConfig
@@ -462,11 +464,16 @@ private const val SCRIM_MAX_ALPHA = 0.15f
  * @param initialRoute route at the bottom of the stack; must match the `initialRoute` passed to [Navigator] in the same composition
  */
 @Composable
-fun <R : NavRoute> rememberNavigatorController(initialRoute: R): NavigatorController<R> =
-    remember(initialRoute) { NavigatorState(initialRoute = initialRoute) }
+fun <R : NavRoute> rememberNavigatorController(initialRoute: R): NavigatorController<R> {
+    val overlays = LocalWindowOverlays.current
+    return remember(initialRoute, overlays) { NavigatorState(initialRoute, overlays) }
+}
 
 @Stable
-internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorController<R>, RememberObserver {
+internal class NavigatorState<R : NavRoute>(
+    initialRoute: R,
+    private val overlays: WindowOverlays = OverlayManager.legacy,
+) : NavigatorController<R>, RememberObserver {
 
     // Retained entry state is cancelled per entry in `notifyRemoved`, but that
     // only covers entries leaving a stack that stays. When the Navigator itself
@@ -990,7 +997,7 @@ internal class NavigatorState<R : NavRoute>(initialRoute: R) : NavigatorControll
      * reaches here, because it never reaches a mutation.
      */
     private fun dismissOverlaysForRouteChange() {
-        OverlayManager.notifyRouteChange()
+        overlays.notifyRouteChange()
     }
 
     // Each caller owns an entry it has just removed. Stale animation completions

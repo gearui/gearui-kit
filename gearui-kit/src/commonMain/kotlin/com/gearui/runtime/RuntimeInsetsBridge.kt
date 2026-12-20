@@ -12,7 +12,7 @@ import com.tencent.kuikly.compose.ui.unit.dp
  * Kuikly runtime safeAreaInsets may be incomplete on some Android hosts.
  * App host can push measured insets here, and Gear runtime will merge by max().
  */
-object RuntimeInsetsBridge {
+class WindowInsetsState {
     var safeAreaOverride: SafeArea by mutableStateOf(SafeArea())
         private set
 
@@ -50,3 +50,21 @@ object RuntimeInsetsBridge {
         )
     }
 }
+
+/** Legacy entry point for applications with one unscoped host. */
+object RuntimeInsetsBridge {
+    val legacy = WindowInsetsState()
+    var safeAreaOverride: SafeArea
+        get() = legacy.safeAreaOverride
+        private set(value) = legacy.updateSafeArea(value.top, value.bottom, value.left, value.right)
+    var keyboardHeightOverride: Dp
+        get() = legacy.keyboardHeightOverride
+        private set(value) = legacy.updateKeyboardHeight(value)
+    fun updateSafeArea(top: Dp, bottom: Dp, left: Dp, right: Dp) =
+        legacy.updateSafeArea(top, bottom, left, right)
+    fun updateKeyboardHeight(height: Dp) = legacy.updateKeyboardHeight(height)
+    fun clear() = legacy.clear()
+    fun mergeWith(base: SafeArea): SafeArea = legacy.mergeWith(base)
+}
+
+internal val LocalWindowInsets = androidx.compose.runtime.staticCompositionLocalOf { RuntimeInsetsBridge.legacy }

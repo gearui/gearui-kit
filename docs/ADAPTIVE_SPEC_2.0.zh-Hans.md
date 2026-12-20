@@ -136,4 +136,25 @@ key(windowId) {
 
 示例中的业务组件由调用方实现。与第 02 节目标签名相比，首版由应用持有选择和资料开关。宽度变化只投影已有路由。无选择时宽屏由 detail 提供空态，窄屏由 list 占满。折叠时列表可能退出组合，需要保留的状态由外层持有。覆盖层必须提供不透明背景、关闭入口和宿主返回策略。自定义输入框通过 isEditorBlockedByModal() 暂停接收编辑，同时将控制器保留在可编辑节点之外。
 
-边界包括各系统原生窗口事件、折叠遮挡、动态字体最小宽度和应用重建。OverlayManager、RuntimeInsetsBridge 与 LastActivated 仍待迁移，现阶段不能声明整个运行时已实现多窗隔离。
+边界包括各系统原生窗口事件、折叠遮挡、动态字体最小宽度和应用重建。窗口作用域的接入条件与验证范围见下节。
+
+## 08 · 窗口事件与焦点边界
+
+每个宿主创建自己的 WindowInsetsState，并将同一实例传给原生监听器和 GearWindow。GearWindow 必须位于 App、ProvideRuntimeEnvironment、导航控制器和 OverlayRoot 外层。宿主重建时换实例，旧实例只清理自己的数据。仅改变尺寸时沿用实例，避免重建页面。
+
+```kotlin
+GearWindow(hostInsets) {
+    val runtime = LocalGearRuntime.current
+    App {
+        // 组件在此作用域内获取浮层与导航控制器。
+        WindowContent(runtime)
+    }
+}
+```
+
+- 事件从 LocalGearRuntime.current.overlays 或组件所在的 CompositionLocal 分发。列表滚动、返回、外部点击和路由提交仅影响对应窗口。旧的静态 OverlayManager 面向未接入 GearWindow 的旧宿主，不会自动选择某个已接入窗口。
+- 每个 OverlayController 独立保存最近激活的原生控件。领取一次后清空，超过一秒、控件卸载或宿主解绑后失效。浮层退出仍需通过本控制器的父层身份检查。
+- Android 通过页面参数中的窗口 ID 查找宿主。资料覆盖只在当前前台路由阻止编辑，晚到的 IME 可见事件由持有焦点的 Activity 处理。销毁时取消监听并注销 ID。没有匹配项时禁止选用其他 Activity。
+- 未传入原生边距的 GearWindow 默认创建独立空状态。RuntimeInsetsBridge 仍保留单宿主入口。PrivChat 非 Android 路径当前显式使用 legacy，iOS 多场景键盘归属及 OHOS 宿主接入尚未验收。
+
+[窗口隔离回归](../gearui-kit/src/commonTest/kotlin/com/gearui/WindowIsolationTest.kt) 覆盖交错事件、迟到解绑、安全区与焦点目标。Android 夹具的按键、双根与虚拟显示器复跑步骤见 privchat-app 的 scripts/verification/adaptive-chat.md。

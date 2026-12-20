@@ -31,7 +31,7 @@ import com.tencent.kuikly.compose.ui.input.pointer.pointerInput
 import com.tencent.kuikly.compose.ui.input.pointer.positionChange
 import com.tencent.kuikly.compose.ui.platform.LocalFocusManager
 import com.tencent.kuikly.compose.ui.unit.dp
-import com.gearui.overlay.OverlayManager
+import com.gearui.overlay.LocalWindowOverlays
 import kotlin.math.abs
 
 /**
@@ -94,6 +94,7 @@ fun GearLazyColumn(
     avoidKeyboard: Boolean = true,
     content: LazyListScope.() -> Unit
 ) {
+    val overlays = LocalWindowOverlays.current
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
     val avoider = remember { KeyboardAvoider() }
@@ -164,7 +165,7 @@ fun GearLazyColumn(
 
                         val moved = (geometry.origin + change.position) - startRoot
                         if (!notified && moved.getDistance() > dragThreshold) {
-                            OverlayManager.notifyScroll()
+                            overlays.notifyScroll()
                             focusManager.clearFocus()
                             if (abs(moved.y) > abs(moved.x)) scroll.started()
                             notified = true
@@ -201,6 +202,7 @@ fun GearLazyRow(
     userScrollEnabled: Boolean = true,
     content: LazyListScope.() -> Unit
 ) {
+    val overlays = LocalWindowOverlays.current
     val focusManager = LocalFocusManager.current
 
     LazyRow(
@@ -222,7 +224,7 @@ fun GearLazyRow(
                     totalDrag += abs(delta.x) + abs(delta.y)
 
                     if (!notified && totalDrag > dragThreshold) {
-                        OverlayManager.notifyScroll()
+                        overlays.notifyScroll()
                         focusManager.clearFocus()
                         notified = true
                     }

@@ -4482,6 +4482,14 @@ final class com.gearui.overlay/OverlayOptions { // com.gearui.overlay/OverlayOpt
     final fun toString(): kotlin/String // com.gearui.overlay/OverlayOptions.toString|toString(){}[0]
 }
 
+final class com.gearui.overlay/WindowOverlays { // com.gearui.overlay/WindowOverlays|null[0]
+    final fun hasOverlay(): kotlin/Boolean // com.gearui.overlay/WindowOverlays.hasOverlay|hasOverlay(){}[0]
+    final fun notifyBackPress() // com.gearui.overlay/WindowOverlays.notifyBackPress|notifyBackPress(){}[0]
+    final fun notifyOutsideClick() // com.gearui.overlay/WindowOverlays.notifyOutsideClick|notifyOutsideClick(){}[0]
+    final fun notifyRouteChange() // com.gearui.overlay/WindowOverlays.notifyRouteChange|notifyRouteChange(){}[0]
+    final fun notifyScroll() // com.gearui.overlay/WindowOverlays.notifyScroll|notifyScroll(){}[0]
+}
+
 final class com.gearui.primitives/TabState { // com.gearui.primitives/TabState|null[0]
     constructor <init>(kotlin/Int = ...) // com.gearui.primitives/TabState.<init>|<init>(kotlin.Int){}[0]
 
@@ -4492,6 +4500,10 @@ final class com.gearui.primitives/TabState { // com.gearui.primitives/TabState|n
 }
 
 final class com.gearui.runtime/GearRuntime { // com.gearui.runtime/GearRuntime|null[0]
+    final val insets // com.gearui.runtime/GearRuntime.insets|{}insets[0]
+        final fun <get-insets>(): com.gearui.runtime/WindowInsetsState // com.gearui.runtime/GearRuntime.insets.<get-insets>|<get-insets>(){}[0]
+    final val overlays // com.gearui.runtime/GearRuntime.overlays|{}overlays[0]
+        final fun <get-overlays>(): com.gearui.overlay/WindowOverlays // com.gearui.runtime/GearRuntime.overlays.<get-overlays>|<get-overlays>(){}[0]
     final val scope // com.gearui.runtime/GearRuntime.scope|{}scope[0]
         final fun <get-scope>(): kotlinx.coroutines/CoroutineScope // com.gearui.runtime/GearRuntime.scope.<get-scope>|<get-scope>(){}[0]
 
@@ -4583,6 +4595,20 @@ final class com.gearui.runtime/SafeArea { // com.gearui.runtime/SafeArea|null[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.gearui.runtime/SafeArea.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.gearui.runtime/SafeArea.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.gearui.runtime/SafeArea.toString|toString(){}[0]
+}
+
+final class com.gearui.runtime/WindowInsetsState { // com.gearui.runtime/WindowInsetsState|null[0]
+    constructor <init>() // com.gearui.runtime/WindowInsetsState.<init>|<init>(){}[0]
+
+    final var keyboardHeightOverride // com.gearui.runtime/WindowInsetsState.keyboardHeightOverride|{}keyboardHeightOverride[0]
+        final fun <get-keyboardHeightOverride>(): com.tencent.kuikly.compose.ui.unit/Dp // com.gearui.runtime/WindowInsetsState.keyboardHeightOverride.<get-keyboardHeightOverride>|<get-keyboardHeightOverride>(){}[0]
+    final var safeAreaOverride // com.gearui.runtime/WindowInsetsState.safeAreaOverride|{}safeAreaOverride[0]
+        final fun <get-safeAreaOverride>(): com.gearui.runtime/SafeArea // com.gearui.runtime/WindowInsetsState.safeAreaOverride.<get-safeAreaOverride>|<get-safeAreaOverride>(){}[0]
+
+    final fun clear() // com.gearui.runtime/WindowInsetsState.clear|clear(){}[0]
+    final fun mergeWith(com.gearui.runtime/SafeArea): com.gearui.runtime/SafeArea // com.gearui.runtime/WindowInsetsState.mergeWith|mergeWith(com.gearui.runtime.SafeArea){}[0]
+    final fun updateKeyboardHeight(com.tencent.kuikly.compose.ui.unit/Dp) // com.gearui.runtime/WindowInsetsState.updateKeyboardHeight|updateKeyboardHeight(com.tencent.kuikly.compose.ui.unit.Dp){}[0]
+    final fun updateSafeArea(com.tencent.kuikly.compose.ui.unit/Dp, com.tencent.kuikly.compose.ui.unit/Dp, com.tencent.kuikly.compose.ui.unit/Dp, com.tencent.kuikly.compose.ui.unit/Dp) // com.gearui.runtime/WindowInsetsState.updateSafeArea|updateSafeArea(com.tencent.kuikly.compose.ui.unit.Dp;com.tencent.kuikly.compose.ui.unit.Dp;com.tencent.kuikly.compose.ui.unit.Dp;com.tencent.kuikly.compose.ui.unit.Dp){}[0]
 }
 
 final class com.gearui.theme/Colors { // com.gearui.theme/Colors|null[0]
@@ -5378,6 +5404,9 @@ final object com.gearui.overlay/OverlayManager { // com.gearui.overlay/OverlayMa
 }
 
 final object com.gearui.runtime/RuntimeInsetsBridge { // com.gearui.runtime/RuntimeInsetsBridge|null[0]
+    final val legacy // com.gearui.runtime/RuntimeInsetsBridge.legacy|{}legacy[0]
+        final fun <get-legacy>(): com.gearui.runtime/WindowInsetsState // com.gearui.runtime/RuntimeInsetsBridge.legacy.<get-legacy>|<get-legacy>(){}[0]
+
     final var keyboardHeightOverride // com.gearui.runtime/RuntimeInsetsBridge.keyboardHeightOverride|{}keyboardHeightOverride[0]
         final fun <get-keyboardHeightOverride>(): com.tencent.kuikly.compose.ui.unit/Dp // com.gearui.runtime/RuntimeInsetsBridge.keyboardHeightOverride.<get-keyboardHeightOverride>|<get-keyboardHeightOverride>(){}[0]
     final var safeAreaOverride // com.gearui.runtime/RuntimeInsetsBridge.safeAreaOverride|{}safeAreaOverride[0]
@@ -8919,6 +8948,7 @@ final val com.gearui.overlay/com_gearui_overlay_OverlayDefaults$stableprop // co
 final val com.gearui.overlay/com_gearui_overlay_OverlayDismissPolicy$stableprop // com.gearui.overlay/com_gearui_overlay_OverlayDismissPolicy$stableprop|#static{}com_gearui_overlay_OverlayDismissPolicy$stableprop[0]
 final val com.gearui.overlay/com_gearui_overlay_OverlayManager$stableprop // com.gearui.overlay/com_gearui_overlay_OverlayManager$stableprop|#static{}com_gearui_overlay_OverlayManager$stableprop[0]
 final val com.gearui.overlay/com_gearui_overlay_OverlayOptions$stableprop // com.gearui.overlay/com_gearui_overlay_OverlayOptions$stableprop|#static{}com_gearui_overlay_OverlayOptions$stableprop[0]
+final val com.gearui.overlay/com_gearui_overlay_WindowOverlays$stableprop // com.gearui.overlay/com_gearui_overlay_WindowOverlays$stableprop|#static{}com_gearui_overlay_WindowOverlays$stableprop[0]
 final val com.gearui.primitives/com_gearui_primitives_TabState$stableprop // com.gearui.primitives/com_gearui_primitives_TabState$stableprop|#static{}com_gearui_primitives_TabState$stableprop[0]
 final val com.gearui.runtime/LocalGearRuntime // com.gearui.runtime/LocalGearRuntime|{}LocalGearRuntime[0]
     final fun <get-LocalGearRuntime>(): androidx.compose.runtime/ProvidableCompositionLocal<com.gearui.runtime/GearRuntime> // com.gearui.runtime/LocalGearRuntime.<get-LocalGearRuntime>|<get-LocalGearRuntime>(){}[0]
@@ -8932,6 +8962,7 @@ final val com.gearui.runtime/com_gearui_runtime_RuntimeEnvironment$stableprop //
 final val com.gearui.runtime/com_gearui_runtime_RuntimeFlags$stableprop // com.gearui.runtime/com_gearui_runtime_RuntimeFlags$stableprop|#static{}com_gearui_runtime_RuntimeFlags$stableprop[0]
 final val com.gearui.runtime/com_gearui_runtime_RuntimeInsetsBridge$stableprop // com.gearui.runtime/com_gearui_runtime_RuntimeInsetsBridge$stableprop|#static{}com_gearui_runtime_RuntimeInsetsBridge$stableprop[0]
 final val com.gearui.runtime/com_gearui_runtime_SafeArea$stableprop // com.gearui.runtime/com_gearui_runtime_SafeArea$stableprop|#static{}com_gearui_runtime_SafeArea$stableprop[0]
+final val com.gearui.runtime/com_gearui_runtime_WindowInsetsState$stableprop // com.gearui.runtime/com_gearui_runtime_WindowInsetsState$stableprop|#static{}com_gearui_runtime_WindowInsetsState$stableprop[0]
 final val com.gearui.system/LocalStatusBarController // com.gearui.system/LocalStatusBarController|{}LocalStatusBarController[0]
     final fun <get-LocalStatusBarController>(): androidx.compose.runtime/ProvidableCompositionLocal<com.gearui.system/StatusBarController> // com.gearui.system/LocalStatusBarController.<get-LocalStatusBarController>|<get-LocalStatusBarController>(){}[0]
 final val com.gearui.system/com_gearui_system_Haptics$stableprop // com.gearui.system/com_gearui_system_Haptics$stableprop|#static{}com_gearui_system_Haptics$stableprop[0]
@@ -9452,6 +9483,7 @@ final fun com.gearui.overlay/com_gearui_overlay_OverlayDefaults$stableprop_gette
 final fun com.gearui.overlay/com_gearui_overlay_OverlayDismissPolicy$stableprop_getter(): kotlin/Int // com.gearui.overlay/com_gearui_overlay_OverlayDismissPolicy$stableprop_getter|com_gearui_overlay_OverlayDismissPolicy$stableprop_getter(){}[0]
 final fun com.gearui.overlay/com_gearui_overlay_OverlayManager$stableprop_getter(): kotlin/Int // com.gearui.overlay/com_gearui_overlay_OverlayManager$stableprop_getter|com_gearui_overlay_OverlayManager$stableprop_getter(){}[0]
 final fun com.gearui.overlay/com_gearui_overlay_OverlayOptions$stableprop_getter(): kotlin/Int // com.gearui.overlay/com_gearui_overlay_OverlayOptions$stableprop_getter|com_gearui_overlay_OverlayOptions$stableprop_getter(){}[0]
+final fun com.gearui.overlay/com_gearui_overlay_WindowOverlays$stableprop_getter(): kotlin/Int // com.gearui.overlay/com_gearui_overlay_WindowOverlays$stableprop_getter|com_gearui_overlay_WindowOverlays$stableprop_getter(){}[0]
 final fun com.gearui.overlay/isEditorBlockedByModal(androidx.compose.runtime/Composer?, kotlin/Int): kotlin/Boolean // com.gearui.overlay/isEditorBlockedByModal|isEditorBlockedByModal(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.gearui.overlay/rememberOverlay(androidx.compose.runtime/Composer?, kotlin/Int): com.gearui.overlay/OverlayController // com.gearui.overlay/rememberOverlay|rememberOverlay(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.gearui.primitives.composite/Card(com.tencent.kuikly.compose.ui/Modifier?, com.tencent.kuikly.compose.ui.graphics/Color?, com.tencent.kuikly.compose.ui.graphics/Color?, kotlin/Float, com.tencent.kuikly.compose.foundation.layout/PaddingValues?, kotlin/Boolean, kotlin/Function0<kotlin/Unit>?, com.gearui.foundation.interaction/MutableInteractionSource?, kotlin/Function3<com.tencent.kuikly.compose.foundation.layout/ColumnScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.gearui.primitives.composite/Card|Card(com.tencent.kuikly.compose.ui.Modifier?;com.tencent.kuikly.compose.ui.graphics.Color?;com.tencent.kuikly.compose.ui.graphics.Color?;kotlin.Float;com.tencent.kuikly.compose.foundation.layout.PaddingValues?;kotlin.Boolean;kotlin.Function0<kotlin.Unit>?;com.gearui.foundation.interaction.MutableInteractionSource?;kotlin.Function3<com.tencent.kuikly.compose.foundation.layout.ColumnScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
@@ -9473,6 +9505,7 @@ final fun com.gearui.primitives/TabRow(com.gearui.primitives/TabState, com.tence
 final fun com.gearui.primitives/VerticalSpacer(com.tencent.kuikly.compose.ui.unit/Dp, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.gearui.primitives/VerticalSpacer|VerticalSpacer(com.tencent.kuikly.compose.ui.unit.Dp;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.gearui.primitives/com_gearui_primitives_TabState$stableprop_getter(): kotlin/Int // com.gearui.primitives/com_gearui_primitives_TabState$stableprop_getter|com_gearui_primitives_TabState$stableprop_getter(){}[0]
 final fun com.gearui.primitives/rememberTabState(kotlin/Int, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): com.gearui.primitives/TabState // com.gearui.primitives/rememberTabState|rememberTabState(kotlin.Int;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.gearui.runtime/GearWindow(com.gearui.runtime/WindowInsetsState, com.tencent.kuikly.compose.ui/Modifier?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.gearui.runtime/GearWindow|GearWindow(com.gearui.runtime.WindowInsetsState;com.tencent.kuikly.compose.ui.Modifier?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.gearui.runtime/GearWindow(com.tencent.kuikly.compose.ui/Modifier?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.gearui.runtime/GearWindow|GearWindow(com.tencent.kuikly.compose.ui.Modifier?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.gearui.runtime/ProvideRuntimeEnvironment(com.gearui.runtime/RuntimeFlags?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.gearui.runtime/ProvideRuntimeEnvironment|ProvideRuntimeEnvironment(com.gearui.runtime.RuntimeFlags?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.gearui.runtime/com_gearui_runtime_GearRuntime$stableprop_getter(): kotlin/Int // com.gearui.runtime/com_gearui_runtime_GearRuntime$stableprop_getter|com_gearui_runtime_GearRuntime$stableprop_getter(){}[0]
@@ -9481,6 +9514,7 @@ final fun com.gearui.runtime/com_gearui_runtime_RuntimeEnvironment$stableprop_ge
 final fun com.gearui.runtime/com_gearui_runtime_RuntimeFlags$stableprop_getter(): kotlin/Int // com.gearui.runtime/com_gearui_runtime_RuntimeFlags$stableprop_getter|com_gearui_runtime_RuntimeFlags$stableprop_getter(){}[0]
 final fun com.gearui.runtime/com_gearui_runtime_RuntimeInsetsBridge$stableprop_getter(): kotlin/Int // com.gearui.runtime/com_gearui_runtime_RuntimeInsetsBridge$stableprop_getter|com_gearui_runtime_RuntimeInsetsBridge$stableprop_getter(){}[0]
 final fun com.gearui.runtime/com_gearui_runtime_SafeArea$stableprop_getter(): kotlin/Int // com.gearui.runtime/com_gearui_runtime_SafeArea$stableprop_getter|com_gearui_runtime_SafeArea$stableprop_getter(){}[0]
+final fun com.gearui.runtime/com_gearui_runtime_WindowInsetsState$stableprop_getter(): kotlin/Int // com.gearui.runtime/com_gearui_runtime_WindowInsetsState$stableprop_getter|com_gearui_runtime_WindowInsetsState$stableprop_getter(){}[0]
 final fun com.gearui.system/com_gearui_system_Haptics$stableprop_getter(): kotlin/Int // com.gearui.system/com_gearui_system_Haptics$stableprop_getter|com_gearui_system_Haptics$stableprop_getter(){}[0]
 final fun com.gearui.system/com_gearui_system_NoOpStatusBarController$stableprop_getter(): kotlin/Int // com.gearui.system/com_gearui_system_NoOpStatusBarController$stableprop_getter|com_gearui_system_NoOpStatusBarController$stableprop_getter(){}[0]
 final fun com.gearui.theme/ProvideSystemDarkMode(kotlin/Boolean, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int) // com.gearui.theme/ProvideSystemDarkMode|ProvideSystemDarkMode(kotlin.Boolean;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]

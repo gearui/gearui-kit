@@ -161,7 +161,7 @@ fun ProvideRuntimeEnvironment(
         right = safeInsets.right.dp
     )
     // The host override (an inset re-measured on certain Android devices, for instance) is merged into raw first.
-    val rawSafeArea = RuntimeInsetsBridge.mergeWith(baseSafeArea)
+    val rawSafeArea = LocalWindowInsets.current.mergeWith(baseSafeArea)
     // iOS statusBarHeight still has a device-level fallback while keyWindow is unavailable, which at least keeps the
     // first frame clear of the status bar; the host replaces it once it reports the real safeAreaInsets.
     val isPortrait = configuration.pageViewHeight >= configuration.pageViewWidth
@@ -171,7 +171,7 @@ fun ProvideRuntimeEnvironment(
         0.dp
     }
     val stabilizer = remember { SafeAreaStabilizer() }
-    val keyboardHeight = RuntimeInsetsBridge.keyboardHeightOverride
+    val keyboardHeight = LocalWindowInsets.current.keyboardHeightOverride
     val stableSafeArea = stabilizer.stabilize(
         raw = rawSafeArea,
         isPortrait = isPortrait,

@@ -16,7 +16,7 @@ import com.tencent.kuikly.compose.foundation.background
 import com.tencent.kuikly.compose.foundation.interaction.MutableInteractionSource
 import com.gearui.foundation.list.CellDefaults
 import com.gearui.primitives.Divider
-import com.gearui.overlay.OverlayManager
+import com.gearui.overlay.LocalWindowOverlays
 
 /**
  * ListScope — the DSL of [List].
@@ -181,8 +181,9 @@ fun List(
 ) {
     val pressedRow = remember { mutableStateOf(NO_ROW) }
 
-    LaunchedEffect(state) {
-        OverlayManager.observeScroll { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }
+    val overlays = LocalWindowOverlays.current
+    LaunchedEffect(state, overlays) {
+        overlays.observeScroll { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }
     }
 
     LazyColumn(

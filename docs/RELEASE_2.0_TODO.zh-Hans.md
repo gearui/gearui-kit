@@ -27,7 +27,7 @@
 - [x] Android 好友单聊返回测试 AdaptiveChatTest 通过。系统返回、提交侧滑与程序返回各先关闭本路由资料，第二次允许离开，保留另一路由与搜索锚点。
 - [x] Android 模拟器使用 privchat-app `f9f29407`、privchat-ui `f7a042f` 和合成单聊数据。按 App 的 `scripts/verification/adaptive-chat.md` 复跑 390 → 800 → 1100 → 800 → 390 三轮。详情宽度 390 / 480 / 460 / 480 / 390，列表与资料各 320。仅一次挂载和一次加载。上翻后首项索引 26、偏移 1px 保持不变。覆盖期间硬件注入未改写草稿。此项只验收等高消息容器切换。
 - [x] 回归通过。Kit Android Debug / Release 各 415、JS 浏览器与 iOS 模拟器各 414，apiCheck、lintDebug、23 项脚本检查通过。App DevDebug 常规包构建通过，Android Debug / Release 下共享层各 829、UI 各 296。未在其他平台运行 PrivChat 三栏页面。
-- [ ] Android 资料覆盖时通过 adb 注入按键后系统 IME 仍可能弹出。核对窗口输入连接与键盘收起时序，验收时同时检查系统可见性、编辑值和锚点。
+- [x] Android 资料覆盖期间的 IME 回归。privchat-app `7557e22b` 的 `scripts/verification/android-window-ime.sh` 在 Android 16 模拟器通过。首次显示 → 注入 zzz 后隐藏 → 关闭资料后隐藏 → 再点显示。草稿匹配，阅读索引 26、偏移 22px 保持不变。
 - [ ] 扩展到群资料、非好友资料、不同消息高度和图片异步加载。验证输入法组合文本、选区、焦点恢复与重建。窗口移屏、平台分屏、铰链和跨窗口审批仍按后续门禁验收。
 
 ### D1 · A1 契约评审后进入 A3
@@ -63,7 +63,10 @@
 
 ### B1 · 多宿主运行时
 
-- [ ] 通过 CompositionLocal 注入按窗口隔离的 GearRuntime，逐步迁移 OverlayManager、RuntimeInsetsBridge、ListScroll、LastActivated。双宿主交错挂载和销毁，验证事件、键盘与焦点归属。
+- [x] 框架窗口作用域。OverlayManager 事件、RuntimeInsetsBridge 边距、ListScroll 与 LastActivated 改为按所在窗口或其浮层宿主持有。[WindowIsolationTest](../gearui-kit/src/commonTest/kotlin/com/gearui/WindowIsolationTest.kt) 四项通过，覆盖返回、外部点击、滚动、导航、旧宿主解绑、边距清理与焦点目标单次领取。
+- [x] Android 双宿主。privchat-app `7557e22b` 的 android-windows.patch 同时挂载两套窗口，注入不同边距与键盘高度，卸载左侧后过期返回不影响右侧。主显示器和 1200×800 虚拟显示器各一个 Activity，同进程两个任务均为 Resumed，均输出 WindowCheck PASS。
+- [x] 本轮回归。Kit Android Debug / Release 各 419，Web 和 iOS 模拟器各 418，API、Lint 和 23 个 CI 脚本通过。PrivChat 共享层 Debug / Release 各 830，UI 各 296，常规 DevDebug APK 构建成功。
+- [ ] 跨系统宿主验收。补充两个原生窗口的真实输入焦点交接、iOS 多场景与 OHOS 独立边距来源、不同 DPI 迁移、读屏实听。双根合成 IME 高度和焦点单测不代替设备验收。
 - [ ] 统一导航、手势、浮层、键盘、焦点和生命周期的决策顺序。验证父子浮层、横滑删除与返回冲突、旋转、分屏、后台恢复和强制登出。
 - [ ] 明确返回、外部点击、滚动、超时和锚点卸载的事件目标，为取消、拦截和焦点恢复提供可追踪原因。
 

@@ -6509,6 +6509,15 @@ public final class com/gearui/overlay/OverlayTransition : java/lang/Enum {
 	public static fun values ()[Lcom/gearui/overlay/OverlayTransition;
 }
 
+public final class com/gearui/overlay/WindowOverlays {
+	public static final field $stable I
+	public final fun hasOverlay ()Z
+	public final fun notifyBackPress ()V
+	public final fun notifyOutsideClick ()V
+	public final fun notifyRouteChange ()V
+	public final fun notifyScroll ()V
+}
+
 public final class com/gearui/primitives/BadgeBorder : java/lang/Enum {
 	public static final field Large Lcom/gearui/primitives/BadgeBorder;
 	public static final field Small Lcom/gearui/primitives/BadgeBorder;
@@ -6607,11 +6616,14 @@ public final class com/gearui/primitives/composite/ListItemKt {
 public final class com/gearui/runtime/GearRuntime {
 	public static final field $stable I
 	public final fun getHeight-UdJoRJA ()F
+	public final fun getInsets ()Lcom/gearui/runtime/WindowInsetsState;
+	public final fun getOverlays ()Lcom/gearui/overlay/WindowOverlays;
 	public final fun getScope ()Lkotlinx/coroutines/CoroutineScope;
 	public final fun getWidth-UdJoRJA ()F
 }
 
 public final class com/gearui/runtime/GearRuntimeKt {
+	public static final fun GearWindow (Lcom/gearui/runtime/WindowInsetsState;Lcom/tencent/kuikly/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun GearWindow (Lcom/tencent/kuikly/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun getLocalGearRuntime ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
@@ -6684,6 +6696,7 @@ public final class com/gearui/runtime/RuntimeInsetsBridge {
 	public static final field INSTANCE Lcom/gearui/runtime/RuntimeInsetsBridge;
 	public final fun clear ()V
 	public final fun getKeyboardHeightOverride-UdJoRJA ()F
+	public final fun getLegacy ()Lcom/gearui/runtime/WindowInsetsState;
 	public final fun getSafeAreaOverride ()Lcom/gearui/runtime/SafeArea;
 	public final fun mergeWith (Lcom/gearui/runtime/SafeArea;)Lcom/gearui/runtime/SafeArea;
 	public final fun updateKeyboardHeight-fIIWN6E (F)V
@@ -6708,6 +6721,17 @@ public final class com/gearui/runtime/SafeArea {
 	public final fun getTop-UdJoRJA ()F
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/gearui/runtime/WindowInsetsState {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun clear ()V
+	public final fun getKeyboardHeightOverride-UdJoRJA ()F
+	public final fun getSafeAreaOverride ()Lcom/gearui/runtime/SafeArea;
+	public final fun mergeWith (Lcom/gearui/runtime/SafeArea;)Lcom/gearui/runtime/SafeArea;
+	public final fun updateKeyboardHeight-fIIWN6E (F)V
+	public final fun updateSafeArea-KlVn7e8 (FFFF)V
 }
 
 public final class com/gearui/system/AndroidHapticFeedback : com/gearui/system/HapticFeedback {

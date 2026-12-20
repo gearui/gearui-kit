@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import com.gearui.foundation.a11y.AccessibilityLayer
 import com.gearui.foundation.a11y.AccessibilityLayerBox
 import com.gearui.foundation.interaction.consumeNativeTouches
+import com.gearui.foundation.interaction.LocalLastActivated
 import com.tencent.kuikly.compose.ui.graphics.graphicsLayer
 import com.gearui.foundation.motion.FeedbackDefaults
 import com.tencent.kuikly.compose.ui.unit.dp
@@ -106,12 +107,10 @@ fun OverlayHost(
     controller: OverlayController,
     content: @Composable () -> Unit
 ) {
-    // Bind the OverlayManager
-    DisposableEffect(controller) {
-        OverlayManager.bind(controller)
-        onDispose {
-            OverlayManager.unbind()
-        }
+    val events = LocalWindowOverlays.current
+    DisposableEffect(events, controller) {
+        events.bind(controller)
+        onDispose { events.unbind(controller) }
     }
 
     // 🔴 The keyboard is drawn by the system, above the app — so any overlay
@@ -227,6 +226,7 @@ fun OverlayHost(
                 )
         ) {
             CompositionLocalProvider(
+                LocalLastActivated provides controller.activation,
                 LocalInputBlockedByOverlay provides blocksContentBelow,
                 LocalEditorBlockedByModal provides editorBlocked,
                 LocalOverlayViewportSize provides hostSize,
@@ -239,7 +239,7 @@ fun OverlayHost(
         // Scroll dismissal is triggered by components such as GearLazyColumn via OverlayManager.notifyScroll().
         // Overlay content needs the viewport too (a dialog sizes itself against it),
         // not only the page content above.
-        CompositionLocalProvider(LocalOverlayViewportSize provides hostSize) {
+        CompositionLocalProvider(LocalLastActivated provides controller.activation, LocalOverlayViewportSize provides hostSize) {
         controller.items.forEach { item ->
             // Keyed by id: when an item ahead of it is removed, this one keeps its own
             // state instead of taking over the removed one's slot. Without the key it took

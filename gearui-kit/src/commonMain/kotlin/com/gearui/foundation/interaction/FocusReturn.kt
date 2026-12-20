@@ -19,35 +19,48 @@ import com.tencent.kuikly.core.base.DeclarativeBaseView
  * `accessibilityFocus()` (VoiceOver: screen-changed on the view; TalkBack: accessibility
  * focus). Without a screen reader running this posts an event nobody reads.
  */
-internal class ActivationTracker {
+internal class ActivationTracker(private val recent: LastActivated<DeclarativeBaseView<*, *>>) {
     var view: DeclarativeBaseView<*, *>? = null
 
     fun mark() {
-        LastActivated.view = view
-        LastActivated.at = currentEpochMillis()
+        view?.let(recent::mark)
     }
 }
 
-internal object LastActivated {
-    var view: DeclarativeBaseView<*, *>? = null
-    var at: Long = 0L
+internal class LastActivated<T : Any>(private val clock: () -> Long = ::currentEpochMillis) {
+    private var target: T? = null
+    private var at = 0L
 
-    /** The control tapped in the last second, taken so a later overlay does not reuse it. */
-    fun takeRecent(): DeclarativeBaseView<*, *>? {
-        val v = view
-        view = null
-        return v?.takeIf { currentEpochMillis() - at < 1_000L }
+    fun mark(view: T) {
+        target = view
+        at = clock()
+    }
+
+    fun clear() { target = null }
+
+    fun forget(view: T?) {
+        if (target === view) target = null
+    }
+
+    fun takeRecent(): T? {
+        val current = target ?: return null
+        target = null
+        return current.takeIf { clock() - at in 0L until 1_000L }
     }
 }
+
+internal val LocalLastActivated =
+    androidx.compose.runtime.staticCompositionLocalOf<LastActivated<DeclarativeBaseView<*, *>>?> { null }
 
 @Composable
 internal fun rememberActivationTracker(): ActivationTracker {
-    val tracker = remember { ActivationTracker() }
+    val recent = LocalLastActivated.current ?: remember { LastActivated<DeclarativeBaseView<*, *>>() }
+    val tracker = remember(recent) { ActivationTracker(recent) }
     // Leaving the composition (a popped page) drops the view, here and as the last tap,
     // so neither keeps a page's native tree alive.
     DisposableEffect(tracker) {
         onDispose {
-            if (LastActivated.view === tracker.view) LastActivated.view = null
+            recent.forget(tracker.view)
             tracker.view = null
         }
     }

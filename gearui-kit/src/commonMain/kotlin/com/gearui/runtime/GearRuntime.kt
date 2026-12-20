@@ -1,6 +1,8 @@
 package com.gearui.runtime
 
 import androidx.compose.runtime.*
+import com.gearui.overlay.LocalWindowOverlays
+import com.gearui.overlay.WindowOverlays
 import com.gearui.foundation.primitives.ListScroll
 import com.gearui.foundation.primitives.LocalListScroll
 import com.tencent.kuikly.compose.foundation.layout.Box
@@ -14,7 +16,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.isActive
 
 /** One identity and cancellation scope per mounted window. Access on its UI thread. */
-class GearRuntime internal constructor(val scope: CoroutineScope) {
+class GearRuntime internal constructor(val scope: CoroutineScope, val insets: WindowInsetsState = WindowInsetsState()) {
+    val overlays = WindowOverlays()
     internal val listScroll = ListScroll()
     var width: Dp by mutableStateOf(0.dp)
         private set
@@ -35,10 +38,29 @@ val LocalGearRuntime = staticCompositionLocalOf<GearRuntime> {
 /** Key the host by window identity if a composition can be reused for another window. */
 @Composable
 fun GearWindow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    GearWindow(remember { WindowInsetsState() }, modifier, content)
+}
+
+/** Pass the same per-window instance to the native insets listener. */
+@Composable
+fun GearWindow(insets: WindowInsetsState, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    key(insets) { WindowContent(insets, modifier, content) }
+}
+
+@Composable
+private fun WindowContent(insets: WindowInsetsState, modifier: Modifier, content: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
-    val runtime = remember(scope) { GearRuntime(scope) }
+    val runtime = remember(scope) { GearRuntime(scope, insets) }
     val density = LocalDensity.current
-    CompositionLocalProvider(LocalGearRuntime provides runtime, LocalListScroll provides runtime.listScroll) {
+    DisposableEffect(runtime) {
+        onDispose { runtime.overlays.clear() }
+    }
+    CompositionLocalProvider(
+        LocalWindowInsets provides insets,
+        LocalWindowOverlays provides runtime.overlays,
+        LocalGearRuntime provides runtime,
+        LocalListScroll provides runtime.listScroll,
+    ) {
         Box(modifier.fillMaxSize().onSizeChanged {
             with(density) { runtime.resize(it.width.toDp(), it.height.toDp()) }
         }) { content() }

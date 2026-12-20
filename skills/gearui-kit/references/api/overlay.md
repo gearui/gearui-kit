@@ -75,6 +75,14 @@ val LocalOverlayController = staticCompositionLocalOf<OverlayController> {
 // Static methods that let outside components (ScrollView and friends) notify the Overlay system.
 // Events originate in component code and are consumed by the Overlay Runtime.
 object OverlayManager
+    // members: fun notifyScroll() = legacy.notifyScroll()
+    //   fun notifyOutsideClick() = legacy.notifyOutsideClick()
+    //   fun notifyBackPress() = legacy.notifyBackPress()
+    //   fun notifyRouteChange() = legacy.notifyRouteChange()
+    //   fun hasOverlay(): Boolean = legacy.hasOverlay()
+
+// Event target of one GearWindow. A disposed host cannot detach its replacement.
+class WindowOverlays internal constructor()
     // members: fun notifyScroll()
     //   fun notifyOutsideClick()
     //   fun notifyBackPress()

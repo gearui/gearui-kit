@@ -59,6 +59,21 @@ internal object ListScroll {
     fun started() { count++ }
 }
 
+// Pointer input reads the origin directly. Only keyboard avoidance observes the
+// bottom edge. Kuikly can report the same list bounds on every scroll callback.
+internal class ListGeometry {
+    var origin = Offset.Zero
+        private set
+    private var bottom = 0f
+
+    fun update(left: Float, top: Float, newBottom: Float): Boolean {
+        if (origin.x != left || origin.y != top) origin = Offset(left, top)
+        if (bottom == newBottom) return false
+        bottom = newBottom
+        return true
+    }
+}
+
 @Composable
 fun GearLazyColumn(
     modifier: Modifier = Modifier,
@@ -119,22 +134,23 @@ fun GearLazyColumn(
     // Adding boundsInRoot cancels that shift. isScrollInProgress is unsuitable:
     // programmatic scrolling also sets it and would dismiss the keyboard just
     // after an input gains focus.
-    var listOriginInRoot by remember { mutableStateOf(Offset.Zero) }
+    val geometry = remember { ListGeometry() }
 
     CompositionLocalProvider(LocalKeyboardAvoider provides avoider) {
     LazyColumn(
         modifier = modifier
             .onGloballyPositioned {
                 val bounds = it.boundsInRoot()
-                listOriginInRoot = bounds.topLeft
-                listBottomInRoot = bounds.bottom
+                if (geometry.update(bounds.left, bounds.top, bounds.bottom)) {
+                    listBottomInRoot = bounds.bottom
+                }
             }
             .pointerInput(Unit) {
                 val dragThreshold = 10f
 
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    val startRoot = listOriginInRoot + down.position
+                    val startRoot = geometry.origin + down.position
                     var notified = false
 
                     while (true) {
@@ -142,7 +158,7 @@ fun GearLazyColumn(
                         val change = event.changes.firstOrNull() ?: break
                         if (!change.pressed) break
 
-                        val moved = (listOriginInRoot + change.position) - startRoot
+                        val moved = (geometry.origin + change.position) - startRoot
                         if (!notified && moved.getDistance() > dragThreshold) {
                             OverlayManager.notifyScroll()
                             focusManager.clearFocus()

@@ -5,6 +5,10 @@
 Main is `1.1.0-beta1` (not published; consumed from source). The latest release on Maven
 Central is 1.0.0.
 
+- **1.1 feature freeze** — Runtime scope frozen at `da2909b`. See the
+  [automated checks](docs/QUALITY_STATUS.zh-Hans.md#freeze-11). Signed device
+  testing, physical performance runs and screen reader verification remain open.
+
 - **Android** — the sample host now reuses nine-slice bitmaps for static
   default surface shadows. Other hosts can [opt in](./README.md#optional-android-shadow-cache).
   [Eight emulator runs](./docs/RELEASE_1.1_R4_SHADOW.json) showed lower application

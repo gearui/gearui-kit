@@ -1,5 +1,20 @@
 # GearUI 质量状态与发布进展
 
+<a id="freeze-11"></a>
+## 1.1 功能冻结复验 · 2026-12-21
+
+代码基线 GearUI `da2909b`、PrivChat App `cc7a602`、UI `0a704cb`、SDK Kotlin `2f86d44`。本轮复跑 GearUI，未重跑三个下游仓库。
+
+| 范围 | 结果和复跑入口 |
+| --- | --- |
+| Android | Debug、Release 各 413 项，均无失败或跳过。运行 `./gradlew :gearui-kit:testDebugUnitTest --rerun :gearui-kit:testReleaseUnitTest --rerun :gearui-kit:apiCheck :gearui-kit:lintDebug` |
+| iOS | `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer bash scripts/ios_native_tests.sh`，真实 Pods 宿主，arm64 模拟器 412 项通过 |
+| Web | Chrome Headless，`:gearui-kit:jsBrowserTest --rerun` 412 项通过。`:sample:jsBrowserProductionWebpack` 与 `:sample:jsApp:jsBrowserDevelopmentExecutableDistribution` 分别通过。两种模式共享输出目录，同次请求触发 Gradle 依赖校验，须分次运行。离线环境使用系统 Node，在 Gradle init 脚本中设置 `gradle.projectsEvaluated { rootProject.kotlinNodeJsSpec.download.set(false) }` 并传入 `-Pkotlin.js.yarn=false` 和环境变量 `CHROME_BIN` |
+| OpenHarmony | `bash scripts/openharmony_sample.sh --offline --max-workers=3`，SDK 26.0.0.38，生成 entry-default-unsigned.hap，未签名、未安装。编译仍有原生代码告警 |
+| 脚本 | `python3 -B -m unittest discover -s scripts/tests` 170 项通过，ci 与 guardrails 工作流中的 23 个 check 脚本通过 |
+
+R3 需补签名设备安装与交互。R4 需补同机 Release 性能、TalkBack 与 VoiceOver 实听。记录候选 SHA、制品摘要、设备系统、刷新率、读屏版本、轨迹与判定后再评估 R5。未发布 1.1。
+
 [English](./QUALITY_STATUS.md) | [简体中文](./QUALITY_STATUS.zh-Hans.md)
 
 发布计划：[1.1 稳定性专项](./RELEASE_1.1_TODO.zh-Hans.md) → [2.0 统一迭代](./RELEASE_2.0_TODO.zh-Hans.md)。

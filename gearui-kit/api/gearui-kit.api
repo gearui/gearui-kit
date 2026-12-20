@@ -6314,6 +6314,7 @@ public final class com/gearui/navigation/NavigatorKt {
 	public static final fun Navigator (Lcom/gearui/navigation/NavRoute;Lcom/tencent/kuikly/compose/ui/Modifier;ZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
 	public static final fun Navigator (Lcom/gearui/navigation/NavigatorController;Lcom/tencent/kuikly/compose/ui/Modifier;ZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
 	public static final fun rememberNavigatorController (Lcom/gearui/navigation/NavRoute;Landroidx/compose/runtime/Composer;I)Lcom/gearui/navigation/NavigatorController;
+	public static final fun snapshotRoutes (Lcom/gearui/navigation/NavigatorController;)Ljava/util/List;
 }
 
 public final class com/gearui/navigation/PopDecision : java/lang/Enum {

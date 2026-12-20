@@ -517,6 +517,8 @@ internal class NavigatorState<R : NavRoute>(
      * are what a refactor breaks quietly — and both of these are otherwise
      * private.
      */
+    internal fun snapshotRoutes(): List<R> = _entries.map { it.route }
+
     internal val entriesForTest: List<NavEntry<R>> get() = _entries
 
     internal fun attachForTest(onEntryRemoved: (NavEntry<R>) -> Unit) {
@@ -1046,3 +1048,10 @@ private class EntryScopeImpl<R : NavRoute>(
  * Generates the internal unique key. Callers pushing the same route repeatedly may pass their own stable key; otherwise `route#counter` is used.
  */
 private fun generateKey(route: String, counter: Int): String = "$route#$counter"
+
+/**
+ * Routes from root to top, excluding transient overlay state. The list is detached
+ * from the controller. Hosts must project route objects to safe values before saving.
+ */
+fun <R : NavRoute> NavigatorController<R>.snapshotRoutes(): List<R> =
+    (this as NavigatorState<R>).snapshotRoutes()

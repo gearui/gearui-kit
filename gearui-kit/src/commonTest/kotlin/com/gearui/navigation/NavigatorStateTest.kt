@@ -63,6 +63,15 @@ private fun NavigatorState<TestRoute>.retainedOf(key: String) = retainedOf(key, 
 private fun state() = NavigatorState<TestRoute>(TestRoute.Home)
 
 class NavigatorStateTest {
+    @Test fun snapshotIsDetachedAndOrdered() {
+        val controller: NavigatorController<TestRoute> = state()
+        controller.push(TestRoute.Detail)
+        val snapshot = controller.snapshotRoutes()
+        controller.resetTo(TestRoute.Home)
+        assertEquals(listOf<TestRoute>(TestRoute.Home, TestRoute.Detail), snapshot)
+        assertEquals(listOf<TestRoute>(TestRoute.Home), controller.snapshotRoutes())
+    }
+
 
     @Test
     fun startsAtTheInitialRouteAndCannotPop() {

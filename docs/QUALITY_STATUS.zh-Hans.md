@@ -42,6 +42,25 @@ Maven Central。发布时仍开放的门禁项见 CHANGELOG 与 RELEASE_1.0_TODO
 - Android 16 模拟器的 dependencyInsight 命中 `com.gearui:gearui-kit-android:1.1.0-local.2`，KSP 和 APK 构建成功。安装后冷启动到登录页，未使用账号。
 - iPhone 17 模拟器（iOS 27.2）完成 Pod 安装，KuiklyUI 2.33.1 无障碍补丁 6 项测试共 31 个断言通过。分别执行 `:pulsekit:syncFramework`（`-Pnetonstream.local=false`）与 `:privchat:syncFramework`，目标为 iphonesimulator / arm64 / Debug。用已生成的两个框架构建 PrivChat，Xcode 成功，安装后启动并确认进程保持运行。未覆盖真机地图或登录后的业务流程。
 
+### R4 · 2026-12-21 Android 输入、调度与列表定位
+
+**设置页回放。** 用 [dispatch SQL](../scripts/perf/android_dispatch.sql) 重新分析下节独立入口 b5–b8、c5–c8。以主线程 doFrame 的 vsync ID 匹配提交帧，检查相邻提交之间的所有回调。每个回调统计上次回调开始至本次开始之间的触摸投递次数和 HRContextQueueH 的 CPU 时间，统计本次回调内的 traversal。线程 CPU 不能代表状态更新次数。旧 trace 没有 Compose 探针，相关零值不可据此解释为没有重组。
+
+原版与缓存各 675 帧，手势内未匹配到提交的中间回调分别有 23 和 22 次。超过 33.33 ms 的间隔分别有 16 和 21 个，其中 3 和 8 个包含收到输入后没有 traversal 的中间回调。两组都只有 2 个长间隔紧跟至少 4 ms 的缓冲区阻塞。缓存组 8 个中有 6 个集中在 c7，后续提交帧的 flush 为 9.8–25.2 ms。未发现单次 doFrame 多次 traversal。输入可能已到边界或被合并，不能把每个没有 traversal 的回调判为掉帧，也不能据此更改 Kuikly 调度。
+
+**下游列表。** privchat-app `a6ad5d58` 的 `scripts/verification/README-android-shadow.md` 给出临时补丁与复跑步骤。privchat-ui `5cea149` 的 ChannelItem 和 MessageRow 各使用 200 行固定 DTO，模拟器为 Android 16、1080 × 1700、420 dpi。不可调试 localDebug、关闭阴影缓存。两次对照交换版本与场景顺序，每轮 4 次往返。仅测试行组件和 GearLazyColumn，不含完整页面、网络、分页和已读业务。构建成功，lintVital 仍报告 Kotlin 2.4 与分析器 2.2 元数据不匹配。
+
+**优化。** `0dd3176` 将列表原点保存在拖动处理器与布局共享的普通字段，底边变化才写键盘避让状态。连续相同位置原先会调用状态 setter，Compose 已能过滤等值更新，不能将省去的 setter 调用等同于省去重组。SideEffect 仅统计提交，不能识别取消的组合。位置探针在列表外层使用相同的 boundsInRoot 读数，不统计内部测量次数。
+
+[逐轮与慢帧证据](./RELEASE_1.1_R4_DISPATCH.json)。两轮手势内间隔合并取最近秩，单位 ms。应用 P95 按轮列出。
+
+| 场景 | 第一轮应用 P95 | 第二轮应用 P95 | 手势内 SF 间隔 P95 | 超过 33.33 ms |
+| --- | --- | --- | --- | --- |
+| 会话行 | 19.920 → 9.770 | 9.937 → 10.022 | 19.101 → 18.856 | 3 → 1 |
+| 消息行 | 9.967 → 8.292 | 10.230 → 10.118 | 18.652 → 19.539 | 4 → 3 |
+
+共 2,169 帧，2,413 次位置回调中三项边界均保持不变。外层 ProbeRows 无额外提交，行组件提交 266 次，未发现单个 doFrame 重复 traversal。11 个长间隔中 5 个有行提交，无法判定为无效重组。消息行两轮 SF 间隔 P95 均升高，保留真机复查，不判定流畅度通过。Android 单测 413 项、脚本测试 170 项通过。本轮未复测其他平台。
+
 ### R4 · PrivChat 跨帧反压与显示间隔复核
 
 复用下节 12 条 Android 16 Perfetto 记录，共 2,109 帧。[分组数据](./RELEASE_1.1_R4_PACING.json) 中 b/c 对应独立入口原版/缓存第 5–8 轮，orig/new 对应正常导航原版/缓存第 1–2 轮。各组按轮次排序。没有新增设备采样。

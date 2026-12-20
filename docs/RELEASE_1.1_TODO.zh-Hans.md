@@ -43,6 +43,8 @@
 - [x] R4 PrivChat 设置页图块复用压力。隔离入口连续 10 分钟、470 次往返，记录到 1 次 186,624 B 图块入缓存。第 2–10 分钟 PSS 在 86,856–88,502 KiB 间波动。未覆盖多规格淘汰和 GPU 驻留。
 - [x] R4 PrivChat 同包开关与回退复核。单模拟器 4 对 1,350 帧，应用 P95 有三对升高，SF 间隔合并 P95 从 41.055 升至 45.339 ms。privchat-app `bad3db23` 将启用范围收至可调试构建，已重跑正常导航。真机收益待验。
 - [x] R4 Android 反压与显示间隔诊断。12 条 trace 按触摸序列和上一帧等待重算，独立入口手势内 P95 为 27.147 → 28.122 ms，正常导航 19.894 → 19.913 ms。[分组证据](./RELEASE_1.1_R4_PACING.json)。正式包维持原画布。
+- [x] R4 输入与帧调度关联。复核 8 条设置页 trace，逐帧关联触摸投递、doFrame、上下文线程 CPU、视图遍历和 RenderThread。[逐帧证据](./RELEASE_1.1_R4_DISPATCH.json)。
+- [x] R4 PrivChat 会话行与消息行。固定数据、8 轮模拟器测试，验证 `0dd3176` 过滤不变的列表底边写入。消息行显示间隔 P95 两轮均上升，真机需复查。
 - [ ] R4 真机性能。按相同条件复测基线和候选包，记录启动、主题、滚动与内存。记录 ART 状态，启动超预算时拆分页面创建前后耗时。Android 用 FrameTimeline 复核缓冲区等待与持续滑动 P95。
 - [ ] R4 真机读屏。分别开启 TalkBack 和 VoiceOver，按 S4 实听标题、正文、操作名称和顺序。确认焦点留在弹窗内，取消后回到触发控件，放弃后回到上页，记录系统、读屏版本和实际落点。
 - [x] R3 OHOS 原生构建。Kit、Sample 均编译出 ohosArm64 KLIB，Kotlin/Native 链接生成 libshared.so 和 libshared_api.h。ohpm 5.0.2 实际安装 render 2.32.0。

@@ -51,6 +51,9 @@
 - [x] R4 页面反复重建。模拟器同一进程内 100 次 Activity 销毁、101 次首次定位，静置 30 秒 PSS 为 95,488 KiB。
 - [x] R4 图片列表连续滚动。10 分钟 490 次往返，逐分钟抽查不同 JPEG 色块，静置后 PSS 96,330 KiB。
 - [x] R4 文本消息列表 30 分钟压力测试。UI `5cea149`、Kit `c2d631d` 连续 1,385 次往返，30 次位移抽查通过，静置 PSS 99,783 KiB。本轮 UI 变更单独跑过图片长滚动和交错对照。
+- [x] R1 Android 单测收尾。修复 privchat-ui 的三项失败及 PrivChat 共享模块测试环境。Debug 和 Release 各通过 GearUI 413、UI 296、共享模块 828 项，无跳过。
+- [x] R3 Kotlin 2.4 元数据。App、UI、SDK 对齐 Lint 9.5.3，App 对齐 R8 9.6.3。强制重跑原报错的 Lint 分析，日志检查通过。
+- [x] R4 Android Release 配置回归。PrivChat localRelease APK、AAB 构建与签名校验、模拟器启动和设置页滚动通过。GearUI Sample Release 构建与 Benchmark 启动通过。[记录](./QUALITY_STATUS.zh-Hans.md#android-release-配置回归)。仅开发签名，真机与正式发布保持开放。
 - [ ] R4 真机性能。按相同条件复测基线和候选包，记录启动、主题、滚动与内存。记录 ART 状态，启动超预算时拆分页面创建前后耗时。Android 用 FrameTimeline 复核缓冲区等待与持续滑动 P95。
 - [ ] R4 真机读屏。分别开启 TalkBack 和 VoiceOver，按 S4 实听标题、正文、操作名称和顺序。确认焦点留在弹窗内，取消后回到触发控件，放弃后回到上页，记录系统、读屏版本和实际落点。
 - [x] R3 OHOS 原生构建。Kit、Sample 均编译出 ohosArm64 KLIB，Kotlin/Native 链接生成 libshared.so 和 libshared_api.h。ohpm 5.0.2 实际安装 render 2.32.0。

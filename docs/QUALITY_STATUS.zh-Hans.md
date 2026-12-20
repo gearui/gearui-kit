@@ -42,6 +42,26 @@ Maven Central。发布时仍开放的门禁项见 CHANGELOG 与 RELEASE_1.0_TODO
 - Android 16 模拟器的 dependencyInsight 命中 `com.gearui:gearui-kit-android:1.1.0-local.2`，KSP 和 APK 构建成功。安装后冷启动到登录页，未使用账号。
 - iPhone 17 模拟器（iOS 27.2）完成 Pod 安装，KuiklyUI 2.33.1 无障碍补丁 6 项测试共 31 个断言通过。分别执行 `:pulsekit:syncFramework`（`-Pnetonstream.local=false`）与 `:privchat:syncFramework`，目标为 iphonesimulator / arm64 / Debug。用已生成的两个框架构建 PrivChat，Xcode 成功，安装后启动并确认进程保持运行。未覆盖真机地图或登录后的业务流程。
 
+### Android Release 配置回归
+
+2026-12-21，JDK 17、Android 16 arm64 只读模拟器，Kit `3ac71ec`，privchat-ui `0a704cb`，privchat-sdk-kotlin `2f86d44`，privchat-app `cc7a6023`。本次验证相邻仓库的源码组合构建，未发布制品。
+
+**单测。** 各仓库执行下列任务，JUnit XML 中 Debug 和 Release 每种配置分别通过 Kit 413、UI 296、App 共享模块 828 项，均无失败或跳过。androidApp 自身没有 localRelease 单测源码。UI 的“管理”断言与导航栏短标题一致，JVM 测试仅替代 Trace 的两个分段方法。App 同步默认纠正轮数断言，传入真实表情、贴纸数据目录。贴纸测试通过 FileChannel 同步目录，先确认生产工厂能读到同一索引版本，再损坏索引并验证回退。Android 设备上的目录同步未在 JVM 测试中覆盖。
+
+```bash
+# GearUI
+./gradlew :gearui-kit:testDebugUnitTest :gearui-kit:testReleaseUnitTest :sample:assembleRelease :sample:assembleBenchmark
+# privchat-ui
+./gradlew testDebugUnitTest testReleaseUnitTest
+# privchat-app
+./gradlew :privchat:testDebugUnitTest :privchat:testReleaseUnitTest
+bash scripts/verification/test-android-release-metadata.sh
+```
+
+**构建。** 维持 Kotlin 2.4.21 和 AGP 8.13.2。各独立构建显式设置 Lint 9.5.3，App 的 R8 mapping 确认 9.6.3。重跑 SDK、UI、共享模块 Debug Lint 与 App localRelease Lint，Debug APK、压缩 Release APK 和 AAB 构建成功，未再出现 Kotlin 元数据读写错误。仍有 Lint 版本覆盖选项实验性提示、R8 异步解析回退和部分原生库无法剥离符号等警告。
+
+**制品与运行。** PrivChat localRelease 按本机配置使用调试证书。apksigner 验证 APK v2，jarsigner 验证 AAB，AAB 含混淆映射、原生调试符号和 Baseline Profile。APK SHA-256 为 `e7ae3f56e1fe0a302686bcbc8afb64e091a87e4d947d48042298085370d65070`，AAB 为 `18735cfb8e3e1486bf3378d2a528bf24208f5ca38a288d0526381d1886e1db57`。模拟器安装后无 DEBUGGABLE 标记，单次冷启动 832 ms，正常导航进入设置。1080 × 1700 下并行构建时 167 帧，应用与手势内 SF 间隔 P95 为 48.455 / 42.519 ms。构建结束后两轮各四次往返，191 帧 8.549 / 17.941 ms，187 帧 8.270 / 18.238 ms。仅作冒烟检查，不作为真机验收。Sample Release 未签名，安装运行的是继承其配置的 Benchmark 变体，单次冷启动 565 ms。未测试其他品牌包或正式商店签名。
+
 ### R4 · 2026-12-21 消息行显示节奏与压力测试
 
 **上次回退。** 重算下节首次测试的四条消息列表 trace，每版在手势内按 SF 结束间隔排序，各取 P94 至 P96 附近的 11 个间隔。显示间隔均值 18.646 → 19.482 ms。对每个间隔，SF 结束间隔等于应用完成间隔加上相邻两帧 finish_gap 的差。应用完成间隔 15.587 → 15.787 ms，后者差值 3.059 → 3.696 ms。两组均没有 App Deadline Missed，Buffer Stuffing 从 0 到 3。主要变化出现在应用完成后的时间差，不能据此把因果归给布局或缓冲区反压。这里比较同一批间隔的均值，不能把各自 P95 相加。

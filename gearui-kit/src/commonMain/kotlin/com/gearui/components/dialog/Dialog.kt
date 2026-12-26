@@ -67,16 +67,26 @@ object Dialog {
         maskColor: Color? = null,
         onDismiss: () -> Unit = {},
         content: @Composable () -> Unit
+    ) = Host(visible, dismissOnOutside, maskColor, onDismiss, dismissOnBack = true, content = content)
+
+    @Composable
+    fun Host(
+        visible: Boolean,
+        dismissOnOutside: Boolean = false,
+        maskColor: Color? = null,
+        onDismiss: () -> Unit = {},
+        dismissOnBack: Boolean,
+        content: @Composable () -> Unit
     ) {
-        val colors = Theme.colors
         val controller = LocalOverlayController.current
         val effectiveMaskColor = maskColor ?: OverlayDefaults.scrimColor
         var overlayId by remember { mutableStateOf<Long?>(null) }
         val currentContent = rememberUpdatedState(content)
         val currentDismiss = rememberUpdatedState(onDismiss)
 
-        LaunchedEffect(visible) {
+        LaunchedEffect(visible, dismissOnBack) {
             if (visible) {
+                overlayId?.let { controller.close(it) }
                 overlayId = controller.show(
                     anchorBounds = null,
                     options = OverlayOptions(
@@ -84,7 +94,8 @@ object Dialog {
                         modal = true,
                         maskColor = effectiveMaskColor,
                         dismissPolicy = OverlayDismissPolicy.Modal.copy(
-                            outsideClick = dismissOnOutside
+                            outsideClick = dismissOnOutside,
+                            backPress = dismissOnBack
                         )
                     ),
                     onDismiss = { currentDismiss.value() }

@@ -165,17 +165,35 @@ class OverlayController {
         return top
     }
 
-    /**
-     * Dispatches an event; each Overlay dismisses or not according to its DismissPolicy
-     *
-     * This is the core method of the Overlay Runtime.
-     * All dismissal logic lives here; component code must contain none of it.
-     */
+    internal fun discardSession() {
+        routeGeneration++
+        activation.clear()
+        focusGate.cancel()
+        _items.clear()
+    }
+
+    internal fun dismissFromPointer(id: Long, event: OverlayEvent) {
+        if (pointerTarget(event)?.id == id) dispatchEvent(event)
+    }
+
+    private fun pointerTarget(event: OverlayEvent) = topMatching {
+        it.options.holdsFocus || it.options.dismissPolicy.acceptsPointer(event)
+    }
+
+    private fun OverlayDismissPolicy.acceptsPointer(event: OverlayEvent) =
+        (event == OverlayEvent.Scroll && scroll) || (event == OverlayEvent.OutsideClick && outsideClick)
+
     fun dispatchEvent(event: OverlayEvent) {
         if (event == OverlayEvent.RouteChange) {
             routeGeneration++
             activation.clear()
             focusGate.cancel()
+        }
+        if (event == OverlayEvent.OutsideClick || event == OverlayEvent.Scroll) {
+            if (!focusGate.active) return
+            val top = pointerTarget(event) ?: return
+            if (top.options.dismissPolicy.acceptsPointer(event)) dismiss(top.id)
+            return
         }
         if (event == OverlayEvent.BackPress && !focusGate.active) return
         if (_items.isEmpty()) return
@@ -185,21 +203,24 @@ class OverlayController {
             return
         }
 
-        val itemsToRemove = _items.filter { item ->
-            if (item.exiting.value) return@filter false
-            val policy = item.options.dismissPolicy
-            val shouldRemove = when (event) {
-                OverlayEvent.OutsideClick -> policy.outsideClick
-                OverlayEvent.Scroll -> policy.scroll
-                OverlayEvent.BackPress -> false
-                OverlayEvent.RouteChange -> policy.routeChange
-                OverlayEvent.Timeout -> true // fired by the timer: always dismiss
-                OverlayEvent.AnchorDetached -> policy.anchorDetached
-            }
-            shouldRemove
+        if (event == OverlayEvent.RouteChange) {
+            _items.filter { !it.exiting.value && it.options.dismissPolicy.routeChange }
+                .forEach { dismiss(it.id) }
+        } else {
+            // Legacy callers without an owner must never close unrelated siblings.
+            topMatching { it.acceptsLocalEvent(event) }?.let { dismiss(it.id) }
         }
+    }
 
-        itemsToRemove.forEach { dismiss(it.id) }
+    private fun OverlayItem.acceptsLocalEvent(event: OverlayEvent): Boolean = when (event) {
+        OverlayEvent.Timeout -> options.dismissPolicy.timeoutMillis != null
+        OverlayEvent.AnchorDetached -> options.dismissPolicy.anchorDetached
+        else -> false
+    }
+
+    internal fun dispatchLocalEvent(id: Long, event: OverlayEvent) {
+        val target = _items.firstOrNull { it.id == id } ?: return
+        if (target.acceptsLocalEvent(event)) dismiss(id)
     }
 
     /**
@@ -270,12 +291,67 @@ internal val LocalWindowOverlays = staticCompositionLocalOf { OverlayManager.leg
 
 /** Event target of one GearWindow. A disposed host cannot detach its replacement. */
 class WindowOverlays internal constructor() {
-    private var focused = true
+    internal var focused by mutableStateOf(true)
+        private set
+    internal var gestureEpoch by mutableStateOf(0L)
+        private set
+    private class Row(val owner: Any, private val cancel: () -> Unit) {
+        var closing = false
+            private set
+        fun close() {
+            if (closing) return
+            closing = true
+            cancel()
+        }
+    }
+    private val rows = mutableStateListOf<Row>()
+    internal val hasRow get() = rows.isNotEmpty()
+    internal val hasLayer get() = hosts.any { it.backTarget() != null }
+    internal val allowsPageDrag get() = focused && !hasLayer && !hasRow
+
+    internal fun registerRow(owner: Any, close: () -> Unit) {
+        unregisterRow(owner)
+        rows.add(Row(owner, close))
+    }
+
+    internal fun runRowAction(owner: Any, epoch: Long, action: () -> Unit) {
+        if (!focused || epoch != gestureEpoch) return
+        if (rows.any { it.owner === owner && !it.closing }) action()
+    }
+
+    internal fun unregisterRow(owner: Any) {
+        rows.removeAll { it.owner === owner }
+    }
+
+    internal fun invalidateGestures() {
+        gestureEpoch++
+        val old = rows.toList()
+        rows.clear()
+        old.forEach { it.close() }
+    }
+
+    // Resolve at delivery time, independent of Kuikly BackHandler registration order.
+    internal fun dispatchBack(keyboard: Boolean, hide: () -> Unit, navigate: () -> Unit) {
+        if (!focused) return
+        if (keyboard) return hide()
+        val host = hosts.lastOrNull { it.backTarget() != null }
+        if (host != null) return host.dispatchEvent(OverlayEvent.BackPress)
+        val row = rows.lastOrNull()
+        if (row != null) return row.close()
+        navigate()
+    }
+
+    /** Invalidate the outgoing session without invoking its dismiss callbacks. */
+    fun endSession() {
+        invalidateGestures()
+        hosts.toList().forEach { it.discardSession() }
+    }
 
     /** Only the top host may resume a pending accessibility focus return. */
     fun setWindowFocused(value: Boolean) {
         if (focused == value) return
         focused = value
+        if (!value) invalidateGestures()
         hosts.toList().forEach {
             if (it !== controller) it.focusGate.cancel()
             it.focusGate.update(value)
@@ -321,6 +397,7 @@ class WindowOverlays internal constructor() {
     }
 
     internal fun clear() {
+        invalidateGestures()
         hosts.forEach {
             it.focusGate.dispose()
             it.activation.clear()
@@ -348,13 +425,14 @@ class WindowOverlays internal constructor() {
      * Notifies a back-key event
      */
     fun notifyBackPress() {
-        controller?.dispatchEvent(OverlayEvent.BackPress)
+        dispatchBack(false, hide = {}, navigate = {})
     }
 
     /**
      * Notifies a route change event
      */
     fun notifyRouteChange() {
+        invalidateGestures()
         controller?.dispatchEvent(OverlayEvent.RouteChange)
     }
 

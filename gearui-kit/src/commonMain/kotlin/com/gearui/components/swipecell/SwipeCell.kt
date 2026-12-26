@@ -220,6 +220,23 @@ fun SwipeCell(
     val leftActionsWidth = leftActions.sumOf { it.flex } * actionWidthPx
     val rightActionsWidth = rightActions.sumOf { it.flex } * actionWidthPx
 
+    var dragging by remember(state) { mutableStateOf(false) }
+    val events = com.gearui.overlay.LocalWindowOverlays.current
+    val epoch = events.gestureEpoch
+    var cancelled by remember(state) { mutableStateOf(false) }
+    val exposed = dragging || state.isOpen
+    if (exposed) DisposableEffect(events, state) {
+        events.registerRow(state) {
+            if (!cancelled) {
+                cancelled = true
+                dragging = false
+                scope.launch { state.close() }
+            }
+        }
+        onDispose { events.unregisterRow(state) }
+    } else {
+        SideEffect { cancelled = false }
+    }
     // Register with the group
     DisposableEffect(groupState, state) {
         groupState?.register(state)
@@ -251,7 +268,7 @@ fun SwipeCell(
                             .fillMaxHeight()
                             .weight(action.flex.toFloat()),
                         onClick = {
-                            action.onClick()
+                            events.runRowAction(state, epoch, action.onClick)
                             scope.launch { state.close() }
                         }
                     )
@@ -277,7 +294,7 @@ fun SwipeCell(
                             .fillMaxHeight()
                             .weight(action.flex.toFloat()),
                         onClick = {
-                            action.onClick()
+                            events.runRowAction(state, epoch, action.onClick)
                             scope.launch { state.close() }
                         }
                     )
@@ -287,7 +304,6 @@ fun SwipeCell(
 
         // The list scrolled (from this row or any other): an open row closes, unless it
         // is the one under the finger.
-        var dragging by remember { mutableStateOf(false) }
         val scroll = LocalListScroll.current
         LaunchedEffect(state, scroll) {
             snapshotFlow { scroll.count }.drop(1).collect {
@@ -307,7 +323,8 @@ fun SwipeCell(
                 .background(colors.surface)
                 .then(
                     if (!disabled) {
-                        Modifier.pointerInput(state) {
+                        Modifier.pointerInput(state, epoch, cancelled, events.focused) {
+                            if (cancelled || !events.focused) return@pointerInput
                             detectSidewaysDrag(
                                 // A drag that turns out to be a scroll closes any open row, as
                                 // the platform's lists do, and leaves the scroll to the list.
@@ -322,6 +339,7 @@ fun SwipeCell(
                                 onDragEnd = {
                                     dragging = false
                                     scope.launch {
+                                        if (cancelled || epoch != events.gestureEpoch) return@launch
                                         val currentOffset = state.offsetX.value
                                         val velocity = state.offsetX.velocity
 
@@ -368,6 +386,7 @@ fun SwipeCell(
                                 onDrag = { _, drag ->
                                     val dragAmount = drag.x
                                     scope.launch {
+                                        if (cancelled || epoch != events.gestureEpoch) return@launch
                                         val newOffset = state.offsetX.value + dragAmount
 
                                         // Damping: slow the swipe once it leaves the valid range

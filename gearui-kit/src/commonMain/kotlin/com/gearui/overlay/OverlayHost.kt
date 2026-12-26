@@ -144,22 +144,20 @@ fun OverlayHost(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val keyboardUp = keyboardHeight() > 0.dp
-    val backTarget = controller.backTarget()
-    if (backTarget != null && controller.focusGate.active) {
+    if ((keyboardUp || controller.backTarget() != null || events.hasRow) && controller.focusGate.active) {
         BackHandler {
-            if (keyboardUp) {
+            events.dispatchBack(keyboardUp, hide = {
                 runCatching { focusManager.clearFocus(force = true) }
                 keyboardController?.hide()
-            } else {
-                controller.dispatchEvent(OverlayEvent.BackPress)
-            }
+            }, navigate = {})
         }
     }
 
     val keyboardRequest = controller.items.lastOrNull {
         !it.exiting.value && it.options.dismissKeyboardOnShow && !it.keyboardHandled
     }
-    LaunchedEffect(controller, keyboardRequest?.id) {
+    LaunchedEffect(controller, keyboardRequest?.id, controller.focusGate.active) {
+        if (!controller.focusGate.active) return@LaunchedEffect
         if (keyboardRequest == null || keyboardRequest.exiting.value) return@LaunchedEffect
         controller.items.forEach { it.keyboardHandled = true }
         runCatching { focusManager.clearFocus(force = true) }
@@ -337,7 +335,7 @@ private fun OverlayItemLayout(
     LaunchedEffect(item.id, policy.timeoutMillis) {
         policy.timeoutMillis?.let { timeout ->
             delay(timeout)
-            controller.dismiss(item.id)
+            controller.dispatchLocalEvent(item.id, OverlayEvent.Timeout)
         }
     }
 
@@ -351,9 +349,10 @@ private fun OverlayItemLayout(
         // takes focus and shuts out the page; an anchored panel only answers Escape. It
         // lets go the moment it starts to close, so focus can return to its trigger.
         val accessibilityLayer = when {
-            !visible || !policy.backPress -> AccessibilityLayer.None
+            !visible -> AccessibilityLayer.None
             !options.passThroughOutside && (options.modal || options.maskColor != null ||
                 options.placement == OverlayPlacement.Fullscreen) -> AccessibilityLayer.Modal
+            !policy.backPress -> AccessibilityLayer.None
             else -> AccessibilityLayer.Popup
         }
         AccessibilityLayerBox(accessibilityLayer, Modifier.fillMaxSize()) {
@@ -391,7 +390,7 @@ private fun OverlayItemLayout(
                                     if (event.changes.all { !it.pressed }) {
                                         // Finger up without a drag = tap; the policy decides whether to dismiss.
                                         if (totalDrag <= dragThreshold && policy.outsideClick) {
-                                            controller.dismiss(item.id)
+                                            controller.dismissFromPointer(item.id, OverlayEvent.OutsideClick)
                                         }
                                         break
                                     }
@@ -417,7 +416,7 @@ private fun OverlayItemLayout(
                                     if (!change.pressed) {
                                     // Finger lifted: if it was not a drag, it was a tap.
                                         if (!isDrag && policy.outsideClick) {
-                                            controller.dismiss(item.id)
+                                            controller.dismissFromPointer(item.id, OverlayEvent.OutsideClick)
                                         }
                                         break
                                     }
@@ -429,7 +428,7 @@ private fun OverlayItemLayout(
                                     if (!isDrag && totalDrag > dragThreshold) {
                                         isDrag = true
                                         if (policy.scroll) {
-                                            controller.dismiss(item.id)
+                                            controller.dismissFromPointer(item.id, OverlayEvent.Scroll)
                                         }
                                     }
                                 }
@@ -469,7 +468,7 @@ private fun OverlayItemLayout(
                         .pointerInput(item.id, policy.outsideClick) {
                             detectTapGestures(onTap = {
                                 if (policy.outsideClick) {
-                                    controller.dismiss(item.id)
+                                    controller.dismissFromPointer(item.id, OverlayEvent.OutsideClick)
                                 }
                             })
                         }

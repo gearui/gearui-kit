@@ -91,11 +91,17 @@ class OverlayContractTest {
             OverlayDismissPolicy.Modal,     // 2: back only
             OverlayDismissPolicy.toast(),   // 3: timeout only
         )
+        val ids = controller.items.map { it.id }
         controller.dispatchEvent(OverlayEvent.Scroll)
-        assertEquals(listOf(1, 0, 0, 0), calls.toList())
         controller.dispatchEvent(OverlayEvent.OutsideClick)
-        assertEquals(listOf(1, 1, 0, 0), calls.toList())
+        assertEquals(listOf(0, 0, 0, 0), calls.toList())
         controller.dispatchEvent(OverlayEvent.BackPress)
+        assertEquals(listOf(0, 0, 1, 0), calls.toList())
+        controller.remove(ids[2])
+        controller.dispatchEvent(OverlayEvent.OutsideClick)
+        assertEquals(listOf(0, 1, 1, 0), calls.toList())
+        controller.remove(ids[1])
+        controller.dispatchEvent(OverlayEvent.Scroll)
         assertEquals(listOf(1, 1, 1, 0), calls.toList())
         controller.dispatchEvent(OverlayEvent.Timeout)
         assertEquals(listOf(1, 1, 1, 1), calls.toList())

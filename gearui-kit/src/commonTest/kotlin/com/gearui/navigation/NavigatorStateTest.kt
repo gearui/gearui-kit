@@ -2,6 +2,8 @@ package com.gearui.navigation
 
 import com.gearui.overlay.OverlayController
 import com.gearui.overlay.OverlayManager
+import com.gearui.overlay.OverlayOptions
+import com.gearui.overlay.OverlayDismissPolicy
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.launch
@@ -392,11 +394,12 @@ class NavigatorStateTest {
         OverlayManager.bind(overlays)
         try {
             var calls = 0
-            fun expectCommit(action: () -> Unit) {
+            fun expectCommit(options: OverlayOptions = OverlayOptions(), action: () -> Unit) {
                 val before = calls
-                overlays.show(onDismiss = { calls++ }) {}
+                val id = overlays.show(options = options, onDismiss = { calls++ }) {}
                 action()
                 assertEquals(before + 1, calls)
+                overlays.remove(id)
             }
             expectCommit { s.push(TestRoute.Detail) }
             expectCommit { s.replace(TestRoute.Dirty) }
@@ -412,7 +415,9 @@ class NavigatorStateTest {
                 assertTrue(overlays.hasOverlay())
                 s.push(TestRoute.Detail)
             }
-            expectCommit {
+            // Only a reporting layer allows page drag. It still follows the committed route.
+            expectCommit(OverlayOptions(passThroughOutside = true,
+                dismissPolicy = OverlayDismissPolicy(backPress = false))) {
                 s.beginSwipe()
                 s.cancelSwipe()
                 assertTrue(overlays.hasOverlay())

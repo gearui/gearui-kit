@@ -180,15 +180,18 @@ fun <R : NavRoute> Navigator(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val keyboardUp = keyboardHeight() > 0.dp
-    if (handleBack && state.hasBackStack) {
+    val events = LocalWindowOverlays.current
+    val keyboard = rememberUpdatedState(keyboardUp)
+    if (handleBack && state.hasBackStack && events.focused) {
         BackHandler {
-            if (keyboardUp) {
+            events.dispatchBack(keyboard.value, hide = {
                 runCatching { focusManager.clearFocus(force = true) }
                 keyboardController?.hide()
-            } else {
-                state.requestPop(PopReason.BackButton)
-            }
+            }, navigate = { state.requestPop(PopReason.BackButton) })
         }
+    }
+    androidx.compose.runtime.LaunchedEffect(state, events.gestureEpoch, events.hasLayer, keyboardUp) {
+        state.cancelInvalidSwipe(keyboardUp)
     }
 
     // Full-screen gesture, matching WeChat on Android: the swipe may start
@@ -275,7 +278,7 @@ fun <R : NavRoute> Navigator(
                             // (slider, colour plane, swipe cell) belongs to that control.
                             deferToPage = { down ->
                                 val gate = state.activePageSwipeGate
-                                gate?.canSwipeBack?.invoke() == true ||
+                                keyboard.value || !events.allowsPageDrag || gate?.canSwipeBack?.invoke() == true ||
                                     gate?.ownsDragAt(down + gestureOrigin[0]) == true ||
                                     !state.hasBackStack
                             },
@@ -291,7 +294,7 @@ fun <R : NavRoute> Navigator(
                             // 1:1 finger tracking: the page moves exactly as far as the finger, as WeChat does.
                             onProgress = { _, dragX -> state.updateSwipeByPixels(dragX) },
                             onCancel = { state.cancelSwipe() },
-                            onCommit = { state.commitSwipe() },
+                            onCommit = { if (keyboard.value) state.cancelSwipe() else state.commitSwipe() },
                         )
                     } else {
                         base
@@ -885,7 +888,15 @@ internal class NavigatorState<R : NavRoute>(
      * refuse, the whole gesture is a no-op — updateSwipe, commitSwipe and
      * cancelSwipe all self-check and return.
      */
+    private var swipeEpoch = 0L
+
+    internal fun cancelInvalidSwipe(keyboard: Boolean) {
+        if (keyboard || swipeEpoch != overlays.gestureEpoch || !overlays.allowsPageDrag) cancelSwipe()
+    }
+
     internal fun beginSwipe() {
+        if (!overlays.allowsPageDrag) return
+        swipeEpoch = overlays.gestureEpoch
         settleEnter()
         if (_entries.size <= 1) return
         if (_moving != null) return
@@ -921,6 +932,7 @@ internal class NavigatorState<R : NavRoute>(
 
     /** Released past the threshold: finish the remaining animation, then remove and notify. */
     internal fun commitSwipe() {
+        cancelInvalidSwipe(false)
         val outgoing = _moving ?: return
         if (!_swipeMode) return
         val decision = outgoing.options.onPopRequest?.invoke(PopReason.EdgeSwipe) ?: PopDecision.Allow

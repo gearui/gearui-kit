@@ -10,6 +10,7 @@ import com.tencent.kuikly.compose.ui.Modifier
 import com.tencent.kuikly.compose.ui.geometry.Rect
 import com.tencent.kuikly.compose.ui.unit.Dp
 import com.tencent.kuikly.compose.ui.unit.dp
+import com.gearui.overlay.OverlayEvent
 import com.gearui.overlay.OverlayOptions
 import com.gearui.overlay.OverlayPlacement
 import com.gearui.overlay.LocalOverlayController
@@ -113,7 +114,7 @@ object Popup {
                 // A visible shift (more than 1 pixel) means the page scrolled
                 if (kotlin.math.abs(openedBounds.top - currentBounds.top) > 1f ||
                     kotlin.math.abs(openedBounds.left - currentBounds.left) > 1f) {
-                    overlayId?.let { controller.dismiss(it) }
+                    overlayId?.let { controller.dismissFromPointer(it, OverlayEvent.Scroll) }
                 }
             }
         }

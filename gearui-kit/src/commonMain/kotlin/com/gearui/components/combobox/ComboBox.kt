@@ -24,6 +24,7 @@ import com.gearui.foundation.layout.Spacing
 import com.gearui.i18n.I18n
 import com.gearui.overlay.LocalOverlayViewportSize
 import com.gearui.overlay.OverlayDismissPolicy
+import com.gearui.overlay.OverlayEvent
 import com.gearui.overlay.OverlayOptions
 import com.gearui.overlay.OverlayPlacement
 import com.gearui.overlay.rememberOverlay
@@ -158,7 +159,7 @@ fun <T> ComboBox(
     }
     TrackDropdownAnchor(overlay, overlayId, anchorBounds, ::placementFor, { placement = it }, ::close)
 
-    DisposableEffect(Unit) { onDispose { overlayId?.let { overlay.dismiss(it) } } }
+    DisposableEffect(Unit) { onDispose { overlayId?.let { overlay.dispatchLocalEvent(it, OverlayEvent.AnchorDetached) } } }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Input(

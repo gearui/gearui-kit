@@ -19,6 +19,7 @@ import com.tencent.kuikly.compose.ui.layout.onGloballyPositioned
 import com.tencent.kuikly.compose.ui.platform.LocalDensity
 import com.tencent.kuikly.compose.ui.unit.dp
 import com.gearui.foundation.primitives.Text
+import com.gearui.overlay.OverlayEvent
 import com.gearui.overlay.OverlayOptions
 import com.gearui.overlay.OverlayPlacement
 import com.gearui.overlay.OverlayDismissPolicy
@@ -146,7 +147,7 @@ fun <T> Select(
 
     DisposableEffect(Unit) {
         onDispose {
-            overlayId?.let { overlay.dismiss(it) }
+            overlayId?.let { overlay.dispatchLocalEvent(it, OverlayEvent.AnchorDetached) }
         }
     }
 
@@ -308,7 +309,7 @@ fun <T> MultiSelect(
 
     DisposableEffect(Unit) {
         onDispose {
-            overlayId?.let { overlay.dismiss(it) }
+            overlayId?.let { overlay.dispatchLocalEvent(it, OverlayEvent.AnchorDetached) }
         }
     }
 

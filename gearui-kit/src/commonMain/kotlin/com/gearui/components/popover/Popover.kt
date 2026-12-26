@@ -23,6 +23,7 @@ import com.tencent.kuikly.compose.ui.layout.onGloballyPositioned
 import com.tencent.kuikly.compose.ui.unit.Dp
 import com.tencent.kuikly.compose.ui.unit.dp
 import com.gearui.foundation.primitives.Text
+import com.gearui.overlay.OverlayEvent
 import com.gearui.overlay.OverlayOptions
 import com.gearui.overlay.OverlayPlacement
 import com.gearui.overlay.OverlayDismissPolicy
@@ -216,7 +217,7 @@ fun Popover(
             }
 
             onDispose {
-                overlay.dismiss(overlayId)
+                overlay.dispatchLocalEvent(overlayId, OverlayEvent.AnchorDetached)
             }
         }
     }

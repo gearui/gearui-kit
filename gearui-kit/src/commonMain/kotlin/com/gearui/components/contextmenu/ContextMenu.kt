@@ -15,6 +15,7 @@ import com.gearui.components.popover.PopoverTheme
 import com.gearui.components.popover.rememberPopoverState
 import com.gearui.foundation.primitives.Icon
 import com.gearui.foundation.primitives.Text
+import com.gearui.overlay.OverlayEvent
 import com.gearui.overlay.OverlayOptions
 import com.gearui.overlay.OverlayPlacement
 import com.gearui.overlay.OverlayDismissPolicy
@@ -104,7 +105,7 @@ fun ContextMenu(
     //
     // The DisposableEffect below is keyed on bounds: when the anchor moves it
     // disposes the old overlay and shows a new one at the new position. But
-    // dispose calls overlay.dismiss(), which invokes onDismiss, which is
+    // dispose dispatches AnchorDetached, which invokes onDismiss, which is
     // state.hide() — so the menu closes itself by moving, and never comes back.
     //
     // The trigger is ordinary: OverlayHost dismisses the system keyboard before
@@ -208,7 +209,7 @@ fun ContextMenu(
 
             onDispose {
                 reanchoring.value = true
-                overlay.dismiss(overlayId)
+                overlay.dispatchLocalEvent(overlayId, OverlayEvent.AnchorDetached)
                 reanchoring.value = false
             }
         }

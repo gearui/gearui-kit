@@ -3,6 +3,7 @@ package com.gearui.overlay
 import com.tencent.kuikly.core.base.DeclarativeBaseView
 import com.gearui.foundation.interaction.LastActivated
 import androidx.compose.runtime.*
+import com.gearui.overlay.InteractionReason.*
 import com.tencent.kuikly.compose.ui.geometry.Rect
 
 /**
@@ -54,7 +55,7 @@ class OverlayController {
         passThroughBounds: Rect? = null,
         content: @Composable () -> Unit
     ): Long {
-        if (options.holdsFocus) focusGate.cancel()
+        if (options.holdsFocus) focusGate.cancel(NewLayer)
         val id = nextId++
 
         _items += OverlayItem(
@@ -127,8 +128,18 @@ class OverlayController {
         // A dialog may have been opened by a sheet. Restore its trigger only
         // if that same sheet is exposed again, never through a newer modal.
         val target = item.returnFocus
-        if (target != null && canRestoreFocus(item)) focusGate.restore {
-            if (target.renderView != null && canRestoreFocus(item)) target.accessibilityFocus()
+        if (target == null) return
+        fun valid(): Boolean {
+            if (canRestoreFocus(item)) return true
+            focusGate.trace.record(if (item.routeGeneration != routeGeneration) FocusRouteChanged else FocusOwnerChanged)
+            return false
+        }
+        if (valid()) focusGate.restore {
+            if (target.renderView == null) focusGate.trace.record(FocusDetached)
+            else if (valid()) {
+                focusGate.trace.record(FocusRequested)
+                target.accessibilityFocus()
+            }
         }
     }
 
@@ -168,12 +179,12 @@ class OverlayController {
     internal fun discardSession() {
         routeGeneration++
         activation.clear()
-        focusGate.cancel()
+        focusGate.cancel(SessionEnd)
         _items.clear()
     }
 
     internal fun dismissFromPointer(id: Long, event: OverlayEvent) {
-        if (pointerTarget(event)?.id == id) dispatchEvent(event)
+        if (pointerTarget(event)?.id == id) dispatchEvent(event) else focusGate.trace.record(PointerBlocked)
     }
 
     private fun pointerTarget(event: OverlayEvent) = topMatching {
@@ -187,19 +198,22 @@ class OverlayController {
         if (event == OverlayEvent.RouteChange) {
             routeGeneration++
             activation.clear()
-            focusGate.cancel()
+            focusGate.cancel(RouteChange)
         }
         if (event == OverlayEvent.OutsideClick || event == OverlayEvent.Scroll) {
             if (!focusGate.active) return
             val top = pointerTarget(event) ?: return
-            if (top.options.dismissPolicy.acceptsPointer(event)) dismiss(top.id)
+            if (top.options.dismissPolicy.acceptsPointer(event)) dismiss(top.id) else focusGate.trace.record(PointerBlocked)
             return
         }
         if (event == OverlayEvent.BackPress && !focusGate.active) return
         if (_items.isEmpty()) return
         if (event == OverlayEvent.BackPress) {
             val top = backTarget() ?: return
-            if (top.options.dismissPolicy.backPress) dismiss(top.id)
+            if (!top.exiting.value && top.options.dismissPolicy.backPress) {
+                focusGate.trace.record(BackLayer)
+                dismiss(top.id)
+            } else focusGate.trace.record(BackBlocked)
             return
         }
 
@@ -219,8 +233,9 @@ class OverlayController {
     }
 
     internal fun dispatchLocalEvent(id: Long, event: OverlayEvent) {
-        val target = _items.firstOrNull { it.id == id } ?: return
-        if (target.acceptsLocalEvent(event)) dismiss(id)
+        val target = _items.firstOrNull { it.id == id }
+        if (target != null && !target.exiting.value && target.acceptsLocalEvent(event)) dismiss(id)
+        else focusGate.trace.record(StaleTarget)
     }
 
     /**
@@ -291,6 +306,7 @@ internal val LocalWindowOverlays = staticCompositionLocalOf { OverlayManager.leg
 
 /** Event target of one GearWindow. A disposed host cannot detach its replacement. */
 class WindowOverlays internal constructor() {
+    val trace = InteractionTrace()
     internal var focused by mutableStateOf(true)
         private set
     internal var gestureEpoch by mutableStateOf(0L)
@@ -315,15 +331,16 @@ class WindowOverlays internal constructor() {
     }
 
     internal fun runRowAction(owner: Any, epoch: Long, action: () -> Unit) {
-        if (!focused || epoch != gestureEpoch) return
-        if (rows.any { it.owner === owner && !it.closing }) action()
+        if (focused && epoch == gestureEpoch && rows.any { it.owner === owner && !it.closing }) action()
+        else trace.record(StaleRow)
     }
 
     internal fun unregisterRow(owner: Any) {
         rows.removeAll { it.owner === owner }
     }
 
-    internal fun invalidateGestures() {
+    internal fun invalidateGestures(reason: InteractionReason) {
+        trace.record(reason)
         gestureEpoch++
         val old = rows.toList()
         rows.clear()
@@ -332,18 +349,25 @@ class WindowOverlays internal constructor() {
 
     // Resolve at delivery time, independent of Kuikly BackHandler registration order.
     internal fun dispatchBack(keyboard: Boolean, hide: () -> Unit, navigate: () -> Unit) {
-        if (!focused) return
-        if (keyboard) return hide()
+        if (!focused) return trace.record(BackInactive)
+        if (keyboard) {
+            trace.record(BackKeyboard)
+            return hide()
+        }
         val host = hosts.lastOrNull { it.backTarget() != null }
         if (host != null) return host.dispatchEvent(OverlayEvent.BackPress)
         val row = rows.lastOrNull()
-        if (row != null) return row.close()
+        if (row != null) {
+            trace.record(BackRow)
+            return row.close()
+        }
+        trace.record(BackNavigation)
         navigate()
     }
 
     /** Invalidate the outgoing session without invoking its dismiss callbacks. */
     fun endSession() {
-        invalidateGestures()
+        invalidateGestures(SessionEnd)
         hosts.toList().forEach { it.discardSession() }
     }
 
@@ -351,9 +375,9 @@ class WindowOverlays internal constructor() {
     fun setWindowFocused(value: Boolean) {
         if (focused == value) return
         focused = value
-        if (!value) invalidateGestures()
+        if (!value) invalidateGestures(Background)
         hosts.toList().forEach {
-            if (it !== controller) it.focusGate.cancel()
+            if (it !== controller) it.focusGate.cancel(HostChanged)
             it.focusGate.update(value)
         }
     }
@@ -383,7 +407,7 @@ class WindowOverlays internal constructor() {
      */
     internal fun bind(controller: OverlayController) {
         this.controller?.focusGate?.cancel()
-        controller.focusGate = FocusGate(focused)
+        controller.focusGate = FocusGate(focused, trace)
         hosts.add(controller)
     }
 
@@ -397,7 +421,7 @@ class WindowOverlays internal constructor() {
     }
 
     internal fun clear() {
-        invalidateGestures()
+        invalidateGestures(HostDisposed)
         hosts.forEach {
             it.focusGate.dispose()
             it.activation.clear()
@@ -432,7 +456,7 @@ class WindowOverlays internal constructor() {
      * Notifies a route change event
      */
     fun notifyRouteChange() {
-        invalidateGestures()
+        invalidateGestures(RouteChange)
         controller?.dispatchEvent(OverlayEvent.RouteChange)
     }
 
@@ -446,7 +470,7 @@ class WindowOverlays internal constructor() {
 internal val OverlayOptions.holdsFocus: Boolean
     get() = !passThroughOutside && dismissPolicy.timeoutMillis == null
 
-internal class FocusGate(initial: Boolean = true) {
+internal class FocusGate(initial: Boolean = true, val trace: InteractionTrace = InteractionTrace()) {
     var active by mutableStateOf(initial)
         private set
     private var disposed = false
@@ -454,23 +478,30 @@ internal class FocusGate(initial: Boolean = true) {
 
     fun restore(action: () -> Unit) {
         if (disposed) return
-        if (active) action() else pending = action
+        if (active) action() else {
+            trace.record(if (pending == null) FocusDeferred else FocusReplaced, pending != null)
+            pending = action
+        }
     }
 
     fun update(value: Boolean) {
         if (disposed) return
         active = value
         if (!value) return
-        val action = pending
-        cancel()
-        action?.invoke()
+        val action = pending ?: return
+        pending = null
+        trace.record(FocusResumed)
+        action()
     }
 
-    fun cancel() { pending = null }
+    fun cancel(reason: InteractionReason = HostChanged) {
+        if (pending != null) trace.record(reason, cancelledFocus = true)
+        pending = null
+    }
 
     fun dispose() {
         disposed = true
         active = false
-        cancel()
+        cancel(HostDisposed)
     }
 }

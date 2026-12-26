@@ -26,7 +26,7 @@ class GearRuntime internal constructor(val scope: CoroutineScope, val insets: Wi
 
     internal fun resize(width: Dp, height: Dp) {
         if (!scope.isActive) return
-        if (this.width != width || this.height != height) overlays.invalidateGestures()
+        if (this.width != width || this.height != height) overlays.invalidateGestures(com.gearui.overlay.InteractionReason.Resize)
         this.width = width
         this.height = height
     }

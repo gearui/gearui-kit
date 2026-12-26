@@ -213,3 +213,11 @@ GearWindow(hostInsets) {
 会话终止优先于以上交互。每个收到终止通知的窗口清空旧浮层、手势和待恢复焦点，不调用业务关闭回调。只有当前焦点窗口可以操作系统键盘。PrivChat 强制登出提示必须显式确认，返回和外部点击不能跳过。
 
 [窗口事件回归](../gearui-kit/src/commonTest/kotlin/com/gearui/WindowInteractionsTest.kt) 使用真实控制器和模拟尺寸、焦点事件。原生验收应在同一页面依次打开父子浮层、唤起键盘、连续返回，再对横滑行执行返回并旋转或拖动分屏线。核对页面栈深度与列表数据不变。另在后台收到强制登出后恢复前台，检查旧编辑器未获焦、提示仅出现一次、确认后进入登录页。
+
+### 诊断窗口事件
+
+在窗口 UI 线程获取 `LocalGearRuntime.current.overlays.trace`，临时设置 `enabled = true`，复现后读取 `snapshot()`。每窗最多保留 64 条记录，关闭后立即清空。序号仅用于本窗排序。记录不含账号、文本、视图或路由参数，默认不写日志。
+
+- `BackKeyboard`、`BackLayer`、`BackRow` 和 `BackNavigation` 表示本次返回交给谁。失焦、模态或退出动画拦截分别查看 `BackInactive` 和 `BackBlocked`。
+- 手势失效时记录尺寸、失焦、路由、退出或销毁原因。`StaleRow` 表示删除等操作未执行，`StaleTarget` 表示超时或锚点事件的目标已失效。
+- `cancelledFocus` 区分取消待恢复焦点与普通事件。一次路由切换可能既终止手势又取消待恢复焦点。`FocusResumed` 表示领取延迟请求，随后仍要检查目标、父层和路由。`FocusRequested` 只证明已向原生节点请求无障碍焦点，不能替代读屏实听或编辑器输入验证。

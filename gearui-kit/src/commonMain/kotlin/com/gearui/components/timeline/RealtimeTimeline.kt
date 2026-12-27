@@ -13,9 +13,12 @@ import kotlin.math.roundToInt
 /** Immutable page snapshot. Build on page changes, never on scroll or on each streamed token. */
 class TimelinePage<T, K : Any>(items: List<T>, key: (T) -> K) {
     internal val rows = items.toList()
-    internal val keys = rows.map(key)
-    private val indices = keys.withIndex().associate { it.value to it.index }
-    init { require(indices.size == rows.size) { "Timeline keys must be unique" } }
+    private val indices = HashMap<K, Int>(rows.size)
+    internal val keys = rows.mapIndexed { index, row ->
+        val id = key(row)
+        require(indices.put(id, index) == null) { "Timeline keys must be unique" }
+        id
+    }
 
     fun position(index: Int, offsetPx: Int, density: Float): TimelineAnchor<K> {
         require(density.isFinite() && density > 0 && offsetPx >= 0)
@@ -83,6 +86,8 @@ fun <T, K : Any> Timeline(
     LaunchedEffect(measurements, width, window.gestureEpoch, window.focused) {
         measurements.reset()
         if (!window.focused || width <= 0) return@LaunchedEffect
+        // This buffer belongs to one collector. Never publish it as Compose state.
+        val rows = ArrayList<TimelineSample>()
         snapshotFlow {
             if (state.isScrollInProgress) null else state.layoutInfo
         }.collect { layout ->
@@ -90,10 +95,12 @@ fun <T, K : Any> Timeline(
                 measurements.reset()
                 return@collect
             }
-            val rows = layout.visibleItemsInfo.mapNotNull { item ->
-                val key = latest.keys.getOrNull(item.index) ?: return@mapNotNull null
+            rows.clear()
+            val keys = latest.keys
+            for (item in layout.visibleItemsInfo) {
+                val key = keys.getOrNull(item.index) ?: continue
                 if (key != item.key) return@collect // still laying out the previous snapshot
-                TimelineSample(key, item.index, item.size)
+                rows.add(measurements.sample(key, item.index, item.size))
             }
             val move = measurements.observe(rows, state.firstVisibleItemScrollOffset) ?: return@collect
             if (state.layoutInfo === layout && !state.isScrollInProgress && window.focused) {

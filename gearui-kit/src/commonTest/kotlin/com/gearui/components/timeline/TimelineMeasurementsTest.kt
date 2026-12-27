@@ -31,4 +31,18 @@ class TimelineMeasurementsTest {
         assertEquals(0, cache.count)
         assertNull(cache.observe(listOf(TimelineSample(9999, 10099, 180)), 0))
     }
+
+    @Test fun stableMeasurementsAreReusedButChangedRowsAreNot() {
+        val cache = TimelineMeasurements()
+        val initial = cache.sample("photo", 100, 64)
+        cache.observe(listOf(initial), 17)
+        assertSame(initial, cache.sample("photo", 100, 64))
+        assertNull(cache.observe(listOf(initial), 21))
+        val moved = cache.sample("photo", 200, 64)
+        assertNotSame(initial, moved)
+        assertEquals(TimelineCorrection(200, 21), cache.observe(listOf(moved), 0))
+        assertNotSame(moved, cache.sample("photo", 200, 96))
+        cache.reset()
+        assertNotSame(moved, cache.sample("photo", 200, 64))
+    }
 }

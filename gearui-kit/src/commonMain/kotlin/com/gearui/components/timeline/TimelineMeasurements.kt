@@ -6,15 +6,21 @@ internal data class TimelineCorrection(val index: Int, val offset: Int)
 
 /** One instance per list and geometry. Measurements are observations, never size constraints. */
 internal class TimelineMeasurements(private val limit: Int = 256) {
-    private val heights = linkedMapOf<Any, Int>()
+    private val samples = linkedMapOf<Any, TimelineSample>()
     private var anchor: TimelineSample? = null
     private var clipped = 0
-    internal val count get() = heights.size
+    internal val count get() = samples.size
 
     init { require(limit > 0) }
 
+    fun sample(key: Any, index: Int, height: Int): TimelineSample {
+        val cached = samples[key]
+        if (cached != null && cached.index == index && cached.height == height) return cached
+        return TimelineSample(key, index, height)
+    }
+
     fun reset() {
-        heights.clear()
+        samples.clear()
         anchor = null
     }
 
@@ -23,10 +29,11 @@ internal class TimelineMeasurements(private val limit: Int = 256) {
         val first = rows.firstOrNull()
         var resized = false
         for (row in rows) {
-            val previous = heights.remove(row.key)
-            if (previous != null && previous != row.height) resized = true
-            heights[row.key] = row.height
-            if (heights.size > limit) heights.remove(heights.keys.first())
+            val previous = samples[row.key]
+            if (previous === row) continue
+            if (previous != null && previous.height != row.height) resized = true
+            samples[row.key] = row
+            if (samples.size > limit) samples.remove(samples.keys.first())
         }
         val prior = if (old == null) null else rows.firstOrNull { it.key == old.key }
         // Only repair a measured residual. The lazy list usually maintains the key itself.

@@ -235,3 +235,15 @@ Rust 在 project_stored_message 中逐行编译网址、邮箱、手机号、数
 使用 check-freeform.sh，主机一分钟负载约 447、277、170 时，任务 10、13、18 的系统冷启动 TotalTime 分别为 2704、6320、3333 ms。三次均进入会话，未见本包 ANR。任务 13 紧随覆盖安装，不能据此判断新旧包启动回退。首次 HWUI 帧的 PerformTraversalsStart 到 DrawStart 分别约 1035、1492、1042 ms。任务 13 的 SDK 启动逻辑在首帧后才开始。
 
 另两轮用 am start 的 --start-profiler 和 --sampling 5000 采样，到首帧后停止。主线程在 KuiklyRenderView.onSizeChanged → syncFlushAllRenderTasks → BlockingRunnable.postAndWait 等待约 951 / 643 ms。同期 HRContextQueueHandlerThread 执行 PagerManager.createPager，表情目录初始化约 294 / 166 ms，SDK 初始化约 143 / 116 ms。这是采样的包含时间，不能据此认定死锁。事件日志两条 ANR 均属于 Google 服务。原约 56 秒超时未复现，后续评估表情目录提前解析及延后非首帧必需工作，保留同 PID 的调度轨迹和 ANR 栈。
+
+### 12 月 27 日 · 首帧、前台唤醒与 Release 分项验证
+
+Android 在首个 MainActivity 创建时通过 Dispatchers.Default 预热已有的线程安全惰性表情目录。后台只解析只读目录，仍在原 Compose 入口注册 UI 桥。冷启动时后台任务未完成，首次访问仍可能等待。保留通知路由、设备身份及 Pulse 启动的原时序，把等待版本检查结果的线程延后到首次预绘制后投递。dev 未配置 Pulse，须另在配置了更新服务的变体验证升级提示和强制升级。
+
+Android SDK 的普通文本（类型 0，未标记媒体下载，无 MIME 类型）不再调用 resolveAttachmentPath，减少逐条跨语言调用及目录访问。媒体消息和带下载标记或 MIME 的旧文本仍走原解析。尚需对照消息映射实测，不能把下述扫描收益算在 Kotlin 映射上。
+
+锚点补页 FetchMessagesAround 原先未像普通历史分页 FetchChannelHistory 一样触发 foreground_wakeup，可能排在可让出的反熵或修复任务之后。19154ff 在发送前通知、消费时确认，3 项前台调度测试通过。不能中断任意已发出的业务 RPC。上次 14.096 秒样本只有外层时间戳，尚不能判定具体阻塞来源。privchat-app 新增 page-remote.patch 用于下次真机或模拟器取证。
+
+主机 arm64 Rust 2021 独立 Release 微基准，提取 b425c8b 与 ba1b3dd 的 scan_entities 及其辅助函数，优化编译，先比对包含中文提及、链接、邮箱、号码及空文本的结果，再以 timelineitem0 到 timelineitem50 为一组，交替先后顺序测 100 轮，输入输出用 black_box，分位按最近秩。旧版 P50 / P95 / P99 为 65.273 / 327.545 / 482.024 ms，缓存版为 0.011 / 0.031 / 0.045 ms。主机并行负载高，此数据仅代表已预热的实体扫描，不代表 App 或完整分页。
+
+Android 16 专用模拟器，1400×1000、160 dpi。devRelease 开启 R8，使用调试证书和本机已有的 arm64 Rust 库（跳过 privchatCargoBuildAndroid，不包含 19154ff 的调度修改）。未登录，观察到登录页。release-freeform.py 连续强停并创建 10 个独立 PID，均为 COLD、可见自由窗口，启动后观察 5 秒，无本包 ANR 或崩溃。主机一分钟负载约 548–617。TotalTime 依次为 926、726、813、851、654、814、517、589、688、949 ms，中位数 769.5 ms，最大 949 ms。按最近秩 P95 与 P99 均落在最大值，样本不足以估计长期尾部。没有同版本关闭预热的对照，不能与此前登录态 Debug 数据直接比较，也不能确认旧 ANR 已修复。应用 Debug 单测 889 项通过。

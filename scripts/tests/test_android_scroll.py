@@ -60,6 +60,18 @@ class PacingTest(unittest.TestCase):
         self.assertEqual(pairs[0]["overlap"], 2000000)
         self.assertEqual(pairs[0]["blocked"], 1200000)
 
+    def test_queue_and_display_exclude_overlapping_next_buffer_wait(self):
+        from perf.android_pacing import submission
+        row = dict(ui_ts=1000000, queue_start=5000000, queued=5500000, dequeue_ts=6000000,
+                   sf_end=15500000, dequeue_blocked=14000000)
+        result = submission([row])
+        self.assertEqual(result["ui_to_submit_p95_ms"], 4)
+        self.assertEqual(result["queue_p95_ms"], .5)
+        self.assertEqual(result["queued_to_display_p95_ms"], 10)
+        self.assertEqual(result["blocked_p95_ms"], 14)
+        with self.assertRaises(ValueError):
+            submission([dict(row, queued=7000000)])
+
     def test_invalid_input_fails_closed(self):
         from perf.android_pacing import transitions
         for change in (dict(gesture_count="3"), dict(gesture="2"), dict(after_queue="0"),

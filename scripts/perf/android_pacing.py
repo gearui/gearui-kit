@@ -46,15 +46,40 @@ def stats(items):
     return result
 
 
+def submission(rows):
+    """Use actual queue boundaries. The next dequeue can overlap compositor work."""
+    samples = []
+    for row in rows:
+        ui, start, end, dequeue, display = (int(row[k]) for k in
+            ("ui_ts", "queue_start", "queued", "dequeue_ts", "sf_end"))
+        if not ui <= start <= end <= dequeue:
+            raise ValueError("Inconsistent submission order")
+        samples.append(dict(ui_to_submit=start - ui, queue=end - start,
+                            queued_to_display=display - end,
+                            blocked=int(row["dequeue_blocked"])))
+    if not samples:
+        raise ValueError("Empty submission trace")
+    result = {"count": len(samples)}
+    for key in samples[0]:
+        values = sorted(sample[key] for sample in samples)
+        result[key + "_p95_ms"] = round(values[math.ceil(.95 * len(values)) - 1] / 1e6, 3)
+    return result
+
+
 def report(paths, gestures):
-    pairs, runs = [], []
+    pairs, runs, submissions = [], [], []
     for path in paths:
         with open(path, newline="") as stream:
-            run = list(transitions(list(csv.DictReader(stream)), gestures))
+            rows = list(csv.DictReader(stream))
+            run = list(transitions(rows, gestures))
+            if "queued" in rows[0]:
+                submissions.append(submission(rows))
         pairs.extend(run)
         runs.append(stats([i for i in run if not i["boundary"]])["sf_p95_ms"])
     active = [i for i in pairs if not i["boundary"]]
-    return dict(run_p95_ms=runs, all_pairs=stats(pairs), within=stats(active),
+    if submissions and len(submissions) != len(runs):
+        raise ValueError("Do not combine different trace schemas")
+    return dict(submission_by_run=submissions, run_p95_ms=runs, all_pairs=stats(pairs), within=stats(active),
                 slow=stats([i for i in active if i["sf"] > 33333333]),
                 between=stats([i for i in pairs if i["boundary"]]),
                 previous_wait_ge_4ms=stats([i for i in active if i["blocked"] >= 4000000]),

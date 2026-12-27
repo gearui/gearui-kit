@@ -41,6 +41,7 @@ WITH ui AS (
         AND s.name GLOB 'Choreographer#doFrame [0-9]*' AND s.dur > 0
 ), phases AS (
     SELECT d.id, max(iif(b.name='queueBuffer', b.ts+b.dur, NULL)) AS queued,
+        min(iif(b.name='queueBuffer', b.ts, NULL)) AS queue_start,
         sum(iif(b.name='prepareTree',b.dur,0)) AS prepare,
         sum(iif(b.name='AAFlatteningConvexPathOp',b.dur,0)) AS convex,
         sum(iif(b.name='flush commands',b.dur,0)) AS flush,
@@ -67,6 +68,7 @@ WITH ui AS (
 )
 SELECT e.ts AS expected_ts, ui.ts AS ui_ts, d.ts AS draw_ts,
     d.dequeue_ts, d.dequeue_ts+d.dequeue AS dequeue_end,
+    ph.queue_start, ph.queued,
     (SELECT max(gesture) FROM touches WHERE ns<=e.ts) AS gesture,
     (SELECT max(gesture) FROM touches) AS gesture_count,
     a.surface_frame_token AS token, a.display_frame_token AS display_token,

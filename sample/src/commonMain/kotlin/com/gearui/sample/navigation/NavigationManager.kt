@@ -192,6 +192,7 @@ object NavigationManager {
             "skeleton" -> SkeletonExample(component, onBack)
             "timeline" -> TimelineExample(component, onBack)
             "timeline-10k" -> com.gearui.sample.examples.timeline.TimelineBenchmark(onBack)
+            "timeline-control" -> com.gearui.sample.examples.timeline.TimelineBenchmark(onBack, baseline = true)
             "calendar" -> CalendarExample(component, onBack)
             "format" -> FormatExample(component, onBack)
             "watermark" -> WatermarkExample(component, onBack)

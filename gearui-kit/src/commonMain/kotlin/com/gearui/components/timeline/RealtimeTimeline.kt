@@ -1,6 +1,10 @@
 package com.gearui.components.timeline
 
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import com.gearui.overlay.LocalWindowOverlays
+import com.tencent.kuikly.compose.ui.layout.onSizeChanged
+import com.tencent.kuikly.compose.ui.platform.LocalDensity
+import kotlinx.coroutines.flow.collect
 import com.gearui.foundation.primitives.GearLazyColumn
 import com.tencent.kuikly.compose.foundation.lazy.LazyListState
 import com.tencent.kuikly.compose.ui.Modifier
@@ -58,7 +62,47 @@ fun <T, K : Any> Timeline(
     avoidKeyboard: Boolean = true,
     row: @Composable (T) -> Unit
 ) {
-    GearLazyColumn(modifier = modifier, state = state, avoidKeyboard = avoidKeyboard) {
-        items(count = page.rows.size, key = { page.keys[it] }) { index -> row(page.rows[index]) }
+    Timeline(page, state, modifier, avoidKeyboard, footer = null) { _, item -> row(item) }
+}
+
+/** The optional trailing item does not participate in message keys or position restoration. */
+@Composable
+fun <T, K : Any> Timeline(
+    page: TimelinePage<T, K>,
+    state: LazyListState,
+    modifier: Modifier = Modifier,
+    avoidKeyboard: Boolean = true,
+    footer: (@Composable () -> Unit)?,
+    row: @Composable (Int, T) -> Unit
+) {
+    val window = LocalWindowOverlays.current
+    val density = LocalDensity.current
+    val measurements = remember(state, window, density.density, density.fontScale) { TimelineMeasurements() }
+    val latest by rememberUpdatedState(page)
+    var width by remember { mutableStateOf(0) }
+    LaunchedEffect(measurements, width, window.gestureEpoch, window.focused) {
+        measurements.reset()
+        if (!window.focused || width <= 0) return@LaunchedEffect
+        snapshotFlow {
+            if (state.isScrollInProgress) null else state.layoutInfo
+        }.collect { layout ->
+            if (layout == null || state.isScrollInProgress || !window.focused) {
+                measurements.reset()
+                return@collect
+            }
+            val rows = layout.visibleItemsInfo.mapNotNull { item ->
+                val key = latest.keys.getOrNull(item.index) ?: return@mapNotNull null
+                if (key != item.key) return@collect // still laying out the previous snapshot
+                TimelineSample(key, item.index, item.size)
+            }
+            val move = measurements.observe(rows, state.firstVisibleItemScrollOffset) ?: return@collect
+            if (state.layoutInfo === layout && !state.isScrollInProgress && window.focused) {
+                state.scrollToItem(move.index, move.offset)
+            }
+        }
+    }
+    GearLazyColumn(modifier = modifier.onSizeChanged { width = it.width }, state = state, avoidKeyboard = avoidKeyboard) {
+        items(count = page.rows.size, key = { page.keys[it] }) { index -> row(index, page.rows[index]) }
+        if (footer != null) item { footer() }
     }
 }

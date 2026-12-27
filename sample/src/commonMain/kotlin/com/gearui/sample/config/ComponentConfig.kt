@@ -97,6 +97,7 @@ object ComponentConfig {
         ComponentInfo("empty", "空状态", "Empty", ComponentCategory.DATA_DISPLAY, "/components/empty", "空数据提示", "Empty state"),
         ComponentInfo("skeleton", "骨架屏", "Skeleton", ComponentCategory.DATA_DISPLAY, "/components/skeleton", "加载占位", "Loading placeholder"),
         ComponentInfo("timeline", "时间轴", "Timeline", ComponentCategory.DATA_DISPLAY, "/components/timeline", "时间线展示", "Timeline display"),
+        ComponentInfo("timeline-10k", "实时列表基准", "Timeline 10K", ComponentCategory.DATA_DISPLAY, "/components/timeline-10k", "万条记录插入与高度变化", "Prepend and resize 10,000 rows"),
         ComponentInfo("calendar", "日历", "Calendar", ComponentCategory.DATA_DISPLAY, "/components/calendar", "日历展示", "Calendar display"),
         ComponentInfo("format", "本地化格式", "Format", ComponentCategory.DATA_DISPLAY, "/components/format", "万亿缩写、相对时间、农历", "Compact numbers, relative time, lunar"),
         ComponentInfo("watermark", "水印", "Watermark", ComponentCategory.DATA_DISPLAY, "/components/watermark", "页面水印", "Page watermark"),

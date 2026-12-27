@@ -107,3 +107,25 @@ Android 16 arm64 模拟器，720 × 1600，280 dpi。下表按原始列表 / Tim
 优化后的三轮合计，Timeline 为 23/1036（2.22%），原始列表为 20/1037（1.93%）。两者相差 0.29 个百分点。样本少、宿主负载变化明显，无法把改善幅度归因于代码或证明两者存在稳定差距。模拟器不代替中端真机。
 
 追踪 1 的 Timeline 有 46 帧带 Buffer Stuffing 标记。204 帧均先提交再取下一块缓冲区。上帧出队阻塞至少 4 ms 的 43 个手势内相邻帧，显示间隔 P95 为 17.573 ms，其余 157 个为 19.610 ms。阻塞增加和延迟显示并不一一对应。追踪 2、3 的 Timeline 没有 Buffer Stuffing 标记，401 个手势内间隔均未超过 33.33 ms。当前证据不足以支持修改系统缓冲区数量或强制调度帧。保留中端机实测，重点复核真实图片滚动时的延迟和丢帧。
+
+## PrivChat 双向补页与跟随
+
+每个消息列表各自持有 `TimelinePaging<ULong>`。旧页用首条服务端消息调用 `fetchOlderHistory`。搜索、置顶或引用跳到未加载的消息时，先用 `getMessagesAround` 回填，再以 `getLocalMessagesAround` 的显示顺序和本地键渲染。新页只从这次返回的后文中选取续页游标，不使用缓存末条或最大 ID。接近后文边界时再取下一页。每个方向只允许一个在途请求，失败后离开边界再进入可重试。新跳转窗口会重置票据，过期请求不能改变新窗口的续页状态。
+
+`MessagePage` 以本地行键确认目标已出现在可见布局中，才开始 800 ms 高亮。定位和历史阅读暂停跟随。用户朝尾部滑到 24 dp 内或点击回底后恢复。跟随依据列表可用高度和尾行实测尺寸，因此同一 ID 的流式更新、输入区伸缩、正在输入提示均可触发。窗口失焦、被模态浮层覆盖或正在拖动时禁止自动滚动。
+
+### Android 复测
+
+使用临时并排工作树，在它们的父目录运行以下命令。验收补丁替换应用入口和数据来源，只用于隔离模拟器。准备已启动、已解锁的 Android 16 模拟器并设置 `ANDROID_SERIAL`。生产包不能应用此补丁。
+
+```sh
+git apply privchat-app/scripts/verification/adaptive-timeline.patch
+adb -s "$ANDROID_SERIAL" shell wm size 1400x1000
+adb -s "$ANDROID_SERIAL" shell wm density 160
+adb -s "$ANDROID_SERIAL" shell settings put secure show_ime_with_hard_keyboard 1
+(cd privchat-app && ./gradlew -PprivchatAcceptance=true :androidApp:assembleDevDebug)
+adb -s "$ANDROID_SERIAL" install -r privchat-app/privchat/androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk
+python3 privchat-app/scripts/verification/check-android-timeline.py
+```
+
+验收包初始缓存为 101–150。跳转 50 时回填 25–75，到顶补 1–24，再以 75 为游标补到 100。检查 1–150 无缺失或重复，并在同一行持续变高时操作系统键盘与真实滑动。脚本使用固定坐标，键盘和系统栏配置改变后需重新标定。合成数据不覆盖在线服务端、账号权限、网络延迟或跨端输入法差异。

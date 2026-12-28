@@ -1,5 +1,7 @@
 package com.gearui.components.aiblocks
 
+import com.gearui.components.aicomposer.composerActionEnabled
+import com.gearui.components.artifactpreview.artifactSummary
 import com.gearui.components.agenttrace.AgentStep
 import com.gearui.components.agenttrace.traceWindow
 import com.gearui.components.agenttrace.traceOutcome
@@ -24,6 +26,25 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AiBlocksLogicTest {
+    @Test fun composerGuardsBothBusyStatesAndSendOnlyLimits() {
+        fun send(text: String, sending: Boolean = false, stopping: Boolean = false, enabled: Boolean = true) =
+            composerActionEnabled(text, false, sending, stopping, enabled, 3)
+        assertTrue(send("a\nb"))
+        assertFalse(send(" "))
+        assertFalse(send("abcd"))
+        assertFalse(send("abc", enabled = false))
+        assertFalse(send("abc", sending = true))
+        assertFalse(send("abc", stopping = true))
+        assertTrue(composerActionEnabled("", true, false, false, false, 3))
+        assertFalse(composerActionEnabled("", true, false, true, true, 3))
+    }
+
+    @Test fun artifactUsesFirstNonBlankLineWithoutRepeatingTheTitle() {
+        assertEquals("Artifact", artifactSummary("Artifact", "  "))
+        assertEquals("Report", artifactSummary("Report", "Report\nnotes"))
+        assertEquals("File · draft.md", artifactSummary("File", "\n  draft.md  \nsecond line"))
+    }
+
     @Test
     fun previewPreservesFullRunOutcomeAndOrder() {
         val steps = (1..6).map {

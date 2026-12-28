@@ -1,0 +1,71 @@
+package com.gearui.components.aicomposer
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import com.gearui.components.button.Button
+import com.gearui.components.button.ButtonShape
+import com.gearui.components.button.ButtonSize
+import com.gearui.components.button.ButtonTheme
+import com.gearui.components.icon.*
+import com.gearui.components.textarea.AutoResizeTextarea
+import com.gearui.foundation.border.BorderWidth
+import com.gearui.foundation.field.FieldVariant
+import com.gearui.foundation.layout.Spacing
+import com.gearui.foundation.material.LocalSurfaceShadowStyles
+import com.gearui.foundation.material.surfaceShadowStyles
+import com.gearui.theme.Theme
+import com.tencent.kuikly.compose.foundation.background
+import com.tencent.kuikly.compose.foundation.border
+import com.tencent.kuikly.compose.foundation.layout.*
+import com.tencent.kuikly.compose.foundation.shape.RoundedCornerShape
+import com.tencent.kuikly.compose.ui.Alignment
+import com.tencent.kuikly.compose.ui.Modifier
+import com.tencent.kuikly.compose.ui.draw.clip
+import com.tencent.kuikly.compose.ui.focus.FocusRequester
+import com.tencent.kuikly.compose.ui.unit.dp
+
+/** The host owns the draft and decides when a running task can be stopped or resumed. */
+@Composable
+fun AIComposer(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    sendLabel: String,
+    stopLabel: String,
+    onSend: () -> Unit,
+    onStop: () -> Unit,
+    modifier: Modifier = Modifier,
+    showStop: Boolean = false,
+    sending: Boolean = false,
+    stopping: Boolean = false,
+    sendEnabled: Boolean = true,
+    maxLength: Int? = null,
+    maxLines: Int = 6,
+    focusRequester: FocusRequester? = null,
+) {
+    val shape = RoundedCornerShape(20.dp)
+    val colors = Theme.colors
+    Row(modifier.fillMaxWidth().clip(shape).background(colors.surface)
+        .border(BorderWidth.thin, colors.border, shape).padding(Spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.Bottom) {
+        CompositionLocalProvider(LocalSurfaceShadowStyles provides surfaceShadowStyles().copy(field = emptyList())) {
+            AutoResizeTextarea(value = value, onValueChange = onValueChange, modifier = Modifier.weight(1f),
+                variant = FieldVariant.PRIMARY, outlined = false, maxLines = maxLines, enabled = !sending,
+                placeholder = placeholder, maxLength = maxLength, focusRequester = focusRequester, minHeight = 36.dp)
+        }
+        val enabled = composerActionEnabled(value, showStop, sending, stopping, sendEnabled, maxLength)
+        if (showStop) {
+            Button(icon = Icons.stop.filled, shape = ButtonShape.CIRCLE, size = ButtonSize.SMALL,
+                theme = ButtonTheme.DEFAULT, contentDescription = stopLabel, disabled = !enabled,
+                loading = stopping, onClick = { if (enabled) onStop() })
+        } else {
+            Button(icon = Icons.arrowUp, shape = ButtonShape.CIRCLE, size = ButtonSize.SMALL,
+                contentDescription = sendLabel, disabled = !enabled, loading = sending,
+                onClick = { if (enabled) onSend() })
+        }
+    }
+}
+
+internal fun composerActionEnabled(value: String, stop: Boolean, sending: Boolean, stopping: Boolean,
+    sendEnabled: Boolean, maxLength: Int?): Boolean =
+    !sending && !stopping && (stop || (sendEnabled && value.isNotBlank() && (maxLength == null || value.length <= maxLength)))

@@ -4,7 +4,11 @@ import com.tencent.kuikly.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import com.gearui.foundation.field.fieldName
 import com.gearui.theme.Theme
+import com.gearui.foundation.typography.resolveFontFamily
 import com.tencent.kuikly.compose.foundation.layout.Box
+import com.tencent.kuikly.compose.foundation.text.input.InputTransformation
+import com.tencent.kuikly.compose.foundation.text.input.OutputTransformation
+import com.tencent.kuikly.compose.foundation.text.input.TextFieldState
 import com.tencent.kuikly.compose.foundation.text.KeyboardActions
 import com.tencent.kuikly.compose.foundation.text.KeyboardOptions
 import com.tencent.kuikly.compose.foundation.text.BasicTextField as KuiklyBasicTextField
@@ -109,5 +113,39 @@ fun BasicTextField(
                 innerTextField()
             }
         }
+    )
+}
+
+/** Keeps native selection and IME composition in the caller's editing state. */
+@Composable
+fun BasicTextField(
+    state: TextFieldState,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    singleLine: Boolean = false,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
+    style: com.gearui.foundation.typography.TextStyle = Theme.typography.bodyMedium,
+    accessibilityLabel: String? = null,
+) {
+    val colors = Theme.colors
+    KuiklyBasicTextField(
+        state = state,
+        modifier = modifier.fieldName(accessibilityLabel.orEmpty()),
+        enabled = enabled,
+        singleLine = singleLine,
+        maxLines = maxLines,
+        inputTransformation = inputTransformation,
+        outputTransformation = outputTransformation,
+        textStyle = TextStyle(
+            fontSize = style.fontSize,
+            fontFamily = style.resolveFontFamily(),
+            fontWeight = style.fontWeight,
+            letterSpacing = style.letterSpacing,
+            lineHeight = style.lineHeight,
+            color = if (enabled) colors.foreground else colors.mutedForeground,
+        ),
+        cursorBrush = SolidColor(colors.primary),
     )
 }

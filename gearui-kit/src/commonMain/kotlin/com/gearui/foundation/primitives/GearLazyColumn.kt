@@ -93,6 +93,23 @@ fun GearLazyColumn(
      */
     avoidKeyboard: Boolean = true,
     content: LazyListScope.() -> Unit
+) = GearLazyColumn(
+    modifier, state, contentPadding, verticalArrangement, horizontalAlignment, userScrollEnabled, avoidKeyboard,
+    clearFocusOnDrag = true, content = content,
+)
+
+/** Pass false for clearFocusOnDrag when scrolling an editor accessory. */
+@Composable
+fun GearLazyColumn(
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    userScrollEnabled: Boolean = true,
+    avoidKeyboard: Boolean = true,
+    clearFocusOnDrag: Boolean,
+    content: LazyListScope.() -> Unit
 ) {
     val overlays = LocalWindowOverlays.current
     val focusManager = LocalFocusManager.current
@@ -150,7 +167,7 @@ fun GearLazyColumn(
                     listBottomInRoot = bounds.bottom
                 }
             }
-            .pointerInput(scroll) {
+            .pointerInput(scroll, clearFocusOnDrag) {
                 val dragThreshold = 10f
 
                 awaitEachGesture {
@@ -166,7 +183,7 @@ fun GearLazyColumn(
                         val moved = (geometry.origin + change.position) - startRoot
                         if (!notified && moved.getDistance() > dragThreshold) {
                             overlays.notifyScroll()
-                            focusManager.clearFocus()
+                            if (clearFocusOnDrag) focusManager.clearFocus()
                             if (abs(moved.y) > abs(moved.x)) scroll.started()
                             notified = true
                         }
@@ -201,12 +218,28 @@ fun GearLazyRow(
     verticalAlignment: Alignment.Vertical = Alignment.Top,
     userScrollEnabled: Boolean = true,
     content: LazyListScope.() -> Unit
+) = GearLazyRow(
+    modifier, state, contentPadding, horizontalArrangement, verticalAlignment, userScrollEnabled,
+    clearFocusOnDrag = true, content = content,
+)
+
+/** Pass false for clearFocusOnDrag when scrolling an editor accessory. */
+@Composable
+fun GearLazyRow(
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
+    verticalAlignment: Alignment.Vertical = Alignment.Top,
+    userScrollEnabled: Boolean = true,
+    clearFocusOnDrag: Boolean,
+    content: LazyListScope.() -> Unit
 ) {
     val overlays = LocalWindowOverlays.current
     val focusManager = LocalFocusManager.current
 
     LazyRow(
-        modifier = modifier.ownsHorizontalDrag { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 0 }.pointerInput(Unit) {
+        modifier = modifier.ownsHorizontalDrag { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 0 }.pointerInput(clearFocusOnDrag) {
             val dragThreshold = 10f
 
             awaitEachGesture {
@@ -225,7 +258,7 @@ fun GearLazyRow(
 
                     if (!notified && totalDrag > dragThreshold) {
                         overlays.notifyScroll()
-                        focusManager.clearFocus()
+                        if (clearFocusOnDrag) focusManager.clearFocus()
                         notified = true
                     }
                 }

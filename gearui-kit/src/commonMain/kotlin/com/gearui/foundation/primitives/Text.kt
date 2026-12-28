@@ -64,12 +64,14 @@ fun Text(
  * rather than a node per line.
  */
 @Composable
-internal fun StyledText(
+fun StyledText(
     text: AnnotatedString,
     modifier: Modifier = Modifier,
     style: TextStyle = Theme.typography.bodyMedium,
     color: Color = Theme.colors.foreground,
     softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
 ) {
     BasicText(
         text = text,
@@ -84,5 +86,7 @@ internal fun StyledText(
             textAlign = TextAlign.Start,
         ),
         softWrap = softWrap,
+        maxLines = maxLines,
+        overflow = overflow,
     )
 }

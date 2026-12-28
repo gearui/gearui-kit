@@ -101,7 +101,6 @@ fun GearImage(
     onClick: (() -> Unit)? = null
 ) {
     val colors = Theme.colors
-    val pressInteraction = remember { MutableInteractionSource() }
 
     val imageModifier = modifier
         .then(
@@ -127,6 +126,7 @@ fun GearImage(
         )
         .then(
             if (onClick != null) {
+                val pressInteraction = remember { MutableInteractionSource() }
                 Modifier
                     .pressScale(pressInteraction)
                     .clickable(interactionSource = pressInteraction, indication = null) { onClick() }

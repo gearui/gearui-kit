@@ -26,3 +26,10 @@
 - [x] 任务会话使用 AIComposer。宿主管理草稿、暂停、发送和继续，控件沿用 8000 字符上限和焦点请求。归档、控制台共用 WorkspaceRecord，有状态的工具记录用 ToolCallCard，无状态记录保留原文。ArtifactPreview 仅展开已投影文本，不访问文件或链接。
 - [x] Android devRelease 隔离页实际点按，空白发送计数为 0，分别展开工具参数与产物说明后收起。软键盘输入后发送，计数 1 且 Running，停止后 Idle 且计数仍为 1。应用 Release 定向测试 35 项、组件定向测试 12 项通过。OHOS 应用及 iOS 模拟器组件库编译通过。
 - [ ] 真实任务的暂停、继续、失败重试及历史回放，覆盖长文本与附件、窄窗、不同窗口的展开状态、读屏。iOS 和 OHOS 仍需完整页面操作。
+
+### 2026-12-28 任务服务联调
+
+- [x] 在独立数据库、网关和应用服务上注册两个临时账号。通过设备签名配对本机测试节点，创建项目、员工和任务，正式指派后发送指令，重复暂停只记录一个暂停事件。
+- [x] 继续指令到达服务后丢弃 HTTP 响应体，从列表确认已落库，使用同一请求号重试并核对同一记录 ID。同号改正文返回 WORKSPACE_EXECUTION_CONFLICT。全新读取两次时间线，顺序和数量均符合预期。另一账号发送、暂停和读取时间线均返回 WORKSPACE_NOT_FOUND。
+- [ ] 节点没有执行模型。仍需验证执行中的取消、恢复后模型输出、执行器故障重试、三端正式页面与工具及产物回放。丢弃响应体只模拟客户端未读取回执。
+- 复测入口为 privchat-application-module-workspace/scripts/conversation-e2e.mts。用 start-isolated-room-stack.sh 启动本机隔离服务，加载其 env.sh 后用 privchat-sdk-typescript/node_modules/.bin/tsx 运行，结束后用 stop-isolated-room-stack.sh 清理。

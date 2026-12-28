@@ -307,6 +307,7 @@ Source: `commonMain/kotlin/com/gearui/components/dialog/Dialog.kt`
 // - optionally dismissed by tapping outside
 object Dialog
     // members: fun Host( visible: Boolean, dismissOnOutside: Boolean = false, maskColor: Color? = null, onDismiss: () -> Unit = {}, content: @Composable () -> Unit )
+    //   fun Host( visible: Boolean, dismissOnOutside: Boolean = false, maskColor: Color? = null, onDismiss: () -> Unit = {}, dismissOnBack: Boolean, content: @Composable () -> Unit )
 
 // DialogContent — title, optional body, then the actions.
 //

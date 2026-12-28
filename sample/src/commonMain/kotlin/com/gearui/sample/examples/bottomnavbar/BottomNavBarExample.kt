@@ -16,7 +16,7 @@ import com.gearui.components.button.ButtonShape
 import com.gearui.components.button.ButtonTheme
 import com.gearui.components.button.ButtonType
 import com.gearui.foundation.layout.Spacing
-import com.gearui.foundation.primitives.GearLazyColumn
+import com.gearui.foundation.primitives.LazyColumn
 import com.tencent.kuikly.compose.foundation.background
 import com.tencent.kuikly.compose.foundation.layout.*
 import com.tencent.kuikly.compose.foundation.lazy.rememberLazyListState
@@ -200,7 +200,7 @@ fun BottomNavBarExample(
             val listState = rememberLazyListState()
             var selectedId by remember { mutableStateOf("messages") }
             Box(Modifier.fillMaxWidth().height(Spacing.massive * 5).clip(Theme.shapes.md).background(colors.surface)) {
-                GearLazyColumn(Modifier.fillMaxSize(), state = listState) {
+                LazyColumn(Modifier.fillMaxSize(), state = listState) {
                     items(40) { i -> Text("第 ${i + 1} 条消息", modifier = Modifier.padding(Spacing.lg)) }
                 }
                 BottomNavBar(

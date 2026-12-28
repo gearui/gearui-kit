@@ -138,7 +138,7 @@ object Typographies {
      * controls, or to keep a shipped layout from reflowing after upgrading.
      *
      * ```kotlin
-     * GearUITheme(typography = Typographies.Platform) { App() }
+     * Theme(typography = Typographies.Platform) { App() }
      * ```
      */
     val Platform: Typography = TypographyProfiles.Native

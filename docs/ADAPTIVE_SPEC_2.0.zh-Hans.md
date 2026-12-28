@@ -150,11 +150,11 @@ Android 在首帧前设置最近任务预览保护，所有任务均覆盖。API
 
 ## 07 · 首个可运行切片 · 2.0 开发分支
 
-[GearWindow](../gearui-kit/src/commonMain/kotlin/com/gearui/runtime/GearRuntime.kt) 在每个宿主根创建独立运行时，跟随组合取消协程。窗口尺寸只供窗口级功能观察，嵌套 [AdaptiveScaffold](../gearui-kit/src/commonMain/kotlin/com/gearui/components/scaffold/AdaptiveScaffold.kt) 使用自己的有界约束。每个窗口的列表滚动信号单独分发，未迁移的单窗入口继续使用兼容默认值。窗口身份目前由运行时实例表示，复用宿主时调用方必须按窗口身份 key。
+[Window](../gearui-kit/src/commonMain/kotlin/com/gearui/runtime/WindowRuntime.kt) 在每个宿主根创建独立运行时，跟随组合取消协程。窗口尺寸只供窗口级功能观察，嵌套 [AdaptiveScaffold](../gearui-kit/src/commonMain/kotlin/com/gearui/components/scaffold/AdaptiveScaffold.kt) 使用自己的有界约束。每个窗口的列表滚动信号单独分发，未迁移的单窗入口继续使用兼容默认值。窗口身份目前由运行时实例表示，复用宿主时调用方必须按窗口身份 key。
 
 ```kotlin
 key(windowId) {
-    GearWindow {
+    Window {
         AdaptiveScaffold(
             selected = selectedId != null,
             list = { ConversationList(listState, onSelect) },
@@ -172,11 +172,11 @@ key(windowId) {
 
 ## 08 · 窗口事件与焦点边界
 
-每个宿主创建自己的 WindowInsetsState，并将同一实例传给原生监听器和 GearWindow。GearWindow 必须位于 App、ProvideRuntimeEnvironment、导航控制器和 OverlayRoot 外层。宿主重建时换实例，旧实例只清理自己的数据。仅改变尺寸时沿用实例，避免重建页面。
+每个宿主创建自己的 WindowInsetsState，并将同一实例传给原生监听器和 Window。Window 必须位于 App、ProvideRuntimeEnvironment、导航控制器和 OverlayRoot 外层。宿主重建时换实例，旧实例只清理自己的数据。仅改变尺寸时沿用实例，避免重建页面。
 
 ```kotlin
-GearWindow(hostInsets) {
-    val runtime = LocalGearRuntime.current
+Window(hostInsets) {
+    val runtime = LocalWindowRuntime.current
     App {
         // 组件在此作用域内获取浮层与导航控制器。
         WindowContent(runtime)
@@ -184,10 +184,10 @@ GearWindow(hostInsets) {
 }
 ```
 
-- 事件从 LocalGearRuntime.current.overlays 或组件所在的 CompositionLocal 分发。列表滚动、返回、外部点击和路由提交仅影响对应窗口。旧的静态 OverlayManager 面向未接入 GearWindow 的旧宿主，不会自动选择某个已接入窗口。
+- 事件从 LocalWindowRuntime.current.overlays 或组件所在的 CompositionLocal 分发。列表滚动、返回、外部点击和路由提交仅影响对应窗口。旧的静态 OverlayManager 面向未接入 Window 的旧宿主，不会自动选择某个已接入窗口。
 - 每个 OverlayController 独立保存最近激活的原生控件。领取一次后清空，超过一秒、控件卸载或宿主解绑后失效。浮层退出仍需通过本控制器的父层身份检查。
 - Android 通过页面参数中的窗口 ID 查找宿主。资料覆盖只在当前前台路由阻止编辑，晚到的 IME 可见事件由持有焦点的 Activity 处理。销毁时取消监听并注销 ID。没有匹配项时禁止选用其他 Activity。
-- 未传入原生边距的 GearWindow 默认创建独立空状态。RuntimeInsetsBridge 仍保留单宿主入口。PrivChat 缺失窗口 ID 时仅使用局部空状态。
+- 未传入原生边距的 Window 默认创建独立空状态。RuntimeInsetsBridge 仍保留单宿主入口。PrivChat 缺失窗口 ID 时仅使用局部空状态。
 - 宿主失焦后停止处理浮层返回。后台关闭弹层时仅保留最后一次待恢复请求，重新激活时检查原生节点、父浮层、路由代次，领取后立即清空。新模态层、路由切换和解绑都会取消请求。系统决定前台窗口，组件不能主动激活其他窗口。
 - iOS 每个 SwiftUI 场景在创建页面前注册独立 ID。场景激活、窗口成为 key 或本窗口开始编辑时，同屏旧宿主先清除焦点和键盘高度，再由新宿主领取焦点。其他屏幕不参与本次交接。仅当本窗口编辑器仍是第一响应者且场景位于前台时，才采用当前视图的 keyboardLayoutGuide 计算底部遮挡。拆除后丢弃迟到回调。
 - OHOS 每个页面绑定所属 UIAbility 的主窗口，系统栏沿用 Kuikly 页面安全区，键盘避让区由该窗口转换为 vp 并通过对应渲染控制器发送。隐藏时移除回调。子窗口需要独立注入其实际宿主。
@@ -216,7 +216,7 @@ GearWindow(hostInsets) {
 
 ### 诊断窗口事件
 
-在窗口 UI 线程获取 `LocalGearRuntime.current.overlays.trace`，临时设置 `enabled = true`，复现后读取 `snapshot()`。每窗最多保留 64 条记录，关闭后立即清空。序号仅用于本窗排序。记录不含账号、文本、视图或路由参数，默认不写日志。
+在窗口 UI 线程获取 `LocalWindowRuntime.current.overlays.trace`，临时设置 `enabled = true`，复现后读取 `snapshot()`。每窗最多保留 64 条记录，关闭后立即清空。序号仅用于本窗排序。记录不含账号、文本、视图或路由参数，默认不写日志。
 
 - `BackKeyboard`、`BackLayer`、`BackRow` 和 `BackNavigation` 表示本次返回交给谁。失焦、模态或退出动画拦截分别查看 `BackInactive` 和 `BackBlocked`。
 - 手势失效时记录尺寸、失焦、路由、退出或销毁原因。`StaleRow` 表示删除等操作未执行，`StaleTarget` 表示超时或锚点事件的目标已失效。

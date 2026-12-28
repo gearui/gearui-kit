@@ -42,7 +42,7 @@ web, so a layout checked on one platform cannot be trusted on the other.
 
 - `gearui-kit/src/commonMain/kotlin/com/gearui/theme/Typography.kt:127`:
   `Typographies.Default = TypographyProfiles.Reference`. This is the default for
-  `GearUITheme` (`theme/Theme.kt:88`) and `App` (`App.kt:99`).
+  `Theme` (`theme/Theme.kt:88`) and `App` (`App.kt:99`).
 - `Typography.kt:144`: `Typographies.Platform = TypographyProfiles.Native`, an opt-in
   profile with the old iOS metrics. `Typography.kt:147`: `Typographies.Web`, a denser
   web scale.
@@ -56,7 +56,7 @@ web, so a layout checked on one platform cannot be trusted on the other.
 
 Close E3a as **implemented**. The default is the Reference scale, the same on every
 platform. Apps that must sit next to native controls, or that must not reflow after
-an upgrade, pass `GearUITheme(typography = Typographies.Platform)`.
+an upgrade, pass `Theme(typography = Typographies.Platform)`.
 
 Follow-up (docs only): QUALITY_STATUS §3 (both languages) still says the native type
 scale is undecided. That line should point here instead.

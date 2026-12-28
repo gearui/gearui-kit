@@ -27,7 +27,7 @@ import com.tencent.kuikly.compose.ui.graphics.painter.Painter
 import com.tencent.kuikly.compose.ui.input.pointer.pointerInput
 import com.tencent.kuikly.compose.ui.unit.Dp
 import com.tencent.kuikly.compose.ui.unit.dp
-import com.gearui.components.image.GearImage
+import com.gearui.components.image.Image
 import com.gearui.components.image.ImageFit
 import com.gearui.components.image.ImageShape
 import com.gearui.components.icon.Icons
@@ -235,7 +235,7 @@ private fun ImageViewerSurface(
                         height != null -> Modifier.fillMaxWidth().height(height)
                         else -> Modifier.fillMaxSize()
                     }
-                    GearImage(
+                    Image(
                         painter = painter,
                         fit = ImageFit.CONTAIN,
                         modifier = imageModifier
@@ -430,7 +430,7 @@ fun ImageViewerTrigger(
                         contentAlignment = Alignment.Center
                     ) {
                         if (painter != null) {
-                            GearImage(
+                            Image(
                                 painter = painter,
                                 fit = ImageFit.COVER,
                                 shape = ImageShape.ROUNDED,

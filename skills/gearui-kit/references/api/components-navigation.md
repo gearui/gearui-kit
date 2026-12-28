@@ -386,7 +386,7 @@ Source: `commonMain/kotlin/com/gearui/components/indexbar/IndexBar.kt`
 //
 // ```kotlin
 // Box {
-//     GearLazyColumn(state = listState) { … }
+//     LazyColumn(state = listState) { … }
 //     IndexBar(letters, active = current, onSelect = { jumpTo(it) },
 // …
 @Composable

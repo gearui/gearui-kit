@@ -163,7 +163,7 @@ sealed class ImageLoadState
     //   object Success : ImageLoadState()
     //   data class Error(val message: String) : ImageLoadState()
 
-// GearImage - Enhanced image component
+// Image - Enhanced image component
 //
 // Image display component
 //
@@ -179,7 +179,7 @@ sealed class ImageLoadState
 // ```
 // …
 @Composable
-fun GearImage(
+fun Image(
     painter: Painter?,
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
@@ -406,7 +406,7 @@ enum class ScrollShadowVisibility
 // ```kotlin
 // val state = rememberLazyListState()
 // ScrollShadow(state, Modifier.height(listHeight)) {
-//     GearLazyColumn(state = state) { … }
+//     LazyColumn(state = state) { … }
 // }
 // ```
 //
@@ -658,6 +658,48 @@ fun SkeletonGrid(
 
 ## components/timeline
 
+### `RealtimeTimeline` — `import com.gearui.components.timeline.*`
+
+Source: `commonMain/kotlin/com/gearui/components/timeline/RealtimeTimeline.kt`
+
+```kotlin
+// Immutable page snapshot. Build on page changes, never on scroll or on each streamed token.
+class TimelinePage<T, K : Any>(items: List<T>, key: (T) -> K)
+    // members: fun position(index: Int, offsetPx: Int, density: Float): TimelineAnchor<K>
+    //   fun resolve(position: TimelineAnchor<K>, allowFallback: Boolean = false): Int? =
+
+data class TimelineAnchor<K : Any>(val key: K, val index: Int, val offsetDp: Float)
+    // members: fun offsetAt(density: Float): Int
+
+// Only direct user movement changes intent. Layout and streaming updates never resume following.
+class TimelineFollow(private val thresholdDp: Float = 24f)
+    // members: var following = true
+    //   fun userScrolled(towardEnd: Boolean, remainingDp: Float)
+    //   fun returnToEnd() { following = true }
+    //   fun shouldFollow(windowFocused: Boolean, gestureActive: Boolean): Boolean =
+
+// Lazy, oldest-first overload. The caller owns paging, list state and row content.
+@Composable
+fun <T, K : Any> Timeline(
+    page: TimelinePage<T, K>,
+    state: LazyListState,
+    modifier: Modifier = Modifier,
+    avoidKeyboard: Boolean = true,
+    row: @Composable (T) -> Unit
+)
+
+// The optional trailing item does not participate in message keys or position restoration.
+@Composable
+fun <T, K : Any> Timeline(
+    page: TimelinePage<T, K>,
+    state: LazyListState,
+    modifier: Modifier = Modifier,
+    avoidKeyboard: Boolean = true,
+    footer: (@Composable () -> Unit)?,
+    row: @Composable (Int, T) -> Unit
+)
+```
+
 ### `Timeline` — `import com.gearui.components.timeline.*`
 
 Source: `commonMain/kotlin/com/gearui/components/timeline/Timeline.kt`
@@ -711,6 +753,24 @@ fun TimelineCustom(
     dotColor: @Composable (Int) -> Color = { Theme.colors.primary },
     content: @Composable (index: Int) -> Unit
 )
+```
+
+### `TimelinePaging` — `import com.gearui.components.timeline.*`
+
+Source: `commonMain/kotlin/com/gearui/components/timeline/TimelinePaging.kt`
+
+```kotlin
+enum class TimelineDirection
+    // members: entries: Older, Newer
+
+// UI-thread request ownership for one list. Cursors are opaque and belong to the host.
+// Completion after a jump cannot consume a ticket from the replacement window.
+class TimelinePaging<K : Any>
+    // members: class Ticket<K : Any> internal constructor(val direction: TimelineDirection, val cursor: K)
+    //   fun begin(direction: TimelineDirection, cursor: K): Ticket<K>?
+    //   fun finish(ticket: Ticket<K>, hasMore: Boolean): Boolean
+    //   fun cancel(ticket: Ticket<K>)
+    //   fun reset()
 ```
 
 ## components/calendar
@@ -1033,6 +1093,18 @@ fun AgentTrace(
     title: String? = null,
     collapseWhenDone: Boolean = true,
 )
+
+// A controlled trace with one disclosure. The summary always describes all supplied steps.
+// [previewCount] keeps recent steps visible when collapsed. Scope expansion to the run ID.
+@Composable
+fun AgentTrace(
+    steps: List<AgentStep>,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    previewCount: Int = 0,
+)
 ```
 
 ## components/kbd
@@ -1045,4 +1117,77 @@ Source: `commonMain/kotlin/com/gearui/components/kbd/Kbd.kt`
 // Keyboard shortcut hint; key names are supplied by the host, including platform-specific modifiers.
 @Composable
 fun Kbd(keys: List<String>, modifier: Modifier = Modifier, accessibilityLabel: String = keys.joinToString(" + "))
+```
+
+## components/aicomposer
+
+### `AIComposer` — `import com.gearui.components.aicomposer.*`
+
+Source: `commonMain/kotlin/com/gearui/components/aicomposer/AIComposer.kt`
+
+```kotlin
+// The host owns the draft and decides when a running task can be stopped or resumed.
+@Composable
+fun AIComposer(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    sendLabel: String,
+    stopLabel: String,
+    onSend: () -> Unit,
+    onStop: () -> Unit,
+    modifier: Modifier = Modifier,
+    showStop: Boolean = false,
+    sending: Boolean = false,
+    stopping: Boolean = false,
+    sendEnabled: Boolean = true,
+    maxLength: Int? = null,
+    maxLines: Int = 6,
+    focusRequester: FocusRequester? = null,
+)
+```
+
+## components/approval
+
+### `ApprovalCard` — `import com.gearui.components.approval.*`
+
+Source: `commonMain/kotlin/com/gearui/components/approval/ApprovalCard.kt`
+
+```kotlin
+// Only supplied for an actionable request. Null handlers disable individual choices.
+// The host confirms and revalidates the request before submitting a decision.
+class ApprovalActions(
+    val rejectLabel: String,
+    val approveLabel: String,
+    val onReject: (() -> Unit)?,
+    val onApprove: (() -> Unit)?,
+)
+
+// Keeps request details and warnings visible above the choices, including in narrow windows.
+@Composable
+fun ApprovalCard(
+    title: String,
+    modifier: Modifier = Modifier,
+    actions: ApprovalActions? = null,
+    nested: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+)
+```
+
+## components/artifactpreview
+
+### `ArtifactPreview` — `import com.gearui.components.artifactpreview.*`
+
+Source: `commonMain/kotlin/com/gearui/components/artifactpreview/ArtifactPreview.kt`
+
+```kotlin
+// A read-only preview. References are text and never trigger a fetch or a navigation.
+@Composable
+fun ArtifactPreview(
+    title: String,
+    text: String,
+    modifier: Modifier = Modifier,
+    expanded: Boolean? = null,
+    onExpandedChange: ((Boolean) -> Unit)? = null,
+)
 ```

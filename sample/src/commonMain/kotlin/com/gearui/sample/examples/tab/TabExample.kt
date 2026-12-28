@@ -14,7 +14,7 @@ import com.gearui.components.tabs.Tab
 import com.gearui.components.tabs.TabPager
 import com.gearui.components.tabs.TabsOutlineType
 import com.gearui.components.tabs.TabsSize
-import com.gearui.foundation.primitives.GearLazyColumn
+import com.gearui.foundation.primitives.LazyColumn
 import com.gearui.foundation.primitives.Text
 import com.gearui.sample.config.ComponentInfo
 import com.gearui.sample.pages.ExamplePage
@@ -194,7 +194,7 @@ fun TabsExample(
                     onSelectedIndexChange = { listSelected = it },
                     modifier = Modifier.weight(1f)
                 ) { page ->
-                    GearLazyColumn(modifier = Modifier.fillMaxSize()) {
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(if (page == 0) 30 else 2) { i ->
                             Cell(title = (if (page == 0) "好友 " else "群组 ") + (i + 1))
                         }

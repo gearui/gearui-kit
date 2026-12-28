@@ -26,7 +26,7 @@ own code to the same rules in CI; the source documents are the kit's `docs/ARCHI
   compiles against a Compose that no renderer draws.
 - **GU002** Kuikly's Material components → GearUI components. Material carries Material's
   look and none of the kit's states, metrics, accessibility or Kuikly workarounds.
-- **GU003** raw `LazyColumn` → `GearLazyColumn`. It dismisses anchored overlays and the
+- **GU003** Kuikly `LazyColumn` → `com.gearui.foundation.primitives.LazyColumn`. It dismisses anchored overlays and the
   keyboard on scroll and keeps a focused field above the keyboard; a raw list leaves a
   dropdown floating away from its field.
 
@@ -142,7 +142,7 @@ Check these yourself before you finish:
 - **No hand-built lookalikes.** A row of `Text` + `Spacer` + chevron `Icon` is a `Cell`; a
   card is `Card`; an empty page is `EmptyState`; a header with back is `NavBar`. No card
   inside a card; a `CellGroup` is already a surface.
-- **Pages:** `PageScaffold` → `NavBar` → `GearLazyColumn` with `Spacing.lg` side padding and
+- **Pages:** `PageScaffold` → `NavBar` → `LazyColumn` with `Spacing.lg` side padding and
   the bottom safe area added to its end padding (SKILL.md template).
 - **States:** a screen that loads shows `Loading`/`Skeleton`, an empty result shows
   `EmptyState`, a failure shows an `Alert` or `EmptyState` with a retry action — not a

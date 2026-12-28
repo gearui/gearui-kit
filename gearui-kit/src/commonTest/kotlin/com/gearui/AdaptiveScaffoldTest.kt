@@ -2,7 +2,7 @@ package com.gearui
 
 import com.gearui.components.scaffold.PanePlan
 import com.gearui.components.scaffold.panePlan
-import com.gearui.runtime.GearRuntime
+import com.gearui.runtime.WindowRuntime
 import com.tencent.kuikly.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -25,8 +25,8 @@ class AdaptiveScaffoldTest {
 
     @Test
     fun disposedWindowIgnoresLateMeasurements() {
-        val a = GearRuntime(CoroutineScope(Job()))
-        val b = GearRuntime(CoroutineScope(Job()))
+        val a = WindowRuntime(CoroutineScope(Job()))
+        val b = WindowRuntime(CoroutineScope(Job()))
         a.resize(390.dp, 800.dp)
         b.resize(1200.dp, 900.dp)
         a.listScroll.started()

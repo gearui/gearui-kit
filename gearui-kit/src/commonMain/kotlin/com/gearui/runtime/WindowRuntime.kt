@@ -16,7 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.isActive
 
 /** One identity and cancellation scope per mounted window. Access on its UI thread. */
-class GearRuntime internal constructor(val scope: CoroutineScope, val insets: WindowInsetsState = WindowInsetsState()) {
+class WindowRuntime internal constructor(val scope: CoroutineScope, val insets: WindowInsetsState = WindowInsetsState()) {
     val overlays = WindowOverlays()
     internal val listScroll = ListScroll()
     var width: Dp by mutableStateOf(0.dp)
@@ -32,26 +32,26 @@ class GearRuntime internal constructor(val scope: CoroutineScope, val insets: Wi
     }
 }
 
-val LocalGearRuntime = staticCompositionLocalOf<GearRuntime> {
-    error("Mount GearWindow at the window root")
+val LocalWindowRuntime = staticCompositionLocalOf<WindowRuntime> {
+    error("Mount Window at the window root")
 }
 
 /** Key the host by window identity if a composition can be reused for another window. */
 @Composable
-fun GearWindow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    GearWindow(remember { WindowInsetsState() }, modifier, content)
+fun Window(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Window(remember { WindowInsetsState() }, modifier, content)
 }
 
 /** Pass the same per-window instance to the native insets listener. */
 @Composable
-fun GearWindow(insets: WindowInsetsState, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun Window(insets: WindowInsetsState, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     key(insets) { WindowContent(insets, modifier, content) }
 }
 
 @Composable
 private fun WindowContent(insets: WindowInsetsState, modifier: Modifier, content: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
-    val runtime = remember(scope) { GearRuntime(scope, insets) }
+    val runtime = remember(scope) { WindowRuntime(scope, insets) }
     val density = LocalDensity.current
     DisposableEffect(runtime) {
         onDispose { runtime.overlays.clear() }
@@ -59,7 +59,7 @@ private fun WindowContent(insets: WindowInsetsState, modifier: Modifier, content
     CompositionLocalProvider(
         LocalWindowInsets provides insets,
         LocalWindowOverlays provides runtime.overlays,
-        LocalGearRuntime provides runtime,
+        LocalWindowRuntime provides runtime,
         LocalListScroll provides runtime.listScroll,
     ) {
         Box(modifier.fillMaxSize().onSizeChanged {

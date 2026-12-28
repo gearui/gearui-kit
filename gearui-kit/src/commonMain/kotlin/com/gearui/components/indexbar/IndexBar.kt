@@ -50,7 +50,7 @@ import com.tencent.kuikly.compose.ui.unit.dp
  *
  * ```kotlin
  * Box {
- *     GearLazyColumn(state = listState) { … }
+ *     LazyColumn(state = listState) { … }
  *     IndexBar(letters, active = current, onSelect = { jumpTo(it) },
  *         modifier = Modifier.align(Alignment.CenterEnd))
  * }

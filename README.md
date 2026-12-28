@@ -32,14 +32,14 @@ component follows both without any per-screen wiring.
 ## Components
 
 <!-- component-index:begin -->
-**90 components** in 6 categories. Every one of them ships a demo page in the sample app.
+**92 components** in 6 categories. Every one of them ships a demo page in the sample app.
 
 | Category | Components |
 | --- | --- |
 | Basic (12) | `Button`, `ButtonGroup`, `FabMenu`, `Icon`, `Link`, `SuggestionChips`, `CloseButton`, `PressableFeedback`, `Text`, `Tag`, `Badge`, `Divider` |
 | Form (23) | `Input`, `Checkbox`, `AgreementCheckbox`, `Radio`, `InputOTP`, `ComboBox`, `NumberField`, `ToggleButton`, `InputGroup`, `Switch`, `Slider`, `Stepper`, `Textarea`, `Rate`, `Select`, `Picker`, `DatePicker`, `Upload`, `Form`, `Cascader`, `ListBox`, `Questionnaire`, `ColorPicker` |
 | Navigation (8) | `NavBar`, `BottomNavBar`, `Tabs`, `Drawer`, `Steps`, `IndexBar`, `Segmented`, `Toolbar` |
-| Data display (25) | `List`, `Card`, `Cell`, `CellGroup`, `Table`, `Image`, `ImageViewer`, `Avatar`, `ScrollShadow`, `Collapse`, `Progress`, `Empty`, `Skeleton`, `Timeline`, `Calendar`, `Format`, `Watermark`, `Meter`, `User`, `Code`, `CodeBlock`, `Reasoning`, `ToolCallCard`, `AgentTrace`, `Kbd` |
+| Data display (27) | `List`, `Card`, `Cell`, `CellGroup`, `Table`, `Image`, `ImageViewer`, `Avatar`, `ScrollShadow`, `Collapse`, `Progress`, `Empty`, `Skeleton`, `Timeline`, `Timeline 10K`, `LazyColumn 10K`, `Calendar`, `Format`, `Watermark`, `Meter`, `User`, `Code`, `CodeBlock`, `Reasoning`, `ToolCallCard`, `AgentTrace`, `Kbd` |
 | Feedback (15) | `SwipeCell`, `ActionSheet`, `Toast`, `Dialog`, `Tooltip`, `ContextMenu`, `Loading`, `Alert`, `NoticeBar`, `Notification`, `Snackbar`, `Popup`, `Popover`, `Result`, `Tour` |
 | Layout (7) | `Grid`, `Swiper`, `SearchBar`, `PullRefresh`, `LoadMore`, `BottomSheet`, `BackTop` |
 
@@ -122,6 +122,8 @@ component follows both without any per-screen wiring.
 | `Empty` | Empty state |
 | `Skeleton` | Loading placeholder |
 | `Timeline` | Timeline display |
+| `Timeline 10K` | Prepend and resize 10,000 rows |
+| `LazyColumn 10K` | 10,000 rows without Timeline |
 | `Calendar` | Calendar display |
 | `Format` | Compact numbers, relative time, lunar |
 | `Watermark` | Page watermark |

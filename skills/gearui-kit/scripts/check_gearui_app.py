@@ -65,8 +65,8 @@ RULES = [
          "Material component import: an app on GearUI uses GearUI components, which carry the kit's look, states and accessibility",
          "Use the GearUI component (Button, Input, Switch, Checkbox, Dialog, ...) from com.gearui.components.*; see references/components.md."),
     Rule("GU003", ERROR, rx(r"^\s*import\s+com\.tencent\.kuikly\.compose\.foundation\.lazy\.LazyColumn\b"),
-         "Raw LazyColumn: GearLazyColumn is the list that dismisses overlays on scroll, hides the keyboard and keeps a focused field above it",
-         "Use com.gearui.foundation.primitives.GearLazyColumn (same parameters plus avoidKeyboard)."),
+         "Raw Kuikly LazyColumn: use the GearUI list that dismisses overlays on scroll, hides the keyboard and keeps a focused field above it",
+         "Use com.gearui.foundation.primitives.LazyColumn (same parameters plus avoidKeyboard)."),
 
     # --- Colors.
     Rule("GU101", ERROR, rx(r"\bColor\s*\(\s*(?:0x|red\s*=|\d)"),

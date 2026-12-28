@@ -17,7 +17,7 @@ import com.gearui.foundation.scroll.*
  * - consistent padding / spacing
  * - consistent bounce / physics
  * - a consistent scrollbar policy
- * - what a page that scrolls owes its overlays and fields, through [GearLazyColumn]:
+ * - what a page that scrolls owes its overlays and fields, through [LazyColumn]:
  *   a drag dismisses anchored overlays (a Select's menu would otherwise float away
  *   from its field) and hides the keyboard, and a focused field inside is kept above
  *   the keyboard. A form page built on a bare LazyColumn left its fields under it.
@@ -26,7 +26,7 @@ import com.gearui.foundation.scroll.*
  *
  * Implementation note:
  * - KuiklyUI does not support Modifier.verticalScroll
- * - the scrolling container is built on GearLazyColumn
+ * - the scrolling container is built on LazyColumn
  *
  * Use for:
  * - ordinary page scrolling
@@ -47,7 +47,7 @@ fun ScrollView(
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    GearLazyColumn(
+    LazyColumn(
         modifier = modifier.then(physics.modifier()),
         state = state.raw,
         contentPadding = tokens.contentPadding,

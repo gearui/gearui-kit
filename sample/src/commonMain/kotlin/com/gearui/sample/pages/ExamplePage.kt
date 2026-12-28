@@ -5,7 +5,7 @@ import androidx.compose.runtime.getValue
 import com.gearui.components.navbar.NavBar
 import com.gearui.components.scaffold.PageScaffold
 import com.gearui.foundation.layout.Spacing
-import com.gearui.foundation.primitives.GearLazyColumn
+import com.gearui.foundation.primitives.LazyColumn
 import com.gearui.foundation.primitives.Text
 import com.gearui.primitives.composite.Card
 import com.gearui.runtime.LocalRuntimeEnvironment
@@ -51,8 +51,8 @@ fun ExamplePage(
                 onBackClick = onBack,
                 backgroundColor = colors.surface
             )
-            // GearLazyColumn dismisses anchored overlays when the page scrolls.
-            GearLazyColumn(
+            // LazyColumn dismisses anchored overlays when the page scrolls.
+            LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = listState,
                 contentPadding = PaddingValues(

@@ -1,7 +1,7 @@
 package com.gearui.sample.examples.image
 
 import androidx.compose.runtime.Composable
-import com.gearui.components.image.GearImage
+import com.gearui.components.image.Image
 import com.gearui.components.image.ImageFit
 import com.gearui.components.image.ImageLoadState
 import com.gearui.components.image.ImagePlaceholder
@@ -69,7 +69,7 @@ fun ImageExample(
                     "适应" to ImageFit.CONTAIN
                 ).forEach { (label, fit) ->
                     LabeledImage(label) {
-                        GearImage(
+                        Image(
                             painter = null,
                             fit = fit,
                             shape = ImageShape.ROUNDED,
@@ -93,7 +93,7 @@ fun ImageExample(
                     "圆形" to ImageShape.CIRCLE
                 ).forEach { (label, shape) ->
                     LabeledImage(label) {
-                        GearImage(
+                        Image(
                             painter = null,
                             shape = shape,
                             cornerRadius = Radius.md,
@@ -146,7 +146,7 @@ fun ImageExample(
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.lg)) {
                 LabeledImage("方形") {
-                    GearImage(
+                    Image(
                         painter = null,
                         shape = ImageShape.SQUARE,
                         showBorder = true,
@@ -156,7 +156,7 @@ fun ImageExample(
                     )
                 }
                 LabeledImage("圆角") {
-                    GearImage(
+                    Image(
                         painter = null,
                         shape = ImageShape.ROUNDED,
                         showBorder = true,
@@ -167,7 +167,7 @@ fun ImageExample(
                     )
                 }
                 LabeledImage("圆形") {
-                    GearImage(
+                    Image(
                         painter = null,
                         shape = ImageShape.CIRCLE,
                         showBorder = true,
@@ -208,7 +208,7 @@ fun ImageExample(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         row.forEach { number ->
-                            GearImage(
+                            Image(
                                 painter = null,
                                 shape = ImageShape.ROUNDED,
                                 cornerRadius = Radius.sm,

@@ -304,7 +304,7 @@ object OverlayManager {
 
 internal val LocalWindowOverlays = staticCompositionLocalOf { OverlayManager.legacy }
 
-/** Event target of one GearWindow. A disposed host cannot detach its replacement. */
+/** Event target of one Window. A disposed host cannot detach its replacement. */
 class WindowOverlays internal constructor() {
     val trace = InteractionTrace()
     internal var focused by mutableStateOf(true)

@@ -2,11 +2,11 @@ package com.gearui.sample.examples.scrollshadow
 
 import androidx.compose.runtime.Composable
 import com.gearui.components.scrollshadow.ScrollShadow
-import com.gearui.components.image.GearImage
+import com.gearui.components.image.Image
 import com.gearui.components.image.ImageShape
 import com.gearui.foundation.layout.Radius
 import com.gearui.foundation.layout.Spacing
-import com.gearui.foundation.primitives.GearLazyColumn
+import com.gearui.foundation.primitives.LazyColumn
 import com.gearui.foundation.primitives.Text
 import com.gearui.sample.config.ComponentInfo
 import com.gearui.sample.pages.ExamplePage
@@ -46,7 +46,7 @@ fun ScrollShadowExample(
                 modifier = Modifier.fillMaxWidth().height(ViewportHeight),
                 color = colors.surface,
             ) {
-                GearLazyColumn(state = vertical, modifier = Modifier.fillMaxWidth()) {
+                LazyColumn(state = vertical, modifier = Modifier.fillMaxWidth()) {
                     items(12) { index ->
                         Text(
                             text = "第 ${index + 1} 条协议条款",
@@ -75,7 +75,7 @@ fun ScrollShadowExample(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {
                     items(10) { index ->
-                        GearImage(
+                        Image(
                             painter = null,
                             shape = ImageShape.ROUNDED,
                             cornerRadius = Radius.xl,

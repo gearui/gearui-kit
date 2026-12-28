@@ -18,7 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.Composable
 import com.gearui.foundation.layout.Spacing
 import com.gearui.foundation.primitives.Icon
-import com.gearui.foundation.primitives.GearLazyRow
+import com.gearui.foundation.primitives.LazyRow
 import com.gearui.foundation.primitives.Text
 import com.gearui.theme.Theme
 import com.tencent.kuikly.compose.ui.semantics.Role
@@ -111,7 +111,7 @@ fun Tabs(
     Column(modifier = modifier.fillMaxWidth()) {
         when {
             scrollable -> {
-                GearLazyRow(
+                LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {

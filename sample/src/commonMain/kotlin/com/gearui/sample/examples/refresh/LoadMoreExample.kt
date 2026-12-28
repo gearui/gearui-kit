@@ -14,7 +14,7 @@ import com.gearui.components.refresh.pullRefreshItem
 import com.gearui.components.refresh.rememberPullRefreshState
 import com.gearui.components.scaffold.PageScaffold
 import com.gearui.foundation.layout.Spacing
-import com.gearui.foundation.primitives.GearLazyColumn
+import com.gearui.foundation.primitives.LazyColumn
 import com.gearui.foundation.primitives.Text
 import com.gearui.runtime.LocalRuntimeEnvironment
 import com.gearui.sample.config.ComponentInfo
@@ -92,7 +92,7 @@ fun LoadMoreExample(
                 onBackClick = onBack,
                 backgroundColor = colors.surface,
             )
-            GearLazyColumn(
+            LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = safeBottom),

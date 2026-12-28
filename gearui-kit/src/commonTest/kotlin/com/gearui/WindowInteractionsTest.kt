@@ -3,7 +3,7 @@ package com.gearui
 import com.gearui.navigation.NavRoute
 import com.gearui.navigation.NavigatorState
 import com.gearui.overlay.*
-import com.gearui.runtime.GearRuntime
+import com.gearui.runtime.WindowRuntime
 import com.tencent.kuikly.compose.ui.unit.dp
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
@@ -42,7 +42,7 @@ class WindowInteractionsTest {
     }
 
     @Test fun swipeDeleteCannotAlsoPopOrSurviveResizing() = runTest {
-        val runtime = GearRuntime(this)
+        val runtime = WindowRuntime(this)
         val window = runtime.overlays
         val nav = NavigatorState(Page("home"), window)
         nav.push(Page("inbox"))

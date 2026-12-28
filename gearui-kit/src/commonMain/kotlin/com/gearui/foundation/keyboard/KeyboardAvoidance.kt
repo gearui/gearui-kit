@@ -21,7 +21,7 @@ import com.tencent.kuikly.compose.ui.unit.dp
  *
  * GearUI's host contract is edge to edge, so the window never shrinks for the keyboard
  * and nothing moved a field that the keyboard covered. Now a field reports, while it
- * has focus, where its bottom is to the nearest [com.gearui.foundation.primitives.GearLazyColumn];
+ * has focus, where its bottom is to the nearest [com.gearui.foundation.primitives.LazyColumn];
  * that list alone pads its end by the keyboard's overlap and scrolls the field into
  * view. A field outside a list (a chat composer the page lays out itself) touches no
  * list, so a page that already handles the keyboard is not padded twice.

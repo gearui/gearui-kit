@@ -140,7 +140,7 @@ private fun UploadTile(
                 contentAlignment = Alignment.Center,
             ) {
                 if (item.thumbnail != null) {
-                    com.gearui.components.image.GearImage(
+                    com.gearui.components.image.Image(
                         painter = item.thumbnail,
                         modifier = Modifier.fillMaxSize(),
                         contentDescription = item.name,

@@ -4,6 +4,22 @@
 
 ## Overlay runtime
 
+### `InteractionTrace` — `import com.gearui.overlay.*`
+
+Source: `commonMain/kotlin/com/gearui/overlay/InteractionTrace.kt`
+
+```kotlin
+// Diagnostic decisions only. Never capture view references, text, routes or account IDs.
+enum class InteractionReason
+    // members: entries: Resize, Background, RouteChange, SessionEnd, HostDisposed, HostChanged, NewLayer, BackInactive, BackKeyboard, BackLayer, BackBlocked, BackRow, BackNavigation, StaleRow, PointerBlocked, StaleTarget, FocusDeferred, FocusReplaced, FocusResumed, FocusDetached, FocusOwnerChanged, FocusRouteChanged, FocusRequested
+
+// Window-local, UI-thread only. The oldest entry is evicted after 64 decisions.
+class InteractionTrace internal constructor()
+    // members: data class Entry(val sequence: Long, val reason: InteractionReason, val cancelledFocus: Boolean)
+    //   var enabled = false
+    //   fun snapshot(): List<Entry> = entries.toList()
+```
+
 ### `Overlay` — `import com.gearui.overlay.*`
 
 Source: `commonMain/kotlin/com/gearui/overlay/Overlay.kt`
@@ -81,9 +97,11 @@ object OverlayManager
     //   fun notifyRouteChange() = legacy.notifyRouteChange()
     //   fun hasOverlay(): Boolean = legacy.hasOverlay()
 
-// Event target of one GearWindow. A disposed host cannot detach its replacement.
+// Event target of one Window. A disposed host cannot detach its replacement.
 class WindowOverlays internal constructor()
-    // members: fun setWindowFocused(value: Boolean)
+    // members: val trace = InteractionTrace()
+    //   fun endSession()
+    //   fun setWindowFocused(value: Boolean)
     //   fun notifyScroll()
     //   fun notifyOutsideClick()
     //   fun notifyBackPress()

@@ -35,7 +35,7 @@ enum class ScrollShadowVisibility { AUTO, START, END, BOTH, NONE }
  * ```kotlin
  * val state = rememberLazyListState()
  * ScrollShadow(state, Modifier.height(listHeight)) {
- *     GearLazyColumn(state = state) { … }
+ *     LazyColumn(state = state) { … }
  * }
  * ```
  *

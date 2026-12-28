@@ -197,7 +197,7 @@ enum class LoadMoreStatus
 // Call it last inside a lazy list, as [pullRefreshItem] is called first:
 //
 // ```kotlin
-// GearLazyColumn(state = listState) {
+// LazyColumn(state = listState) {
 //     pullRefreshItem(refreshState, onRefresh = ::reload, listState = listState)
 //     items(orders) { OrderRow(it) }
 //     loadMoreItem(listState, status, onLoadMore = ::loadNextPage)
@@ -240,7 +240,7 @@ Source: `commonMain/kotlin/com/gearui/components/refresh/PullRefresh.kt`
 // ```kotlin
 // val listState = rememberLazyListState()
 // val refreshState = rememberPullRefreshState(isRefreshing)
-// GearLazyColumn(state = listState) {
+// LazyColumn(state = listState) {
 //     pullRefreshItem(refreshState, onRefresh = ::reload, listState = listState)
 // …
 fun LazyListScope.pullRefreshItem(

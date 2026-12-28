@@ -40,35 +40,19 @@ fun BasicTextField(
     accessibilityLabel: String? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
 )
-```
 
-### `GearLazyColumn` — `import com.gearui.foundation.primitives.*`
-
-Source: `commonMain/kotlin/com/gearui/foundation/primitives/GearLazyColumn.kt`
-
-```kotlin
+// Keeps native selection and IME composition in the caller's editing state.
 @Composable
-fun GearLazyColumn(
+fun BasicTextField(
+    state: TextFieldState,
     modifier: Modifier = Modifier,
-    state: LazyListState = rememberLazyListState(),
-    contentPadding: PaddingValues = PaddingValues(0.dp),
-    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
-    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
-    userScrollEnabled: Boolean = true,
-    avoidKeyboard: Boolean = true,
-    content: LazyListScope.() -> Unit
-)
-
-// GearLazyRow - wrapped horizontal lazy list
-@Composable
-fun GearLazyRow(
-    modifier: Modifier = Modifier,
-    state: LazyListState = rememberLazyListState(),
-    contentPadding: PaddingValues = PaddingValues(0.dp),
-    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
-    verticalAlignment: Alignment.Vertical = Alignment.Top,
-    userScrollEnabled: Boolean = true,
-    content: LazyListScope.() -> Unit
+    enabled: Boolean = true,
+    singleLine: Boolean = false,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
+    style: com.gearui.foundation.typography.TextStyle = Theme.typography.bodyMedium,
+    accessibilityLabel: String? = null,
 )
 ```
 
@@ -117,6 +101,63 @@ fun Icon(
     size: Dp = IconSizes.Default.lg,
     tint: Color = Theme.colors.foreground,
     fill: Boolean = false,
+)
+```
+
+### `LazyColumn` — `import com.gearui.foundation.primitives.*`
+
+Source: `commonMain/kotlin/com/gearui/foundation/primitives/LazyColumn.kt`
+
+```kotlin
+@Composable
+fun LazyColumn(
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    userScrollEnabled: Boolean = true,
+    avoidKeyboard: Boolean = true,
+    content: LazyListScope.() -> Unit
+)
+
+// Pass false for clearFocusOnDrag when scrolling an editor accessory.
+@Composable
+fun LazyColumn(
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    userScrollEnabled: Boolean = true,
+    avoidKeyboard: Boolean = true,
+    clearFocusOnDrag: Boolean,
+    content: LazyListScope.() -> Unit
+)
+
+// LazyRow - wrapped horizontal lazy list
+@Composable
+fun LazyRow(
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
+    verticalAlignment: Alignment.Vertical = Alignment.Top,
+    userScrollEnabled: Boolean = true,
+    content: LazyListScope.() -> Unit
+)
+
+// Pass false for clearFocusOnDrag when scrolling an editor accessory.
+@Composable
+fun LazyRow(
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
+    verticalAlignment: Alignment.Vertical = Alignment.Top,
+    userScrollEnabled: Boolean = true,
+    clearFocusOnDrag: Boolean,
+    content: LazyListScope.() -> Unit
 )
 ```
 
@@ -209,7 +250,7 @@ Source: `commonMain/kotlin/com/gearui/foundation/primitives/ScrollView.kt`
 // - consistent padding / spacing
 // - consistent bounce / physics
 // - a consistent scrollbar policy
-// - what a page that scrolls owes its overlays and fields, through [GearLazyColumn]:
+// - what a page that scrolls owes its overlays and fields, through [LazyColumn]:
 //   a drag dismisses anchored overlays (a Select's menu would otherwise float away
 //   from its field) and hides the keyboard, and a focused field inside is kept above
 //   the keyboard. A form page built on a bare LazyColumn left its fields under it.
@@ -296,6 +337,20 @@ fun Text(
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
     textAlign: TextAlign? = null
+)
+
+// [Text] for an [AnnotatedString]: the same style mapping, with spans for colour and
+// background inside one text node — a diff's added and removed lines, a highlight —
+// rather than a node per line.
+@Composable
+fun StyledText(
+    text: AnnotatedString,
+    modifier: Modifier = Modifier,
+    style: TextStyle = Theme.typography.bodyMedium,
+    color: Color = Theme.colors.foreground,
+    softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
 )
 ```
 

@@ -183,6 +183,11 @@ public final class com/gearui/components/agenttrace/AgentStep {
 
 public final class com/gearui/components/agenttrace/AgentTraceKt {
 	public static final fun AgentTrace (Ljava/util/List;Lcom/tencent/kuikly/compose/ui/Modifier;Ljava/lang/String;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun AgentTrace (Ljava/util/List;ZLkotlin/jvm/functions/Function1;Lcom/tencent/kuikly/compose/ui/Modifier;Ljava/lang/String;ILandroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/gearui/components/aicomposer/AIComposerKt {
+	public static final fun AIComposer (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lcom/tencent/kuikly/compose/ui/Modifier;ZZZZLjava/lang/Integer;ILcom/tencent/kuikly/compose/ui/focus/FocusRequester;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/gearui/components/alert/AlertKt {
@@ -198,6 +203,23 @@ public final class com/gearui/components/alert/AlertStatus : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/gearui/components/alert/AlertStatus;
 	public static fun values ()[Lcom/gearui/components/alert/AlertStatus;
+}
+
+public final class com/gearui/components/approval/ApprovalActions {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
+	public final fun getApproveLabel ()Ljava/lang/String;
+	public final fun getOnApprove ()Lkotlin/jvm/functions/Function0;
+	public final fun getOnReject ()Lkotlin/jvm/functions/Function0;
+	public final fun getRejectLabel ()Ljava/lang/String;
+}
+
+public final class com/gearui/components/approval/ApprovalCardKt {
+	public static final fun ApprovalCard (Ljava/lang/String;Lcom/tencent/kuikly/compose/ui/Modifier;Lcom/gearui/components/approval/ApprovalActions;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/gearui/components/artifactpreview/ArtifactPreviewKt {
+	public static final fun ArtifactPreview (Ljava/lang/String;Ljava/lang/String;Lcom/tencent/kuikly/compose/ui/Modifier;Ljava/lang/Boolean;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/gearui/components/avatar/AvatarGroupItem {
@@ -677,6 +699,7 @@ public final class com/gearui/components/dialog/ConfirmDialogKt {
 public final class com/gearui/components/dialog/Dialog {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/gearui/components/dialog/Dialog;
+	public final fun Host-KWy5De8 (ZZLcom/tencent/kuikly/compose/ui/graphics/Color;Lkotlin/jvm/functions/Function0;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public final fun Host-q4iB41U (ZZLcom/tencent/kuikly/compose/ui/graphics/Color;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
@@ -2586,7 +2609,7 @@ public final class com/gearui/components/image/ImageFit : java/lang/Enum {
 }
 
 public final class com/gearui/components/image/ImageKt {
-	public static final fun GearImage-9tELljc (Lcom/tencent/kuikly/compose/ui/graphics/painter/Painter;Lcom/tencent/kuikly/compose/ui/Modifier;Ljava/lang/String;Lcom/gearui/components/image/ImageShape;Lcom/gearui/components/image/ImageFit;FZFLjava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;III)V
+	public static final fun Image-9tELljc (Lcom/tencent/kuikly/compose/ui/graphics/painter/Painter;Lcom/tencent/kuikly/compose/ui/Modifier;Ljava/lang/String;Lcom/gearui/components/image/ImageShape;Lcom/gearui/components/image/ImageFit;FZFLjava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;III)V
 	public static final fun ImageGallery-pc8g2zU (Ljava/util/List;Lcom/tencent/kuikly/compose/ui/Modifier;IFFLcom/gearui/components/image/ImageShape;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 	public static final fun ImagePlaceholder (Lcom/tencent/kuikly/compose/ui/Modifier;Ljava/lang/String;Lcom/gearui/components/icon/IconSource;Landroidx/compose/runtime/Composer;II)V
 	public static final fun ImageWithState-LC7XJc4 (Lcom/tencent/kuikly/compose/ui/graphics/painter/Painter;Lcom/gearui/components/image/ImageLoadState;Lcom/tencent/kuikly/compose/ui/Modifier;Ljava/lang/String;Lcom/gearui/components/image/ImageShape;Lcom/gearui/components/image/ImageFit;FLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
@@ -3903,6 +3926,28 @@ public final class com/gearui/components/textarea/TextareaLayout : java/lang/Enu
 	public static fun values ()[Lcom/gearui/components/textarea/TextareaLayout;
 }
 
+public final class com/gearui/components/timeline/RealtimeTimelineKt {
+	public static final fun Timeline (Lcom/gearui/components/timeline/TimelinePage;Lcom/tencent/kuikly/compose/foundation/lazy/LazyListState;Lcom/tencent/kuikly/compose/ui/Modifier;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Timeline (Lcom/gearui/components/timeline/TimelinePage;Lcom/tencent/kuikly/compose/foundation/lazy/LazyListState;Lcom/tencent/kuikly/compose/ui/Modifier;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/gearui/components/timeline/TimelineAnchor {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/Object;IF)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun component2 ()I
+	public final fun component3 ()F
+	public final fun copy (Ljava/lang/Object;IF)Lcom/gearui/components/timeline/TimelineAnchor;
+	public static synthetic fun copy$default (Lcom/gearui/components/timeline/TimelineAnchor;Ljava/lang/Object;IFILjava/lang/Object;)Lcom/gearui/components/timeline/TimelineAnchor;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIndex ()I
+	public final fun getKey ()Ljava/lang/Object;
+	public final fun getOffsetDp ()F
+	public fun hashCode ()I
+	public final fun offsetAt (F)I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/gearui/components/timeline/TimelineColor : java/lang/Enum {
 	public static final field DEFAULT Lcom/gearui/components/timeline/TimelineColor;
 	public static final field ERROR Lcom/gearui/components/timeline/TimelineColor;
@@ -3912,6 +3957,25 @@ public final class com/gearui/components/timeline/TimelineColor : java/lang/Enum
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/gearui/components/timeline/TimelineColor;
 	public static fun values ()[Lcom/gearui/components/timeline/TimelineColor;
+}
+
+public final class com/gearui/components/timeline/TimelineDirection : java/lang/Enum {
+	public static final field Newer Lcom/gearui/components/timeline/TimelineDirection;
+	public static final field Older Lcom/gearui/components/timeline/TimelineDirection;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/gearui/components/timeline/TimelineDirection;
+	public static fun values ()[Lcom/gearui/components/timeline/TimelineDirection;
+}
+
+public final class com/gearui/components/timeline/TimelineFollow {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (F)V
+	public synthetic fun <init> (FILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getFollowing ()Z
+	public final fun returnToEnd ()V
+	public final fun shouldFollow (ZZ)Z
+	public final fun userScrolled (ZF)V
 }
 
 public final class com/gearui/components/timeline/TimelineItem {
@@ -3945,6 +4009,29 @@ public final class com/gearui/components/timeline/TimelineMode : java/lang/Enum 
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/gearui/components/timeline/TimelineMode;
 	public static fun values ()[Lcom/gearui/components/timeline/TimelineMode;
+}
+
+public final class com/gearui/components/timeline/TimelinePage {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
+	public final fun position (IIF)Lcom/gearui/components/timeline/TimelineAnchor;
+	public final fun resolve (Lcom/gearui/components/timeline/TimelineAnchor;Z)Ljava/lang/Integer;
+	public static synthetic fun resolve$default (Lcom/gearui/components/timeline/TimelinePage;Lcom/gearui/components/timeline/TimelineAnchor;ZILjava/lang/Object;)Ljava/lang/Integer;
+}
+
+public final class com/gearui/components/timeline/TimelinePaging {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun begin (Lcom/gearui/components/timeline/TimelineDirection;Ljava/lang/Object;)Lcom/gearui/components/timeline/TimelinePaging$Ticket;
+	public final fun cancel (Lcom/gearui/components/timeline/TimelinePaging$Ticket;)V
+	public final fun finish (Lcom/gearui/components/timeline/TimelinePaging$Ticket;Z)Z
+	public final fun reset ()V
+}
+
+public final class com/gearui/components/timeline/TimelinePaging$Ticket {
+	public static final field $stable I
+	public final fun getCursor ()Ljava/lang/Object;
+	public final fun getDirection ()Lcom/gearui/components/timeline/TimelineDirection;
 }
 
 public final class com/gearui/components/toast/Toast {
@@ -4854,17 +4941,20 @@ public final class com/gearui/foundation/motion/Motions {
 }
 
 public final class com/gearui/foundation/primitives/BasicTextFieldKt {
+	public static final fun BasicTextField (Lcom/tencent/kuikly/compose/foundation/text/input/TextFieldState;Lcom/tencent/kuikly/compose/ui/Modifier;ZZILcom/tencent/kuikly/compose/foundation/text/input/InputTransformation;Lcom/tencent/kuikly/compose/foundation/text/input/OutputTransformation;Lcom/gearui/foundation/typography/TextStyle;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
 	public static final fun BasicTextField-gvzp9Vc (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/tencent/kuikly/compose/ui/Modifier;Ljava/lang/String;ZZZIIIZLkotlin/jvm/functions/Function0;Lcom/tencent/kuikly/compose/ui/focus/FocusRequester;Lcom/tencent/kuikly/compose/ui/graphics/Brush;Lkotlin/jvm/functions/Function3;Lcom/tencent/kuikly/compose/ui/text/TextStyle;Lcom/tencent/kuikly/compose/ui/text/input/VisualTransformation;Ljava/lang/String;ILandroidx/compose/runtime/Composer;III)V
-}
-
-public final class com/gearui/foundation/primitives/GearLazyColumnKt {
-	public static final fun GearLazyColumn (Lcom/tencent/kuikly/compose/ui/Modifier;Lcom/tencent/kuikly/compose/foundation/lazy/LazyListState;Lcom/tencent/kuikly/compose/foundation/layout/PaddingValues;Lcom/tencent/kuikly/compose/foundation/layout/Arrangement$Vertical;Lcom/tencent/kuikly/compose/ui/Alignment$Horizontal;ZZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
-	public static final fun GearLazyRow (Lcom/tencent/kuikly/compose/ui/Modifier;Lcom/tencent/kuikly/compose/foundation/lazy/LazyListState;Lcom/tencent/kuikly/compose/foundation/layout/PaddingValues;Lcom/tencent/kuikly/compose/foundation/layout/Arrangement$Horizontal;Lcom/tencent/kuikly/compose/ui/Alignment$Vertical;ZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/gearui/foundation/primitives/IconKt {
 	public static final fun Icon-I0RZKcA (Lcom/tencent/kuikly/compose/ui/graphics/painter/Painter;Lcom/tencent/kuikly/compose/ui/Modifier;FLcom/tencent/kuikly/compose/ui/graphics/Color;Landroidx/compose/runtime/Composer;II)V
 	public static final fun Icon-xaCIo9M (Lcom/gearui/components/icon/IconSource;Lcom/tencent/kuikly/compose/ui/Modifier;FJZLandroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/gearui/foundation/primitives/LazyColumnKt {
+	public static final fun LazyColumn (Lcom/tencent/kuikly/compose/ui/Modifier;Lcom/tencent/kuikly/compose/foundation/lazy/LazyListState;Lcom/tencent/kuikly/compose/foundation/layout/PaddingValues;Lcom/tencent/kuikly/compose/foundation/layout/Arrangement$Vertical;Lcom/tencent/kuikly/compose/ui/Alignment$Horizontal;ZZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LazyColumn (Lcom/tencent/kuikly/compose/ui/Modifier;Lcom/tencent/kuikly/compose/foundation/lazy/LazyListState;Lcom/tencent/kuikly/compose/foundation/layout/PaddingValues;Lcom/tencent/kuikly/compose/foundation/layout/Arrangement$Vertical;Lcom/tencent/kuikly/compose/ui/Alignment$Horizontal;ZZZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LazyRow (Lcom/tencent/kuikly/compose/ui/Modifier;Lcom/tencent/kuikly/compose/foundation/lazy/LazyListState;Lcom/tencent/kuikly/compose/foundation/layout/PaddingValues;Lcom/tencent/kuikly/compose/foundation/layout/Arrangement$Horizontal;Lcom/tencent/kuikly/compose/ui/Alignment$Vertical;ZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LazyRow (Lcom/tencent/kuikly/compose/ui/Modifier;Lcom/tencent/kuikly/compose/foundation/lazy/LazyListState;Lcom/tencent/kuikly/compose/foundation/layout/PaddingValues;Lcom/tencent/kuikly/compose/foundation/layout/Arrangement$Horizontal;Lcom/tencent/kuikly/compose/ui/Alignment$Vertical;ZZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/gearui/foundation/primitives/ListKt {
@@ -4934,6 +5024,7 @@ public final class com/gearui/foundation/primitives/SurfaceTokens {
 }
 
 public final class com/gearui/foundation/primitives/TextKt {
+	public static final fun StyledText-lC3leuI (Lcom/tencent/kuikly/compose/ui/text/AnnotatedString;Lcom/tencent/kuikly/compose/ui/Modifier;Lcom/gearui/foundation/typography/TextStyle;JZIILandroidx/compose/runtime/Composer;II)V
 	public static final fun Text-TCaLUto (Ljava/lang/String;Lcom/tencent/kuikly/compose/ui/Modifier;Lcom/gearui/foundation/typography/TextStyle;JIIZLcom/tencent/kuikly/compose/ui/text/style/TextAlign;Landroidx/compose/runtime/Composer;II)V
 }
 
@@ -6339,6 +6430,58 @@ public final class com/gearui/navigation/TabHostKt {
 	public static final fun TabHost (IILcom/tencent/kuikly/compose/ui/Modifier;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/gearui/overlay/InteractionReason : java/lang/Enum {
+	public static final field BackBlocked Lcom/gearui/overlay/InteractionReason;
+	public static final field BackInactive Lcom/gearui/overlay/InteractionReason;
+	public static final field BackKeyboard Lcom/gearui/overlay/InteractionReason;
+	public static final field BackLayer Lcom/gearui/overlay/InteractionReason;
+	public static final field BackNavigation Lcom/gearui/overlay/InteractionReason;
+	public static final field BackRow Lcom/gearui/overlay/InteractionReason;
+	public static final field Background Lcom/gearui/overlay/InteractionReason;
+	public static final field FocusDeferred Lcom/gearui/overlay/InteractionReason;
+	public static final field FocusDetached Lcom/gearui/overlay/InteractionReason;
+	public static final field FocusOwnerChanged Lcom/gearui/overlay/InteractionReason;
+	public static final field FocusReplaced Lcom/gearui/overlay/InteractionReason;
+	public static final field FocusRequested Lcom/gearui/overlay/InteractionReason;
+	public static final field FocusResumed Lcom/gearui/overlay/InteractionReason;
+	public static final field FocusRouteChanged Lcom/gearui/overlay/InteractionReason;
+	public static final field HostChanged Lcom/gearui/overlay/InteractionReason;
+	public static final field HostDisposed Lcom/gearui/overlay/InteractionReason;
+	public static final field NewLayer Lcom/gearui/overlay/InteractionReason;
+	public static final field PointerBlocked Lcom/gearui/overlay/InteractionReason;
+	public static final field Resize Lcom/gearui/overlay/InteractionReason;
+	public static final field RouteChange Lcom/gearui/overlay/InteractionReason;
+	public static final field SessionEnd Lcom/gearui/overlay/InteractionReason;
+	public static final field StaleRow Lcom/gearui/overlay/InteractionReason;
+	public static final field StaleTarget Lcom/gearui/overlay/InteractionReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/gearui/overlay/InteractionReason;
+	public static fun values ()[Lcom/gearui/overlay/InteractionReason;
+}
+
+public final class com/gearui/overlay/InteractionTrace {
+	public static final field $stable I
+	public final fun getEnabled ()Z
+	public final fun setEnabled (Z)V
+	public final fun snapshot ()Ljava/util/List;
+}
+
+public final class com/gearui/overlay/InteractionTrace$Entry {
+	public static final field $stable I
+	public fun <init> (JLcom/gearui/overlay/InteractionReason;Z)V
+	public final fun component1 ()J
+	public final fun component2 ()Lcom/gearui/overlay/InteractionReason;
+	public final fun component3 ()Z
+	public final fun copy (JLcom/gearui/overlay/InteractionReason;Z)Lcom/gearui/overlay/InteractionTrace$Entry;
+	public static synthetic fun copy$default (Lcom/gearui/overlay/InteractionTrace$Entry;JLcom/gearui/overlay/InteractionReason;ZILjava/lang/Object;)Lcom/gearui/overlay/InteractionTrace$Entry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCancelledFocus ()Z
+	public final fun getReason ()Lcom/gearui/overlay/InteractionReason;
+	public final fun getSequence ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/gearui/overlay/OverlayController {
 	public static final field $stable I
 	public fun <init> ()V
@@ -6512,6 +6655,8 @@ public final class com/gearui/overlay/OverlayTransition : java/lang/Enum {
 
 public final class com/gearui/overlay/WindowOverlays {
 	public static final field $stable I
+	public final fun endSession ()V
+	public final fun getTrace ()Lcom/gearui/overlay/InteractionTrace;
 	public final fun hasOverlay ()Z
 	public final fun notifyBackPress ()V
 	public final fun notifyOutsideClick ()V
@@ -6613,21 +6758,6 @@ public final class com/gearui/primitives/composite/CardKt {
 
 public final class com/gearui/primitives/composite/ListItemKt {
 	public static final fun ListItem (Ljava/lang/String;Lcom/tencent/kuikly/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
-}
-
-public final class com/gearui/runtime/GearRuntime {
-	public static final field $stable I
-	public final fun getHeight-UdJoRJA ()F
-	public final fun getInsets ()Lcom/gearui/runtime/WindowInsetsState;
-	public final fun getOverlays ()Lcom/gearui/overlay/WindowOverlays;
-	public final fun getScope ()Lkotlinx/coroutines/CoroutineScope;
-	public final fun getWidth-UdJoRJA ()F
-}
-
-public final class com/gearui/runtime/GearRuntimeKt {
-	public static final fun GearWindow (Lcom/gearui/runtime/WindowInsetsState;Lcom/tencent/kuikly/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
-	public static final fun GearWindow (Lcom/tencent/kuikly/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
-	public static final fun getLocalGearRuntime ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
 public final class com/gearui/runtime/KeyboardInset {
@@ -6734,6 +6864,21 @@ public final class com/gearui/runtime/WindowInsetsState {
 	public final fun mergeWith (Lcom/gearui/runtime/SafeArea;)Lcom/gearui/runtime/SafeArea;
 	public final fun updateKeyboardHeight-fIIWN6E (F)V
 	public final fun updateSafeArea-KlVn7e8 (FFFF)V
+}
+
+public final class com/gearui/runtime/WindowRuntime {
+	public static final field $stable I
+	public final fun getHeight-UdJoRJA ()F
+	public final fun getInsets ()Lcom/gearui/runtime/WindowInsetsState;
+	public final fun getOverlays ()Lcom/gearui/overlay/WindowOverlays;
+	public final fun getScope ()Lkotlinx/coroutines/CoroutineScope;
+	public final fun getWidth-UdJoRJA ()F
+}
+
+public final class com/gearui/runtime/WindowRuntimeKt {
+	public static final fun Window (Lcom/gearui/runtime/WindowInsetsState;Lcom/tencent/kuikly/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Window (Lcom/tencent/kuikly/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun getLocalWindowRuntime ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
 public final class com/gearui/system/AndroidHapticFeedback : com/gearui/system/HapticFeedback {

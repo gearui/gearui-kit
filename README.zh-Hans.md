@@ -31,14 +31,14 @@
 ## 组件一览
 
 <!-- component-index:begin -->
-**90 个组件**，分 6 类，每一个在 sample 里都有对应演示页。
+**92 个组件**，分 6 类，每一个在 sample 里都有对应演示页。
 
 | 分类 | 组件 |
 | --- | --- |
 | 基础（12） | `Button`、`ButtonGroup`、`FabMenu`、`Icon`、`Link`、`SuggestionChips`、`CloseButton`、`PressableFeedback`、`Text`、`Tag`、`Badge`、`Divider` |
 | 表单（23） | `Input`、`Checkbox`、`AgreementCheckbox`、`Radio`、`InputOTP`、`ComboBox`、`NumberField`、`ToggleButton`、`InputGroup`、`Switch`、`Slider`、`Stepper`、`Textarea`、`Rate`、`Select`、`Picker`、`DatePicker`、`Upload`、`Form`、`Cascader`、`ListBox`、`Questionnaire`、`ColorPicker` |
 | 导航（8） | `NavBar`、`BottomNavBar`、`Tabs`、`Drawer`、`Steps`、`IndexBar`、`Segmented`、`Toolbar` |
-| 数据展示（25） | `List`、`Card`、`Cell`、`CellGroup`、`Table`、`Image`、`ImageViewer`、`Avatar`、`ScrollShadow`、`Collapse`、`Progress`、`Empty`、`Skeleton`、`Timeline`、`Calendar`、`Format`、`Watermark`、`Meter`、`User`、`Code`、`CodeBlock`、`Reasoning`、`ToolCallCard`、`AgentTrace`、`Kbd` |
+| 数据展示（27） | `List`、`Card`、`Cell`、`CellGroup`、`Table`、`Image`、`ImageViewer`、`Avatar`、`ScrollShadow`、`Collapse`、`Progress`、`Empty`、`Skeleton`、`Timeline`、`Timeline 10K`、`LazyColumn 10K`、`Calendar`、`Format`、`Watermark`、`Meter`、`User`、`Code`、`CodeBlock`、`Reasoning`、`ToolCallCard`、`AgentTrace`、`Kbd` |
 | 反馈（15） | `SwipeCell`、`ActionSheet`、`Toast`、`Dialog`、`Tooltip`、`ContextMenu`、`Loading`、`Alert`、`NoticeBar`、`Notification`、`Snackbar`、`Popup`、`Popover`、`Result`、`Tour` |
 | 布局（7） | `Grid`、`Swiper`、`SearchBar`、`PullRefresh`、`LoadMore`、`BottomSheet`、`BackTop` |
 
@@ -121,6 +121,8 @@
 | `Empty` | 空状态 | 空数据提示 |
 | `Skeleton` | 骨架屏 | 加载占位 |
 | `Timeline` | 时间轴 | 时间线展示 |
+| `Timeline 10K` | 实时列表基准 | 万条记录插入与高度变化 |
+| `LazyColumn 10K` | 原始列表对照 | 万条记录性能对照 |
 | `Calendar` | 日历 | 日历展示 |
 | `Format` | 本地化格式 | 万亿缩写、相对时间、农历 |
 | `Watermark` | 水印 | 页面水印 |

@@ -69,28 +69,6 @@ abstract class View : ComposeContainer()
     //   open fun autoWrapApp(): Boolean = true
 ```
 
-### `GearRuntime` — `import com.gearui.runtime.*`
-
-Source: `commonMain/kotlin/com/gearui/runtime/GearRuntime.kt`
-
-```kotlin
-// One identity and cancellation scope per mounted window. Access on its UI thread.
-class GearRuntime internal constructor(val scope: CoroutineScope, val insets: WindowInsetsState = WindowInsetsState())
-    // members: val overlays = WindowOverlays()
-    //   var width: Dp by mutableStateOf(0.dp)
-    //   var height: Dp by mutableStateOf(0.dp)
-
-val LocalGearRuntime = staticCompositionLocalOf<GearRuntime> {
-
-// Key the host by window identity if a composition can be reused for another window.
-@Composable
-fun GearWindow(modifier: Modifier = Modifier, content: @Composable () -> Unit)
-
-// Pass the same per-window instance to the native insets listener.
-@Composable
-fun GearWindow(insets: WindowInsetsState, modifier: Modifier = Modifier, content: @Composable () -> Unit)
-```
-
 ### `RuntimeEnvironment` — `import com.gearui.runtime.*`
 
 Source: `commonMain/kotlin/com/gearui/runtime/RuntimeEnvironment.kt`
@@ -165,6 +143,28 @@ object RuntimeInsetsBridge
     //   fun updateKeyboardHeight(height: Dp) = legacy.updateKeyboardHeight(height)
     //   fun clear() = legacy.clear()
     //   fun mergeWith(base: SafeArea): SafeArea = legacy.mergeWith(base)
+```
+
+### `WindowRuntime` — `import com.gearui.runtime.*`
+
+Source: `commonMain/kotlin/com/gearui/runtime/WindowRuntime.kt`
+
+```kotlin
+// One identity and cancellation scope per mounted window. Access on its UI thread.
+class WindowRuntime internal constructor(val scope: CoroutineScope, val insets: WindowInsetsState = WindowInsetsState())
+    // members: val overlays = WindowOverlays()
+    //   var width: Dp by mutableStateOf(0.dp)
+    //   var height: Dp by mutableStateOf(0.dp)
+
+val LocalWindowRuntime = staticCompositionLocalOf<WindowRuntime> {
+
+// Key the host by window identity if a composition can be reused for another window.
+@Composable
+fun Window(modifier: Modifier = Modifier, content: @Composable () -> Unit)
+
+// Pass the same per-window instance to the native insets listener.
+@Composable
+fun Window(insets: WindowInsetsState, modifier: Modifier = Modifier, content: @Composable () -> Unit)
 ```
 
 ### `Haptics` — `import com.gearui.system.*`

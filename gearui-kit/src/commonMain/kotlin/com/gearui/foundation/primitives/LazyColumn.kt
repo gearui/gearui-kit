@@ -17,10 +17,10 @@ import com.tencent.kuikly.compose.foundation.gestures.awaitEachGesture
 import com.tencent.kuikly.compose.foundation.gestures.awaitFirstDown
 import com.tencent.kuikly.compose.foundation.layout.Arrangement
 import com.tencent.kuikly.compose.foundation.layout.PaddingValues
-import com.tencent.kuikly.compose.foundation.lazy.LazyColumn
+import com.tencent.kuikly.compose.foundation.lazy.LazyColumn as KuiklyLazyColumn
 import com.tencent.kuikly.compose.foundation.lazy.LazyListScope
 import com.tencent.kuikly.compose.foundation.lazy.LazyListState
-import com.tencent.kuikly.compose.foundation.lazy.LazyRow
+import com.tencent.kuikly.compose.foundation.lazy.LazyRow as KuiklyLazyRow
 import com.tencent.kuikly.compose.foundation.lazy.rememberLazyListState
 import com.tencent.kuikly.compose.ui.Alignment
 import com.tencent.kuikly.compose.ui.Modifier
@@ -35,7 +35,7 @@ import com.gearui.overlay.LocalWindowOverlays
 import kotlin.math.abs
 
 /**
- * GearLazyColumn - wrapped vertical lazy list
+ * LazyColumn - wrapped vertical lazy list
  *
  * On top of the plain LazyColumn it adds:
  * - notifying OverlayManager when the user drags, so floating layers dismiss on scroll
@@ -59,7 +59,7 @@ internal class ListScroll {
     fun started() { count++ }
 }
 
-// Legacy roots without GearWindow retain the previous shared behavior.
+// Legacy roots without Window retain the previous shared behavior.
 internal val LocalListScroll = androidx.compose.runtime.staticCompositionLocalOf { ListScroll() }
 
 // Pointer input reads the origin directly. Only keyboard avoidance observes the
@@ -78,7 +78,7 @@ internal class ListGeometry {
 }
 
 @Composable
-fun GearLazyColumn(
+fun LazyColumn(
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(0.dp),
@@ -93,14 +93,14 @@ fun GearLazyColumn(
      */
     avoidKeyboard: Boolean = true,
     content: LazyListScope.() -> Unit
-) = GearLazyColumn(
+) = LazyColumn(
     modifier, state, contentPadding, verticalArrangement, horizontalAlignment, userScrollEnabled, avoidKeyboard,
     clearFocusOnDrag = true, content = content,
 )
 
 /** Pass false for clearFocusOnDrag when scrolling an editor accessory. */
 @Composable
-fun GearLazyColumn(
+fun LazyColumn(
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(0.dp),
@@ -159,7 +159,7 @@ fun GearLazyColumn(
     val geometry = remember { ListGeometry() }
 
     CompositionLocalProvider(LocalKeyboardAvoider provides avoider) {
-    LazyColumn(
+    KuiklyLazyColumn(
         modifier = modifier
             .onGloballyPositioned {
                 val bounds = it.boundsInRoot()
@@ -207,10 +207,10 @@ fun GearLazyColumn(
 private val KeyboardAvoidanceMargin = 12.dp
 
 /**
- * GearLazyRow - wrapped horizontal lazy list
+ * LazyRow - wrapped horizontal lazy list
  */
 @Composable
-fun GearLazyRow(
+fun LazyRow(
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(0.dp),
@@ -218,14 +218,14 @@ fun GearLazyRow(
     verticalAlignment: Alignment.Vertical = Alignment.Top,
     userScrollEnabled: Boolean = true,
     content: LazyListScope.() -> Unit
-) = GearLazyRow(
+) = LazyRow(
     modifier, state, contentPadding, horizontalArrangement, verticalAlignment, userScrollEnabled,
     clearFocusOnDrag = true, content = content,
 )
 
 /** Pass false for clearFocusOnDrag when scrolling an editor accessory. */
 @Composable
-fun GearLazyRow(
+fun LazyRow(
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(0.dp),
@@ -238,7 +238,7 @@ fun GearLazyRow(
     val overlays = LocalWindowOverlays.current
     val focusManager = LocalFocusManager.current
 
-    LazyRow(
+    KuiklyLazyRow(
         modifier = modifier.ownsHorizontalDrag { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 0 }.pointerInput(clearFocusOnDrag) {
             val dragThreshold = 10f
 

@@ -64,6 +64,8 @@ read its signatures in the file named in the last column.
 | `Empty` | Empty state / 空数据提示 | api/components-data-display.md |
 | `Skeleton` | Loading placeholder / 加载占位 | api/components-data-display.md |
 | `Timeline` | Timeline display / 时间线展示 | api/components-data-display.md |
+| `Timeline 10K` | Prepend and resize 10,000 rows / 万条记录插入与高度变化 | api/primitives.md |
+| `LazyColumn 10K` | 10,000 rows without Timeline / 万条记录性能对照 | api/primitives.md |
 | `Calendar` | Calendar display / 日历展示 | api/components-data-display.md |
 | `Format` | Compact numbers, relative time, lunar / 万亿缩写、相对时间、农历 | api/primitives.md |
 | `Watermark` | Page watermark / 页面水印 | api/components-data-display.md |

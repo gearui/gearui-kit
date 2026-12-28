@@ -6,7 +6,7 @@ import com.gearui.components.scaffold.PageScaffold
 import com.gearui.components.timeline.Timeline
 import com.gearui.components.timeline.TimelinePage
 import com.gearui.foundation.primitives.Text
-import com.gearui.foundation.primitives.GearLazyColumn
+import com.gearui.foundation.primitives.LazyColumn
 import com.gearui.theme.Theme
 import com.tencent.kuikly.compose.foundation.background
 import com.tencent.kuikly.compose.foundation.layout.*
@@ -61,7 +61,7 @@ fun TimelineBenchmark(onBack: () -> Unit, baseline: Boolean = false) {
                 }
             }
             if (baseline) {
-                GearLazyColumn(modifier = Modifier.fillMaxSize(), state = state) {
+                LazyColumn(modifier = Modifier.fillMaxSize(), state = state) {
                     items(count = rows.size, key = { rows[it] }) { index -> content(rows[index]) }
                 }
             } else {

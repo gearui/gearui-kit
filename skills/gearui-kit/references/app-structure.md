@@ -235,7 +235,7 @@ fun MainShell(onOpenArticle: (String) -> Unit, onOpenSettings: () -> Unit) {
 }
 ```
 
-Each tab is a `PageScaffold` with its own `NavBar` (no back button) over a `GearLazyColumn`.
+Each tab is a `PageScaffold` with its own `NavBar` (no back button) over a `LazyColumn`.
 `BottomNavBar` consumes the bottom safe area itself. A tab is composed the first time it is
 selected, so do not rely on an unvisited tab's `LaunchedEffect` to load anything early.
 

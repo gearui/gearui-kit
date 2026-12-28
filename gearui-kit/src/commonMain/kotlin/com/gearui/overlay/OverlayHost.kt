@@ -234,7 +234,7 @@ fun OverlayHost(
         }
 
         // Overlay layer, always on top.
-        // Scroll dismissal is triggered by components such as GearLazyColumn via OverlayManager.notifyScroll().
+        // Scroll dismissal is triggered by components such as LazyColumn via OverlayManager.notifyScroll().
         // Overlay content needs the viewport too (a dialog sizes itself against it),
         // not only the page content above.
         CompositionLocalProvider(LocalLastActivated provides controller.activation, LocalOverlayViewportSize provides hostSize) {

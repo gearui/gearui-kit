@@ -7,7 +7,7 @@ import com.gearui.foundation.control.ControlGeometry
 import com.gearui.foundation.interaction.pressScale
 import com.tencent.kuikly.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.remember
-import com.tencent.kuikly.compose.foundation.Image
+import com.tencent.kuikly.compose.foundation.Image as KuiklyImage
 import com.tencent.kuikly.compose.foundation.background
 import com.tencent.kuikly.compose.foundation.border
 import com.tencent.kuikly.compose.foundation.clickable
@@ -64,7 +64,7 @@ sealed class ImageLoadState {
 }
 
 /**
- * GearImage - Enhanced image component
+ * Image - Enhanced image component
  *
  * Image display component
  *
@@ -78,7 +78,7 @@ sealed class ImageLoadState {
  *
  * Example:
  * ```
- * GearImage(
+ * Image(
  *     painter = painterResource("image.png"),
  *     contentDescription = "Sample image",
  *     shape = ImageShape.ROUNDED,
@@ -87,7 +87,7 @@ sealed class ImageLoadState {
  * ```
  */
 @Composable
-fun GearImage(
+fun Image(
     painter: Painter?,
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
@@ -142,7 +142,7 @@ fun GearImage(
     }
 
     if (painter != null) {
-        Image(
+        KuiklyImage(
             painter = painter,
             contentDescription = contentDescription,
             modifier = imageModifier,
@@ -221,7 +221,7 @@ fun ImageWithState(
             }
 
             is ImageLoadState.Success -> {
-                GearImage(
+                Image(
                     painter = painter,
                     contentDescription = contentDescription,
                     shape = shape,
@@ -271,7 +271,7 @@ fun ImageGallery(
                     // Position, not identity: indexOf picked the first match, so every
                     // repeated painter (all nulls while loading) reported index 0.
                     val globalIndex = rowIndex * columns + index
-                    GearImage(
+                    Image(
                         painter = painter,
                         shape = shape,
                         fit = ImageFit.COVER,

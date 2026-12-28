@@ -23,6 +23,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Public component names
+        run: python3 scripts/ci/check_component_names.py
+
       - name: Generated control tokens
         run: |
           python3 scripts/generate_tokens.py --check

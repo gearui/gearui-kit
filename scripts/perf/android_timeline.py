@@ -98,6 +98,6 @@ def main(serial, baseline=False, trace=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("serial")
-    parser.add_argument("--baseline", action="store_true", help="render the same rows with GearLazyColumn")
+    parser.add_argument("--baseline", action="store_true", help="render the same rows with LazyColumn")
     parser.add_argument("--trace", type=Path, help="capture Perfetto separately from the gfxinfo gate")
     main(**vars(parser.parse_args()))

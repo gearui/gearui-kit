@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Breaking change for 2.0. Rename `GearImage` to `Image`, `GearLazyColumn` to
+  `LazyColumn`, `GearLazyRow` to `LazyRow`, and `GearWindow` to `Window`.
+  Rename `GearRuntime` and `LocalGearRuntime` to `WindowRuntime` and
+  `LocalWindowRuntime`. Packages and parameters stay the same. Update imports,
+  recompile consumers and alias native imports when both implementations are
+  needed. See [the migration guide](docs/COMPONENT_NAMES_2.0.md).
+
 - 2.0 branch updates KuiklyUI to 2.34.0 across Android, Web, iOS and OHOS.
   The Kotlin compiler and artifact suffixes remain unchanged.
 

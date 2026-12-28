@@ -33,7 +33,7 @@ import com.tencent.kuikly.compose.ui.unit.Dp
  * ```kotlin
  * val listState = rememberLazyListState()
  * val refreshState = rememberPullRefreshState(isRefreshing)
- * GearLazyColumn(state = listState) {
+ * LazyColumn(state = listState) {
  *     pullRefreshItem(refreshState, onRefresh = ::reload, listState = listState)
  *     items(rows) { Row(it) }
  * }

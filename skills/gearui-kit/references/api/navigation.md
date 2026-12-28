@@ -155,6 +155,10 @@ fun <R : NavRoute> Navigator(
 // …
 @Composable
 fun <R : NavRoute> rememberNavigatorController(initialRoute: R): NavigatorController<R>
+
+// Routes from root to top, excluding transient overlay state. The list is detached
+// from the controller. Hosts must project route objects to safe values before saving.
+fun <R : NavRoute> NavigatorController<R>.snapshotRoutes(): List<R>
 ```
 
 ### `TabHost` — `import com.gearui.navigation.*`

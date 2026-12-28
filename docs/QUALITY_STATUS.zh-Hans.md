@@ -95,7 +95,7 @@ bash scripts/verification/test-android-release-metadata.sh
 
 文本 before 相对 old 的合并 P95 仍高 0.422 ms，但前帧平均阻塞从 3.399 降至 2.376 ms。手势内预期帧起点间隔超过 25 ms 的次数从 5 增至 19。after 相对 before 在六组中仅两组 P95 更低，图片四组仅一组更低。保留减少内容构造的改动，未确认显示收益，未引入限帧或开放正式包阴影缓存。需真机复核。
 
-**历史与重建。** 新 UI 通过本地稳定键插入测试，列表由 200 条增至 300 条，五次均保持 ID 107、35 px。每次等待 650 ms 后读数，不能排除中途瞬时跳动。同一进程累计 101 次首次定位和 100 次 Activity 销毁。第 10、100 次重建后及静置 30 秒 PSS 分别为 95,506、101,446、95,488 KiB。测试使用真实 MessageRow 与 GearLazyColumn，未覆盖服务端分页、完整聊天路由、已读同步和附件解密。
+**历史与重建。** 新 UI 通过本地稳定键插入测试，列表由 200 条增至 300 条，五次均保持 ID 107、35 px。每次等待 650 ms 后读数，不能排除中途瞬时跳动。同一进程累计 101 次首次定位和 100 次 Activity 销毁。第 10、100 次重建后及静置 30 秒 PSS 分别为 95,506、101,446、95,488 KiB。测试使用真实 MessageRow 与 LazyColumn，未覆盖服务端分页、完整聊天路由、已读同步和附件解密。
 
 **图片内存。** after 版本的 200 条图片消息循环使用 32 张 480 × 320 JPEG，本地解码后走真实缩略图路径。连续 10 分钟、490 次往返，逐分钟对比滑动前后的图片代表色，进程未重启。第 1–3 分钟与第 8–10 分钟 PSS 中位数分别为 99,152 和 99,553 KiB，原生堆为 21,140 和 21,560 KiB。采样最高 PSS 为 100,482 KiB，静置 30 秒后为 96,330 KiB。未测试无限新图、原图峰值和 GPU 驻留。
 
@@ -107,7 +107,7 @@ bash scripts/verification/test-android-release-metadata.sh
 
 原版与缓存各 675 帧，手势内未匹配到提交的中间回调分别有 23 和 22 次。超过 33.33 ms 的间隔分别有 16 和 21 个，其中 3 和 8 个包含收到输入后没有 traversal 的中间回调。两组都只有 2 个长间隔紧跟至少 4 ms 的缓冲区阻塞。缓存组 8 个中有 6 个集中在 c7，后续提交帧的 flush 为 9.8–25.2 ms。未发现单次 doFrame 多次 traversal。输入可能已到边界或被合并，不能把每个没有 traversal 的回调判为掉帧，也不能据此更改 Kuikly 调度。
 
-**下游列表。** privchat-app `a6ad5d58` 的 `scripts/verification/README-android-shadow.md` 给出临时补丁与复跑步骤。privchat-ui `5cea149` 的 ChannelItem 和 MessageRow 各使用 200 行固定 DTO，模拟器为 Android 16、1080 × 1700、420 dpi。不可调试 localDebug、关闭阴影缓存。两次对照交换版本与场景顺序，每轮 4 次往返。仅测试行组件和 GearLazyColumn，不含完整页面、网络、分页和已读业务。构建成功，lintVital 仍报告 Kotlin 2.4 与分析器 2.2 元数据不匹配。
+**下游列表。** privchat-app `a6ad5d58` 的 `scripts/verification/README-android-shadow.md` 给出临时补丁与复跑步骤。privchat-ui `5cea149` 的 ChannelItem 和 MessageRow 各使用 200 行固定 DTO，模拟器为 Android 16、1080 × 1700、420 dpi。不可调试 localDebug、关闭阴影缓存。两次对照交换版本与场景顺序，每轮 4 次往返。仅测试行组件和 LazyColumn，不含完整页面、网络、分页和已读业务。构建成功，lintVital 仍报告 Kotlin 2.4 与分析器 2.2 元数据不匹配。
 
 **优化。** `0dd3176` 将列表原点保存在拖动处理器与布局共享的普通字段，底边变化才写键盘避让状态。连续相同位置原先会调用状态 setter，Compose 已能过滤等值更新，不能将省去的 setter 调用等同于省去重组。SideEffect 仅统计提交，不能识别取消的组合。位置探针在列表外层使用相同的 boundsInRoot 读数，不统计内部测量次数。
 

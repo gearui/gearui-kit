@@ -11,7 +11,7 @@ import com.gearui.components.indexbar.IndexBar
 import com.gearui.components.navbar.NavBar
 import com.gearui.components.scaffold.PageScaffold
 import com.gearui.foundation.layout.Spacing
-import com.gearui.foundation.primitives.GearLazyColumn
+import com.gearui.foundation.primitives.LazyColumn
 import com.gearui.foundation.primitives.Text
 import com.gearui.runtime.LocalRuntimeEnvironment
 import com.gearui.sample.config.ComponentInfo
@@ -84,7 +84,7 @@ fun IndexBarExample(
                 backgroundColor = colors.surface,
             )
             Box(Modifier.fillMaxSize()) {
-                GearLazyColumn(
+                LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = safeBottom),

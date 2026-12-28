@@ -5,7 +5,7 @@ import com.gearui.overlay.LocalWindowOverlays
 import com.tencent.kuikly.compose.ui.layout.onSizeChanged
 import com.tencent.kuikly.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.flow.collect
-import com.gearui.foundation.primitives.GearLazyColumn
+import com.gearui.foundation.primitives.LazyColumn
 import com.tencent.kuikly.compose.foundation.lazy.LazyListState
 import com.tencent.kuikly.compose.ui.Modifier
 import kotlin.math.roundToInt
@@ -108,7 +108,7 @@ fun <T, K : Any> Timeline(
             }
         }
     }
-    GearLazyColumn(modifier = modifier.onSizeChanged { width = it.width }, state = state, avoidKeyboard = avoidKeyboard) {
+    LazyColumn(modifier = modifier.onSizeChanged { width = it.width }, state = state, avoidKeyboard = avoidKeyboard) {
         items(count = page.rows.size, key = { page.keys[it] }) { index -> row(index, page.rows[index]) }
         if (footer != null) item { footer() }
     }

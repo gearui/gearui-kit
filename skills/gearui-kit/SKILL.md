@@ -28,7 +28,7 @@ Each rule exists because the hand-made alternative fails on KuiklyUI in a specif
 2. **Kit components only.** A tappable thing is a `Button`, a `Cell`, a `Link`, a row
    with `Modifier.rowClickable`, or content in `PressableFeedback`. On KuiklyUI
    `LocalIndication` never reaches the native view, so a bare `.clickable` shows no
-   press at all. Lists are `GearLazyColumn` (it dismisses overlays and the keyboard on
+   press at all. Lists are `LazyColumn` (it dismisses overlays and the keyboard on
    scroll and keeps a focused field above the keyboard). Icons are `Icons.*` — never
    emoji or symbols.
 3. **Tokens only.** `val colors = Theme.colors` first; spacing from `Spacing`, corners
@@ -97,7 +97,7 @@ import com.gearui.foundation.border.BorderWidth
 import com.gearui.foundation.typography.IconSizes
 import com.gearui.foundation.primitives.Text
 import com.gearui.foundation.primitives.Icon
-import com.gearui.foundation.primitives.GearLazyColumn
+import com.gearui.foundation.primitives.LazyColumn
 import com.gearui.foundation.list.rowClickable
 import com.gearui.components.icon.*                                 // Icons.house … (each icon is an extension property)
 import com.gearui.components.scaffold.PageScaffold
@@ -115,7 +115,7 @@ Every other component is `com.gearui.components.<lowercased name>.*`
 
 ## A screen
 
-A pushed page: `PageScaffold` + `NavBar` + `GearLazyColumn`, everything from tokens.
+A pushed page: `PageScaffold` + `NavBar` + `LazyColumn`, everything from tokens.
 
 ```kotlin
 @Composable
@@ -133,7 +133,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenProfile: () -> Unit) {
                 onBackClick = onBack,
                 backgroundColor = colors.surface,
             )
-            GearLazyColumn(
+            LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = Spacing.lg, top = Spacing.lg, end = Spacing.lg,

@@ -33,3 +33,10 @@
 - [x] 继续指令到达服务后丢弃 HTTP 响应体，从列表确认已落库，使用同一请求号重试并核对同一记录 ID。同号改正文返回 WORKSPACE_EXECUTION_CONFLICT。全新读取两次时间线，顺序和数量均符合预期。另一账号发送、暂停和读取时间线均返回 WORKSPACE_NOT_FOUND。
 - [ ] 节点没有执行模型。仍需验证执行中的取消、恢复后模型输出、执行器故障重试、三端正式页面与工具及产物回放。丢弃响应体只模拟客户端未读取回执。
 - 复测入口为 privchat-application-module-workspace/scripts/conversation-e2e.mts。用 start-isolated-room-stack.sh 启动本机隔离服务，加载其 env.sh 后用 privchat-sdk-typescript/node_modules/.bin/tsx 运行，结束后用 stop-isolated-room-stack.sh 清理。
+
+### 2026-12-28 真实执行器的停止与继续
+
+- [x] 在 Mac 上运行 weey-agent/native/tests/acp_live.rs 的 workspace_pause_recovery。通过生产 Rust Engine、SQLite 和本机 codex-acp 2.3.0 使用已登录的 Codex，三轮真实交互。先记住本轮口令，再启动临时目录内的延迟写入。确认开始标记存在才取消，收到 cancelled 后关闭适配器，超过 30 秒仍无延迟写入。
+- [x] 以缺失的适配器路径制造一次启动失败，恢复正常配置，重新打开同一账本并恢复原生会话。继续指令不含口令。成功后再投递同一条指令，历史中只有一次助手回复匹配该口令。该用例显式选择运行，会消耗账号额度。
+- [x] 修复 Rust 上行协议拒绝成功事件 revisions 的问题。与应用端一致校验成功状态、目录唯一性、最多 17 项及两种互斥版本格式。保留不含版本的旧事件。协议库 87 项、引擎 82 项通过，包括执行器重启期间拒绝新命令并允许恢复后重试、回执丢失不重复执行。
+- [ ] 将正式页面、服务端指派与真实执行器串在同一轮验证。核对任务暂停标记、实际停止、失败提示、人工重试、跨窗口历史和产物。当前服务联调和执行器联调分开运行，未验证执行中异常断连后自动恢复。

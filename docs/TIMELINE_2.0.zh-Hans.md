@@ -910,3 +910,36 @@ GPU completion 与 HWC release 分别通过类型、跟踪编号和 RenderThread
 
 A3/D3 的全程负载范围 36.19–43.78，外部 CPU 占比差 2.70 个百分点。两轮各有 119 个有效 HWUI 尾部样本，提交时已超时 13/14 帧，GPU 完成阶段首次超时 13/25 帧，之后首次超时 2/3 帧。36 个可关联的 GPU 完成阶段首次超时样本中，全部匹配的信号时间均晚于截止时间。D3 未带来收益，正式适配器继续直接交付。预热单轮 3.11% 不计入验收。两种后端的宿主负载不同，不能把绝对差异当作同负载加速比。
 反向补测 D4 的单轮卡顿率为 51.89%。A4 等待 90 秒仍未达到配对启动条件，整组排除。三个 CSV 只含六轮完成配对的样本，共 1,124 条绘制记录。
+
+### 宿主 GPU 下的位图复用和绘制阶段对照
+
+同一个 R8 localRelease 验收包，SHA-256 `7c0e26f47dcfa68f77ee865eb1565eb511c800a7cf97acf8821f24f493d95453`。在 privchat-app 的 `e62618d1` 上依次应用 android-lists.patch 和 equal-scroll.patch，使用离线消息夹具，跳过 Rust 重编和 Release lint。API 36 四核模拟器，1080×1920、420 dpi、飞行模式，`-gpu host`，SurfaceFlinger 确认 Apple M1 Max，应用 Skia OpenGL。此路径包含模拟器图形转译，无法代表 Android 真机驱动。
+
+A 每次解码，B 开启会话内位图复用，均直接交付、关闭预上传。先预热 A0/B0，再运行 `PAIR_LOAD=1 bash equal-scroll.sh OUT A1 B1 B2 A2`，分别在新目录补测 A3 B3 和 B4 A4。每轮记录启动和后续六次宿主一分钟负载，配对极差 ≤10，模拟器外部 CPU 差 ≤5 个百分点。使用 privchat-app 068e071e 的分析脚本，合并完整配对后运行以下检查，保留超出负载门槛的诊断行，结论仅使用 stable=True。
+
+```sh
+python3 equal_scroll.py OUT > scroll.csv
+python3 command_cpu.py OUT draws.csv > summary.csv
+```
+
+- [滚动校验](TIMELINE_HARDWARE_SCROLL_ANDROID.csv) 检查 193 个位置、17,808 px 往返、配对首屏消息像素、图片解码上传及 trace 完整性。卡顿率使用 gfxinfo 全轮 Janky frames。
+- [逐帧数据](TIMELINE_HARDWARE_DRAWS_ANDROID.csv) 取同一 RenderThread 上 flush 与 Running 时间的交集。操作标记以区间并集计时。另按OpsTask 准备前、准备、准备结束到执行开始、执行、执行后分五段，缺边界留空。阶段和标记属于不同统计口径，不能相加。阶段间的 CPU 时间可能含驱动和转译工作，无法直接换算为 GPU 执行时间。
+- [汇总](TIMELINE_HARDWARE_SUMMARY_ANDROID.csv) 统计超过或等于 4 ms 的 dequeueBuffer 与 HWC release 等待线程的时间交集。后者独立于 SurfaceFlinger 合成中的 HWC 调用。只在同一等待线程捕获唯一 enable 和相同内核标识的 signal 时归因。GPU 完成到显示时间线结束仅覆盖 FrameStats 可配对尾段，不能等同于屏幕点亮时间。
+
+四对共 2,012 次绘制均匹配 Skia 边界。前三对负载极差为 10.20、10.62、12.10，均排除，含 B3 单轮 1.16%。第四对先 B 后 A，负载 23.79–27.70，外部 CPU 差 0.78 个百分点。下表时间单位为 ms。
+
+| 指标 | A4 关闭缓存 | B4 开启缓存 |
+|---|---:|---:|
+| 卡顿帧 / 总帧 | 38/249 (15.26%) | 43/253 (17.00%) |
+| 回程命中 / 全程上传 | 0 / 44 | 8 / 37 |
+| flush CPU P95 | 4.466 | 4.559 |
+| 准备结束至执行开始 CPU P95 | 4.286 | 4.447 |
+| 执行阶段 CPU P95 | 0.168 | 0.269 |
+| 提交至 GPU 完成 P95 | 14.009 | 14.405 |
+| GPU 完成至显示时间线结束 P95 | 28.467 | 46.462 |
+| SurfaceFlinger Late Present | 16/249 | 23/252 |
+| HWC release 等待次数 / 等待 P95 | 11 / 16.463 | 8 / 0.880 |
+
+1. 34 次 flush ≥4 ms 中 28 次未包含目标图片上传。操作标记并集仅占 flush CPU 的 4.97% / 6.98%。下一轮优先用可追踪的 Skia 构建区分准备与执行之间的资源提交、驱动调用和模拟器转译开销，保留同负载反向对照。
+2. 53 次 dequeueBuffer ≥4 ms 均未与匹配到的 HWC release 等待线程区间重叠。19 次 HWC 等待均缺少唯一内核关联，不能排除其他缓冲区依赖。另有 29 个可关联的 GPU 完成阶段首次超时样本全部在截止后收到内核信号。
+3. B4 上传少 7 次，结束时 GPU 内存多 2,457,600 字节，显示等待 P95 增加约 18 ms。只有一对合格，尚不能断言缓存导致显示回退。维持原默认策略，3% 目标未通过。

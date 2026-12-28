@@ -25,8 +25,11 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 OHPM="/Applications/DevEco-Studio.app/Contents/tools/ohpm/bin/ohpm"
 LIBS="$HERE/libs"
 
+RENDER_VERSION=$(sed -n 's/.*"@kuikly-open\/render":[[:space:]]*"\([0-9.]*\)".*/\1/p' "$HERE/entry/oh-package.json5")
+[[ $RENDER_VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected pinned Kuikly renderer" >&2; exit 1; }
+
 PACKAGES=(
-  "@kuikly-open/render:2.30.0"
+  "@kuikly-open/render:$RENDER_VERSION"
   "@tencent/libpag:4.5.2"
   "@kuiklybase/knoi:0.0.4"
   "@ohos/hypium:1.0.28"
@@ -93,14 +96,14 @@ cp entry/oh-package.json5 /tmp/gearui-entry-oh-package.bak
 cp oh-package.json5 /tmp/gearui-root-oh-package.bak
 trap 'mv /tmp/gearui-entry-oh-package.bak entry/oh-package.json5; mv /tmp/gearui-root-oh-package.bak oh-package.json5' EXIT
 
-python3 - "$LIBS" <<'PY'
+python3 - "$LIBS" "$RENDER_VERSION" <<'PY' || exit 1
 import sys, os, re
 libs = sys.argv[1]
 def local(pkg, ver):
     return os.path.join(libs, pkg.replace('/', '_').replace('@', '_') + f'-{ver}.har')
 
 for path, deps in (
-    ('entry/oh-package.json5', [X, ('@tencent/libpag', '4.5.2'), ('@kuiklybase/knoi', '0.0.4')]),
+    ('entry/oh-package.json5', [('@kuikly-open/render', sys.argv[2]), ('@tencent/libpag', '4.5.2'), ('@kuiklybase/knoi', '0.0.4')]),
     ('oh-package.json5', [('@ohos/hypium', '1.0.28'), ('@ohos/hamock', '1.0.0')]),
 ):
     s = open(path, encoding='utf-8').read()

@@ -303,7 +303,7 @@ Canvas path. Physical device verification is pending.
 | Web (H5) | Chromium-based browsers | Every sample page loads, scrolls and resizes in both themes (Playwright, Chromium) | Keyboard operation and focus order; Safari/WebKit |
 | HarmonyOS | — | Builds end to end (kit, NAPI glue, HAP) | Running on a device or emulator |
 
-Toolchain: Kotlin **2.4.21**, KuiklyUI **2.33.1**, Compose Multiplatform **1.7.3**. KuiklyUI's Maven coordinates carry the upstream compiler suffix (`2.33.1-2.1.21`), which names the Kotlin version Kuikly was *built* with — not ours. Don't "align" the two; a newer Kotlin consumes the older artifacts.
+Toolchain: Kotlin **2.4.21**, KuiklyUI **2.34.0**, Compose Multiplatform **1.7.3**. KuiklyUI's Maven coordinates carry the upstream compiler suffix (`2.34.0-2.1.21`), which names the Kotlin version Kuikly was *built* with — not ours. Don't "align" the two; a newer Kotlin consumes the older artifacts.
 
 Web apps must also apply the [Compose JS workaround](./sample/jsApp/README.md#kotlin-2421-and-compose-js-173) in the final link module. Maven does not propagate this configuration.
 

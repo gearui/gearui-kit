@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- 2.0 branch updates KuiklyUI to 2.34.0 across Android, Web, iOS and OHOS.
+  The Kotlin compiler and artifact suffixes remain unchanged.
+
 Main is `1.1.0-beta1` (not published; consumed from source). The latest release on Maven
 Central is 1.0.0.
 

@@ -1,12 +1,12 @@
 PODS:
-  - OpenKuiklyIOSRender (2.33.1)
+  - OpenKuiklyIOSRender (2.34.0)
   - sample (1.0)
   - SDWebImage (5.21.7):
     - SDWebImage/Core (= 5.21.7)
   - SDWebImage/Core (5.21.7)
 
 DEPENDENCIES:
-  - OpenKuiklyIOSRender (from `https://github.com/Tencent-TDS/KuiklyUI.git`, tag `2.33.1`)
+  - OpenKuiklyIOSRender (from `https://github.com/Tencent-TDS/KuiklyUI.git`, tag `2.34.0`)
   - sample (from `../`)
   - SDWebImage (= 5.21.7)
 
@@ -17,20 +17,20 @@ SPEC REPOS:
 EXTERNAL SOURCES:
   OpenKuiklyIOSRender:
     :git: https://github.com/Tencent-TDS/KuiklyUI.git
-    :tag: 2.33.1
+    :tag: 2.34.0
   sample:
     :path: "../"
 
 CHECKOUT OPTIONS:
   OpenKuiklyIOSRender:
     :git: https://github.com/Tencent-TDS/KuiklyUI.git
-    :tag: 2.33.1
+    :tag: 2.34.0
 
 SPEC CHECKSUMS:
-  OpenKuiklyIOSRender: 4380a201c2d42b39f1d7b405bf01c5dc0f552b07
+  OpenKuiklyIOSRender: aab30c4468dacd4eb8b644de8a5d105d8ed17e11
   sample: 22730c4d14ed23111677fcaa97bcdfeef3290d11
   SDWebImage: e9fc87c1aab89a8ab1bbd74eba378c6f53be8abf
 
 PODFILE CHECKSUM: 8d26963e08f8ef36ef9f196f362de645a37dccdc
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.17.0

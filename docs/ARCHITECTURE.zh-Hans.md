@@ -26,7 +26,7 @@ Kuikly Compose             渲染桥：每个 Compose 节点对应一个原生�
 
 - **依赖方向。** GearUI 编译依赖 Kuikly 的已发布制品
   （`com.tencent.kuikly-open:*`，runtime、渲染器、iOS Pods 全部取
-  `2.33.1-2.1.21`）。KSP 自 2.x 起独立版本号，不再随 Kuikly 发布。绝不修改或内嵌
+  `2.34.0-2.1.21`）。KSP 自 2.x 起独立版本号，不再随 Kuikly 发布。绝不修改或内嵌
   Kuikly 源码；行为缺口要么在 GearUI 内规避，要么
   记录后反馈上游（模糊渲染的四项缺口见
   [VISUAL_SPEC.zh-Hans.md](./VISUAL_SPEC.zh-Hans.md)）。

@@ -20,3 +20,9 @@
 - [ ] **结果审阅**。参考 [Codex Code Review](https://learn.chatgpt.com/docs/code-review?surface=app)。新增 ArtifactPreview，复用 CodeBlock 的差异显示。文件列表、变更摘要、定位到行和证据回链组成一次审阅。手机独立页，宽窗并排。切换布局保持文件、定位行和未发送批注。过期版本禁止确认。
 - [ ] **多轮输入**。参考 [AI Elements Prompt Input](https://elements.ai-sdk.dev/components/prompt-input)。组合现有输入、附件、SuggestionChips、Questionnaire，补齐 AIComposer。停止执行和发送追问分别处理。输入法组词时回车只确认组词，切窗保留草稿、附件和选区。
 - [ ] **端侧回归**。在 Android、iOS、OHOS 和 Web 检查 240、280、600、1024 dp 可用宽度及大字号。键盘和读屏按请求、详情、拒绝、允许顺序访问。流式更新不得抢焦点或把正在阅读历史的用户拉回底部。记录每次实际触发的请求数与最终决定。
+
+### 2026-12-28 接入边界
+
+- [x] 任务会话使用 AIComposer。宿主管理草稿、暂停、发送和继续，控件沿用 8000 字符上限和焦点请求。归档、控制台共用 WorkspaceRecord，有状态的工具记录用 ToolCallCard，无状态记录保留原文。ArtifactPreview 仅展开已投影文本，不访问文件或链接。
+- [x] Android devRelease 隔离页实际点按，空白发送计数为 0，分别展开工具参数与产物说明后收起。软键盘输入后发送，计数 1 且 Running，停止后 Idle 且计数仍为 1。应用 Release 定向测试 35 项、组件定向测试 12 项通过。OHOS 应用及 iOS 模拟器组件库编译通过。
+- [ ] 真实任务的暂停、继续、失败重试及历史回放，覆盖长文本与附件、窄窗、不同窗口的展开状态、读屏。iOS 和 OHOS 仍需完整页面操作。

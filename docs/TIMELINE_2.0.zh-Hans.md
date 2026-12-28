@@ -943,3 +943,32 @@ python3 command_cpu.py OUT draws.csv > summary.csv
 1. 34 次 flush ≥4 ms 中 28 次未包含目标图片上传。操作标记并集仅占 flush CPU 的 4.97% / 6.98%。下一轮优先用可追踪的 Skia 构建区分准备与执行之间的资源提交、驱动调用和模拟器转译开销，保留同负载反向对照。
 2. 53 次 dequeueBuffer ≥4 ms 均未与匹配到的 HWC release 等待线程区间重叠。19 次 HWC 等待均缺少唯一内核关联，不能排除其他缓冲区依赖。另有 29 个可关联的 GPU 完成阶段首次超时样本全部在截止后收到内核信号。
 3. B4 上传少 7 次，结束时 GPU 内存多 2,457,600 字节，显示等待 P95 增加约 18 ms。只有一对合格，尚不能断言缓存导致显示回退。维持原默认策略，3% 目标未通过。
+
+### Skia 准备与执行之间的 GLES 调用
+
+使用 privchat-app 068e071e 的离线验收夹具和同一 R8 localRelease 包，SHA-256 `d4d25cc3d3baf1c48feab16600d6f1d77d68a998420f5797ab8e9518c1d5e102`。API 36 四核模拟器，Apple M1 Max 宿主加速，Skia OpenGL，1080×1920、420 dpi、飞行模式。固定 193 个位置、17,808 px，A 关闭位图复用，B 开启。仍以宿主 14 次采样极差 ≤10、模拟器外部 CPU 差 ≤5 个百分点筛选。工作负载固定，宿主没有独占。
+
+- 在隔离包中允许 GLES 调试。独立安装和 APK 内置的库未被加载，预热不计入验收。1、2 组应用进程没有加载计时层，5 组显式关闭计时层。3、4 组使用同一库放在隔离应用数据目录，并从进程映射和实际调用标记确认加载。配置见 privchat-app 的 scripts/verification/timeline-native/GLES.md。
+- 每组先用 equal_scroll.py 校验首屏消息像素、位置、上传及 trace 完整性。command_cpu.py 在同线程 flush、Running 和 Skia 准备结束至执行开始的交集中统计 CPU，诊断组加 `--gles`。合并嵌套区间，调用开销包含追踪本身。仅对照组用于性能判断。
+- glBufferData 定义缓冲区存储，glBufferSubData 写入局部数据。两者合并覆盖率以整个间隙的 CPU 总时间为分母，不能直接解释为 GPU 执行、显存重新分配或图片上传。没有采集缓冲区内容、对象标识或物理 GPU 时间。
+
+#### 无计时层对照
+
+[滚动](TIMELINE_GLES_CONTROL_SCROLL_ANDROID.csv) · [汇总](TIMELINE_GLES_CONTROL_SUMMARY_ANDROID.csv) · [1,586 次绘制](TIMELINE_GLES_CONTROL_DRAWS_ANDROID.csv)
+
+| 顺序 | 卡顿帧 | 卡顿率 | Skia 间隙 CPU P95 (ms) | 提交至 GPU 完成 P95 (ms) | GPU 完成至显示结束 P95 (ms) | Late Present |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 | 19/258 | 7.36% | 2.906 | 16.132 | 29.491 | 16 |
+| B1 | 2/265 | 0.75% | 0.955 | 1.543 | 17.280 | 2 |
+| B5 | 5/263 | 1.90% | 1.905 | 4.183 | 18.573 | 5 |
+| A5 | 3/268 | 1.12% | 1.172 | 5.219 | 15.943 | 0 |
+
+第 2 对全程负载 10.12–21.12，超限排除。有效对照中 B 为 7/528 (1.33%)，A 为 22/526 (4.18%)。A1 外部 CPU 比 B1 高 4.15 个百分点，A1 的 12 次长 dequeue 均未与匹配的 HWC 释放等待重叠。B5 比 A5 上传更少、提交至完成更快，但显示等待更长，多 5 次 Late Present。两组均未获得 HWC 同一释放 fence 的内核身份。结合上一轮高负载回退，维持正式默认关闭，不能用低负载合并值验收通用 3% 目标。
+
+#### GLES 调用归因
+
+[滚动](TIMELINE_GLES_TRACE_SCROLL_ANDROID.csv) · [汇总](TIMELINE_GLES_TRACE_SUMMARY_ANDROID.csv) · [1,047 次绘制](TIMELINE_GLES_TRACE_DRAWS_ANDROID.csv)
+
+诊断顺序 B3、A3、A4、B4，两对均通过负载门槛。累计间隙 CPU 中 glBufferData 占 71.75%，glBufferSubData 占 24.25%，并集合计 96.00%，单轮范围 95.07%–96.82%。间隙 CPU ≥2 ms 的 44 次绘制全部以两类缓冲区调用为主，其中 35 次无同帧目标图片上传。这解释了为何位图复用减少 7 次上传仍无法稳定消除长尾。显示调度与 CPU 间隙分开分析，未对物理 GPU 等待作推断。
+
+下一步用诊断层按缓冲区目标、分配字节及更新范围分桶，在相同图片位置和像素下验证减少几何数据写入的方案。保留原始 GL 调用语义，避免跳过重分配破坏正在使用的缓冲区。需在更高负载和真实移动 GPU 复验。

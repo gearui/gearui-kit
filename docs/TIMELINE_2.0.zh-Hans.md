@@ -972,3 +972,40 @@ python3 command_cpu.py OUT draws.csv > summary.csv
 诊断顺序 B3、A3、A4、B4，两对均通过负载门槛。累计间隙 CPU 中 glBufferData 占 71.75%，glBufferSubData 占 24.25%，并集合计 96.00%，单轮范围 95.07%–96.82%。间隙 CPU ≥2 ms 的 44 次绘制全部以两类缓冲区调用为主，其中 35 次无同帧目标图片上传。这解释了为何位图复用减少 7 次上传仍无法稳定消除长尾。显示调度与 CPU 间隙分开分析，未对物理 GPU 等待作推断。
 
 下一步用诊断层按缓冲区目标、分配字节及更新范围分桶，在相同图片位置和像素下验证减少几何数据写入的方案。保留原始 GL 调用语义，避免跳过重分配破坏正在使用的缓冲区。需在更高负载和真实移动 GPU 复验。
+
+### 高负载下的缓冲区请求与写入范围
+
+同一 R8 localRelease 离线验收包，SHA-256 `e96f94ac5e2c37e50999f393c571705594983c7e1a7fd3be48ef8ce1c4a6cc74`。API 36 四核模拟器、Apple M1 Max 宿主加速、Skia OpenGL、1080×1920、420 dpi、飞行模式。每轮 193 个位置，17,808 px，A 关闭位图复用，B 开启。pressure-scroll.sh 在来宾系统增加两个持续计算任务。[调度采样](TIMELINE_BUFFER_WORKERS_ANDROID.csv) 显示四个有效样本中每个任务占用单核 86.69%–93.31%。沿用宿主负载极差 ≤10、外部 CPU 差 ≤5 个百分点的配对门槛。
+
+#### 调用归因
+
+[请求分桶](TIMELINE_BUFFER_RANGES_ANDROID.csv) · [滚动](TIMELINE_BUFFER_TRACE_SCROLL_ANDROID.csv) · [汇总](TIMELINE_BUFFER_TRACE_SUMMARY_ANDROID.csv) · [绘制](TIMELINE_BUFFER_TRACE_DRAWS_ANDROID.csv)
+
+B1、A1 合计 485 次绘制。每个目标均记录 485 次 GL_STREAM_DRAW 空数据存储请求和 485 次从偏移 0 开始的局部写入。只统计 Skia 准备结束至执行开始之间的运行 CPU 时间，同一调用被抢占时按 slice ID 合并。
+
+| 目标 | 单次存储请求 | 单次写入 | 请求累计 CPU | 写入累计 CPU | ≥1 ms 请求 / 写入次数 |
+|---|---:|---:|---:|---:|---:|
+| 顶点 GL_ARRAY_BUFFER | 32 KiB | 2944–4288 B | 288.58 ms | 62.15 ms | 80 / 2 |
+| 索引 GL_ELEMENT_ARRAY_BUFFER | 32 KiB | 432–648 B | 239.72 ms | 42.95 ms | 54 / 4 |
+
+glBufferData 占两类调用累计 CPU 的 83.4%。空数据请求量不能视为实际 GPU 新分配量，API 时间也包含模拟器转译。当前未记录对象身份，不能从写入上限推断可安全截短存储。正式路径不跳过请求或改写容量。
+
+#### 无计时层高负载对照
+
+[滚动](TIMELINE_BUFFER_CONTROL_SCROLL_ANDROID.csv) · [汇总](TIMELINE_BUFFER_CONTROL_SUMMARY_ANDROID.csv) · [绘制](TIMELINE_BUFFER_CONTROL_DRAWS_ANDROID.csv)
+
+| 指标 | A2 | B2 |
+|---|---:|---:|
+| 外部 CPU | 58.35% | 58.02% |
+| 卡顿率 | 76/245 (31.02%) | 68/239 (28.45%) |
+| 图片上传 | 44 | 37 |
+| 间隙 CPU P95 | 5.986 ms | 6.162 ms |
+| 提交至 GPU 完成 P95 | 17.197 ms | 15.820 ms |
+| GPU 完成至显示结束 P95 | 41.066 ms | 44.301 ms |
+| Late Present | 32 | 37 |
+
+B2 减少 7 次上传，但间隙与显示等待 P95 均有回退。B3 单轮 70.11%，A3 等待 90 秒未满足启动条件，整对排除。此次高负载未达到 3%，保留现有默认策略。
+
+#### 使用提示实验
+
+privchat-app d79cd250 的隔离计时层只对上述两类 32 KiB 空存储请求切换使用提示，保留大小、初始内容及调用顺序。[诊断记录](TIMELINE_BUFFER_DYNAMIC_ANDROID.csv) 中 870 次请求均记录 GL_DYNAMIC_DRAW (35048)。宿主负载 113.81–147.86，原提示组为 17.86–20.94，不能判断提示变更收益。未合入正式渲染路径。后续在可控负载下交错复验，并在可修改的 Skia 构建中评估按几何数据实际需求调整分配粒度，验证缓冲区生命周期、绘制正确性与高压尾延迟。

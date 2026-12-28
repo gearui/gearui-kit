@@ -1,0 +1,3 @@
+run,pixels,host,frames,jank,pct,framesPerStep,outHits,outDecodes,outUploads,backHits,backDecodes,backUploads,repeatedUploadMarkers,beforeGpuBytes,beforeImageTextures,afterGpuBytes,afterImageTextures,pssKiB,draws,flushP95Us,cpuP95Us,runnableP95Us,gpuTailP95Us,elapsedMs
+A2,17808,19.38,245,76,31.02,1.28,0,24,24,0,20,20,19,5903904,6,17580816,25,50470,248,7485,6156,1873,17196,8572
+B2,17808,20.89,239,68,28.45,1.24,0,24,24,8,12,13,7,5903904,6,20652816,30,67694,239,7252,6948,1048,15819,9280

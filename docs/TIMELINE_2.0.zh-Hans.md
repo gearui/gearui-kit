@@ -566,3 +566,13 @@ Android 16 ARM64 模拟器，Rust Release 单一测试二进制，每档按一�
 22 个工作进程下，原启动与预热的排队中位数分别为 897、701 ms，但首显从 3927 增到 4612 ms，会话就绪从 6709 增到 6822.5 ms。每臂只有两轮，暂不启用预热。下一步分离上下文中的首轮页面构造和启动副作用，避免只优化等待区间。
 
 额外一轮 22 进程 atrace 跟踪，搜索实际可见。注入的 DOWN 和 UP 共用事件时间。UP 前 642.947 ms 由 DOWN 前等待 357.791 ms、DOWN 分发 285.140 ms 和事件间隙 0.016 ms 构成。前一段主线程有 357.652 ms 落在 postAndWait，RenderThread 的 shader_compile 重叠 282.081 ms，dequeueBuffer 仅重叠 0.004 ms。DOWN 大部分时间落在 ViewPostImeInputStage。后续对照冷、热着色器缓存并细分按下处理。此样本包含模拟器驱动与调度成本，不能外推为真机 GPU 纯编译耗时，也不能解释历史约 56 秒 ANR。
+
+#### 自由窗口首次点击调度复测（12 月 28 日）
+
+[12 轮记录](TIMELINE_SCHED_ANDROID.csv)来自 Android 16 ARM64 独立模拟器、SwiftShader、1400×1000、160 dpi，GearUI sample benchmark 的首页 Button 入口。只做组件层对照，不能代表 privchat-app 在线消息页。按 InputDispatcher 的当前窗口左上角加 (130,230) 注入。第 1 轮 am start 后立即注入，收到 DOWN 但截图仍在首页。第 2、3 轮等 1.5 秒，第 4–6 轮同进程返回后重复点击，第 7–12 轮在 CPU 压力下等 2 秒。第 2–12 轮均截图核实进入 Button 页，未见样例 am_anr 或 am_crash。固定等待仅用于对照，业务验收仍应等待控件就绪并核对目标页。
+
+第 8 轮，22 个 yes 进程下，UP 前 1056.348 ms 分为 DOWN 前 312.406 ms、分发 706.671 ms 和两次分发之间 37.271 ms。DOWN 前 postAndWait 重叠 312.243 ms，dequeueBuffer 仅 4 μs。RenderThread 的 shader_compile 与等待重叠 284.331 ms，拆开后实际运行 40.186 ms，排队 244.145 ms。进程冷启动并不保证驱动缓存为空。
+
+该轮 DOWN 中 ViewPostImeInputStage 占 706.528 ms。主线程运行 1.746 ms、阻塞 704.916 ms，唤醒它的同进程 HRContextQueueH 在该窗口运行 75.709 ms、排队 630.962 ms。各线程并行，时长不可累加。尚未确认队列中具体哪个任务造成等待。
+
+第 9–12 轮仅在隔离模拟器中，于 am start 返回后调整样例上下文线程 nice，依次为 -2、-4、-4、-2。DOWN 分发依次为 397、258、76、18 ms，随轮次下降。无法排除缓存、启动负载及调度变化，保留产品默认优先级。后续应在同一业务页记录首次可交互帧、上下文任务起止和缓存命中，反向交错复测。仅保留聚合计时。displayMs 来自 am start，空白表示无对应冷启动，调度字段为微秒，unknown 表示观测不足。

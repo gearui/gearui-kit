@@ -51,16 +51,33 @@ fun AgentTrace(
     title: String? = null,
     collapseWhenDone: Boolean = true,
 ) {
+    val done = steps.isNotEmpty() && steps.all { it.status.isFinished }
+    var open by remember(done, collapseWhenDone) { mutableStateOf(!(done && collapseWhenDone)) }
+    AgentTrace(steps, expanded = open, onExpandedChange = { open = it }, modifier = modifier, title = title)
+}
+
+/**
+ * A controlled trace with one disclosure. The summary always describes all supplied steps.
+ * [previewCount] keeps recent steps visible when collapsed. Scope expansion to the run ID.
+ */
+@Composable
+fun AgentTrace(
+    steps: List<AgentStep>,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    previewCount: Int = 0,
+) {
     val colors = Theme.colors
     val strings = I18n.activity
-    val done = steps.isNotEmpty() && steps.all { it.status.isFinished }
-    var open by remember(done) { mutableStateOf(!(done && collapseWhenDone)) }
+    val visible = traceWindow(steps, expanded, previewCount)
     val outcome = traceOutcome(steps)
     val summary = traceSummary(strings, title, steps.size)
     Column(modifier.fillMaxWidth()) {
         DisclosureHeader(
-            expanded = open,
-            onToggle = { open = !open },
+            expanded = expanded,
+            onToggle = { onExpandedChange(!expanded) },
             label = "$summary, ${strings.of(outcome)}",
             padding = PaddingValues(vertical = Spacing.xs),
             gap = Spacing.sm,
@@ -69,11 +86,11 @@ fun AgentTrace(
             Text(summary, style = Theme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                 color = colors.foreground, modifier = Modifier.weight(1f))
         }
-        DisclosureBody(expanded = open, padding = PaddingValues(top = Spacing.xs)) {
+        DisclosureBody(expanded = visible.isNotEmpty(), padding = PaddingValues(top = Spacing.xs)) {
             Column {
-                steps.forEachIndexed { index, step ->
+                visible.forEachIndexed { index, step ->
                     key(step.id) {
-                        RailRow(isLast = index == steps.lastIndex, marker = { StatusGlyph(step.status) }) {
+                        RailRow(isLast = index == visible.lastIndex, marker = { StatusGlyph(step.status) }) {
                             Text(step.title, style = Theme.typography.bodySmall,
                                 color = if (step.status == ActivityStatus.Pending) colors.mutedForeground else colors.foreground)
                             step.description?.let {
@@ -103,4 +120,14 @@ internal fun traceOutcome(steps: List<AgentStep>): ActivityStatus = when {
 internal fun traceSummary(strings: ActivityStrings, title: String?, count: Int): String {
     val steps = strings.stepsSummaryFormat.formatArgs("count" to count)
     return if (title.isNullOrBlank()) steps else "$title · $steps"
+}
+
+/** For short runs the header still toggles between the summary and all rows. */
+internal fun traceWindow(steps: List<AgentStep>, expanded: Boolean, previewCount: Int): List<AgentStep> {
+    require(previewCount >= 0)
+    return when {
+        expanded -> steps
+        steps.size <= previewCount -> emptyList()
+        else -> steps.takeLast(previewCount)
+    }
 }

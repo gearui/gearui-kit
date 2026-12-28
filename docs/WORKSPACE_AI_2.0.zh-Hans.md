@@ -1,0 +1,22 @@
+# GearUI Kit 2.0 · Workspace AI 交互
+
+用户在任务对话里应能立即回答三个问题。现在谁在做什么？哪些操作需要我决定？结果在哪里，是否可以验证？
+
+## 首批落点
+
+| 场景 | 控件与接入点 | 行为约定 |
+|---|---|---|
+| 正在执行 | WorkTaskConversationPage → AgentTrace | 同一标题行控制展开。默认显示最近四步，摘要按已加载记录计算，最多保留 50 行。出现早期失败时不能因截取而显示全成功。实时状态优先显示仍在运行。 |
+| 审批 | 任务对话和会话控制台 → PermissionApprovalCard → ApprovalCard | 请求者、动作、命令、目录、警告和决定同卡显示。可用宽度不足 280 dp 时纵排，拒绝在前。无权限只读，未核验禁止允许。保留原确认对话框。 |
+| 响应丢失 | 任务对话 → ConsoleIntent | 仅重发原决定，保留命令 ID。执行、权限、摘要、决定、时效或所有权不符时不得提交。服务端接收与执行端确认分开显示。 |
+
+普通折叠、状态、审批布局放在现有组件库，不依赖模型提供方。平台账号、权限、网络和幂等键由业务层持有。后续增量解析与模型协议适配放在可选模块。不得把原始工具数据直接当作公开展示字段。
+
+## 对标与下一批验收
+
+- [ ] **工具详情**。参考 [assistant-ui Tool UI](https://www.assistant-ui.com/docs/tools/tool-ui) 的按工具呈现方式。复用 ToolCallCard 和 AgentStep.detail，默认只显示安全摘要。无结构化参数时回退到文本，不把命令猜成可执行动作。并行任务交错更新时保持各自展开状态。
+- [ ] **审批状态**。参考 [AI Elements Confirmation](https://elements.ai-sdk.dev/components/confirmation) 和 [Claude Code 手动确认](https://support.claude.com/en/articles/14552382-your-first-day-in-claude-code)。两窗同时打开，一窗决定后另一窗失效。测试过期、重试、换账号、摘要变化和读屏焦点。仅允许现有协议支持的一次性决定。
+- [ ] **过程与长任务**。参考 [AI Elements Task](https://elements.ai-sdk.dev/components/task)。区分已加载步数与任务总数，历史超过 50 行时提供归档入口。补齐隐藏失败定位、暂停后继续、未知终态与中断恢复。只展示可公开的执行事件。
+- [ ] **结果审阅**。参考 [Codex Code Review](https://learn.chatgpt.com/docs/code-review?surface=app)。新增 ArtifactPreview，复用 CodeBlock 的差异显示。文件列表、变更摘要、定位到行和证据回链组成一次审阅。手机独立页，宽窗并排。切换布局保持文件、定位行和未发送批注。过期版本禁止确认。
+- [ ] **多轮输入**。参考 [AI Elements Prompt Input](https://elements.ai-sdk.dev/components/prompt-input)。组合现有输入、附件、SuggestionChips、Questionnaire，补齐 AIComposer。停止执行和发送追问分别处理。输入法组词时回车只确认组词，切窗保留草稿、附件和选区。
+- [ ] **端侧回归**。在 Android、iOS、OHOS 和 Web 检查 240、280、600、1024 dp 可用宽度及大字号。键盘和读屏按请求、详情、拒绝、允许顺序访问。流式更新不得抢焦点或把正在阅读历史的用户拉回底部。记录每次实际触发的请求数与最终决定。

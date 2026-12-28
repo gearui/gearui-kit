@@ -1,6 +1,7 @@
 package com.gearui.components.aiblocks
 
 import com.gearui.components.agenttrace.AgentStep
+import com.gearui.components.agenttrace.traceWindow
 import com.gearui.components.agenttrace.traceOutcome
 import com.gearui.components.agenttrace.traceSummary
 import com.gearui.components.codeblock.DiffLineKind
@@ -23,6 +24,19 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AiBlocksLogicTest {
+    @Test
+    fun previewPreservesFullRunOutcomeAndOrder() {
+        val steps = (1..6).map {
+            AgentStep("$it", "step", if (it == 1) ActivityStatus.Failed else ActivityStatus.Succeeded)
+        }
+        assertEquals(listOf("3", "4", "5", "6"), traceWindow(steps, false, 4).map { it.id })
+        assertEquals(ActivityStatus.Failed, traceOutcome(steps))
+        assertEquals(steps, traceWindow(steps, true, 4))
+        assertTrue(traceWindow(steps.take(4), false, 4).isEmpty())
+        assertTrue(traceWindow(steps, false, 0).isEmpty())
+        assertTrue(traceWindow(emptyList(), true, 4).isEmpty())
+    }
+
     @Test
     fun aLongBlockIsCutUntilExpanded() {
         assertEquals(12, visibleLineCount(total = 40, collapsedLines = 12, expanded = false))

@@ -88,3 +88,13 @@ Android 模拟器使用隔离账号的会话文件直达正式任务页，HTTP �
 修复后再次通过 API 暂停，进程 4182 内依次验证[暂停页](evidence/workspace-terminal/paused.png)、[点选建议并编辑](evidence/workspace-terminal/filled.png)、[手动发送一次](evidence/workspace-terminal/running.png)、[自动退出工作中](evidence/workspace-terminal/terminal.png)和[最终回复](evidence/workspace-terminal/result.png)。执行 3 在节点 SQLite 与服务端均为 succeeded，只有一条新增指令。任务执行成功与用户确认项目完成分开处理。
 
 前台且实时连接异常时，按 3、6、12、24、45 秒间隔通知原有串行读取器，切后台、重连或进入终态即取消。90 秒后仍无终态时依赖后续重连或重新进入页面。未验证正式登录和物理断网。另跑原生 acp_live 的 workspace_disconnect_recovery，通过工具中断、未知状态续跑及历史重放。页面复测后补充的 AIComposer 延迟点击保护单独通过单测构建，尚未重新装包验收。
+
+### 12 月 30 日 · 正式登录后执行中断连
+
+在 Android 16 隔离模拟器运行 localPlatformDebug。应用源码不加验收入口，不写入登录态。隔离服务注册临时账号，使用应用账号密码页登录、设置昵称，从「我 → 工作空间」打开 Network recovery。测试前通过服务端建立项目、配对节点并指派首轮任务。节点为真实 Weey Agent，执行器为 Codex ACP。
+
+1. [首轮 READY](evidence/workspace-login/ready.png) 后，从 [AIComposer 输入框](evidence/workspace-login/draft.png) 提交一次等待 30 秒后回复 DONE89 的指令，页面进入[工作中](evidence/workspace-login/running.png)。
+2. 00:11:30 撤销该模拟器的 HTTP 和 IM 反向端口并重连 ADB，核对转发列表为空，19880 拒绝连接。此时服务端继续运行。00:12:16 节点账本与服务端均为 succeeded，页面仍显示[连接中断及工作中](evidence/workspace-login/offlineDone.png)。
+3. 00:12:23 恢复 HTTP、IM 端口，00:12:39 已显示 [DONE89 和评审入口](evidence/workspace-login/recovered.png)。进程始终为 5051，无重新登录、重新打开页面、点击刷新或重发。时间线恰好两次指令、两次执行，节点与服务端均无第三次执行。
+
+该用例覆盖正式登录后应用到服务端的断连，不包含手机物理切网、节点断电或项目人工验收。第二轮使用键盘输入，建议芯片续跑仍以上一节为准。

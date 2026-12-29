@@ -98,3 +98,13 @@ Android 模拟器使用隔离账号的会话文件直达正式任务页，HTTP �
 3. 00:12:23 恢复 HTTP、IM 端口，00:12:39 已显示 [DONE89 和评审入口](evidence/workspace-login/recovered.png)。进程始终为 5051，无重新登录、重新打开页面、点击刷新或重发。时间线恰好两次指令、两次执行，节点与服务端均无第三次执行。
 
 该用例覆盖正式登录后应用到服务端的断连，不包含手机物理切网、节点断电或项目人工验收。第二轮使用键盘输入，建议芯片续跑仍以上一节为准。
+
+### 12 月 30 日 · 小米 13 实体 Wi-Fi 断连与建议芯片续跑
+
+独立 localPlatformDebug 使用隔离服务，按手机 IP 限制局域网转发，未使用 adb reverse。临时账号在正式登录页输入账号密码，经「我 → 工作空间」进入任务。首轮通过服务端指派并在成功后调用暂停接口。节点使用 Weey Agent 与真实 Codex ACP，执行目录独立。
+
+1. [暂停页](evidence/workspace-wifi/paused.png)选择「总结进度」，[草稿填入且光标位于末尾](evidence/workspace-wifi/filled.png)。节点和服务端仍只有首轮记录，未自动发送。
+2. 点击发送一次，确认第二轮 running。00:43:19 关闭手机 Wi-Fi，系统报告无默认网络，局域网服务不可达，[页面显示断连及工作中](evidence/workspace-wifi/disconnected.png)。
+3. 离线时节点 SQLite 和服务端均已确认第二轮 succeeded。00:43:53 开启 Wi-Fi，重新获得默认网络。00:44:03 同一进程 26364 [显示最终回复](evidence/workspace-wifi/terminal.png)。无需点刷新，时间线只有两条指令和两轮执行。
+
+手机无 SIM，覆盖同一 Wi-Fi 断开和重连。跨热点、蜂窝网络、节点断电与审批中断仍需独立验证。

@@ -80,3 +80,11 @@
 - [x] 从[暂停任务](evidence/workspace-retry/before.png)点选“总结进度”并发送。仅在第一条发送请求已经返回成功后，本地代理向客户端返回 503。[原稿保留并显示重试](evidence/workspace-retry/retry.png)。再点一次后两次请求的 ID 和正文一致，服务端均返回成功。指令列表和时间线各只有一条该建议，暂停后新增一条 requirement。
 - [x] 进程 6585 → 6753，验收入口重新打开同一任务，正式页面[重新读取](evidence/workspace-retry/restored.png)后草稿为空，历史中建议仍只有一条。
 - [ ] 节点本轮未连接模型。仍需核对真实执行器继续工作、终态恢复、正式登录界面和自动路由恢复。不得用页面“正在开发”作为执行完成的证据。
+
+### 12 月 29 日 · 实时连接断开时取回执行终态
+
+Android 模拟器使用隔离账号的会话文件直达正式任务页，HTTP 连接本地服务，实时房间未连接。原生 Weey Agent 与 Codex ACP 真实执行。任务 1 的第一轮运行中由 API 暂停，执行取消。页面发送建议后第二轮在节点和服务端均成功，界面仍显示工作中，重启才能读到回复。
+
+修复后再次通过 API 暂停，进程 4182 内依次验证[暂停页](evidence/workspace-terminal/paused.png)、[点选建议并编辑](evidence/workspace-terminal/filled.png)、[手动发送一次](evidence/workspace-terminal/running.png)、[自动退出工作中](evidence/workspace-terminal/terminal.png)和[最终回复](evidence/workspace-terminal/result.png)。执行 3 在节点 SQLite 与服务端均为 succeeded，只有一条新增指令。任务执行成功与用户确认项目完成分开处理。
+
+前台且实时连接异常时，按 3、6、12、24、45 秒间隔通知原有串行读取器，切后台、重连或进入终态即取消。90 秒后仍无终态时依赖后续重连或重新进入页面。未验证正式登录和物理断网。另跑原生 acp_live 的 workspace_disconnect_recovery，通过工具中断、未知状态续跑及历史重放。页面复测后补充的 AIComposer 延迟点击保护单独通过单测构建，尚未重新装包验收。

@@ -1,0 +1,4 @@
+Frame:App Deadline Missed,Frame:Display HAL,Frame:None,Frame:SurfaceFlinger CPU Deadline Missed,Frame:Unknown Jank,PcGL:glBindBuffer,PcGL:glDrawArrays,PcGL:glDrawRangeElements,PcGL:glGetError,PcGL:glGetIntegerv,PcGL:glTexStorage2D,PcGL:glTexSubImage2D,PcGeom:indexBuffer,PcGeom:indexClient,PcGeom:vertexClient,window
+1,30,531,1,13,3632,4039,4096,1242,22182,44,91,2280,1816,18086,1
+0,3,744,0,0,4692,5215,5291,1520,28649,15,113,2945,2346,23358,7
+0,4,749,0,1,4726,5257,5336,1536,28885,17,115,2973,2363,23549,13

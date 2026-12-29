@@ -59,6 +59,8 @@ class AiBlocksLogicTest {
             Suggestion("blank", " "), Suggestion("empty", "x", prompt = " "), next)
         assertEquals(listOf(summary, next), composerSuggestions(items, null))
         assertEquals(listOf(next), composerSuggestions(items, 3))
+        assertFalse(isSuggestedDraft("总结进度", "总结进度", composerSuggestions(items, 3)))
+        assertFalse(isSuggestedDraft("x", "x", composerSuggestions(items, null)))
         assertEquals("下一步", next.prompt)
         assertTrue(composerSuggestions(items, 0).isEmpty())
     }

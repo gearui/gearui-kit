@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import com.gearui.i18n.I18n
 import com.gearui.components.button.Button
 import com.gearui.components.button.ButtonShape
@@ -58,7 +59,15 @@ fun AIComposer(
 ) {
     val inputFocus = focusRequester ?: remember { FocusRequester() }
     val selected = remember { mutableStateOf<String?>(null) }
-    val unchanged = isSuggestedDraft(value, selected.value, suggestions)
+    val available = remember(suggestions, maxLength) { composerSuggestions(suggestions, maxLength) }
+    val unchanged = isSuggestedDraft(value, selected.value, available)
+    // A delayed chip tap must not overwrite edits or restart a turn after recovery.
+    val select = rememberUpdatedState<(Suggestion) -> Unit> { choice ->
+        if (canSuggest(value, sendEnabled, sending, stopping, showStop) && choice in available) {
+            selected.value = choice.prompt
+            onValueChange(choice.prompt)
+        }
+    }
     // Focus only after the host has accepted the draft and the field has recomposed.
     LaunchedEffect(unchanged) {
         if (unchanged && !sending && !stopping && !showStop && sendEnabled) inputFocus.requestFocus()
@@ -72,12 +81,8 @@ fun AIComposer(
         leadingAction?.invoke()
         Column(Modifier.weight(1f)) {
             if (suggestions.isNotEmpty() && canSuggest(value, sendEnabled, sending, stopping, showStop)) {
-                val available = composerSuggestions(suggestions, maxLength)
                 if (available.isNotEmpty()) {
-                    SuggestionChips(available, onSelect = {
-                        selected.value = it.prompt
-                        onValueChange(it.prompt)
-                    },
+                    SuggestionChips(available, onSelect = { select.value(it) },
                         modifier = Modifier.padding(bottom = Spacing.xs))
                 }
             }

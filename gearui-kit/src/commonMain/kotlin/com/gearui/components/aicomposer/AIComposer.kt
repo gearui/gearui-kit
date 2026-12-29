@@ -7,6 +7,8 @@ import com.gearui.components.button.ButtonShape
 import com.gearui.components.button.ButtonSize
 import com.gearui.components.button.ButtonTheme
 import com.gearui.components.icon.*
+import com.gearui.components.suggestion.Suggestion
+import com.gearui.components.suggestion.SuggestionChips
 import com.gearui.components.textarea.AutoResizeTextarea
 import com.gearui.foundation.border.BorderWidth
 import com.gearui.foundation.field.FieldVariant
@@ -45,6 +47,7 @@ fun AIComposer(
     focusRequester: FocusRequester? = null,
     onFocusChanged: ((Boolean) -> Unit)? = null,
     showLengthHint: Boolean = false,
+    suggestions: List<Suggestion> = emptyList(),
     leadingAction: (@Composable () -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(20.dp)
@@ -54,6 +57,13 @@ fun AIComposer(
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.Bottom) {
         leadingAction?.invoke()
         Column(Modifier.weight(1f)) {
+            if (suggestions.isNotEmpty() && canSuggest(value, sendEnabled, sending, stopping, showStop)) {
+                val available = composerSuggestions(suggestions, maxLength)
+                if (available.isNotEmpty()) {
+                    SuggestionChips(available, onSelect = { onValueChange(it.prompt) },
+                        modifier = Modifier.padding(bottom = Spacing.xs))
+                }
+            }
             CompositionLocalProvider(LocalSurfaceShadowStyles provides surfaceShadowStyles().copy(field = emptyList())) {
                 AutoResizeTextarea(value = value, onValueChange = onValueChange, modifier = Modifier.fillMaxWidth(),
                     variant = FieldVariant.PRIMARY, outlined = false, maxLines = maxLines, enabled = !sending,
@@ -86,3 +96,13 @@ internal fun composerActionEnabled(value: String, stop: Boolean, sending: Boolea
 /** Show the final tenth, capped at 200 UTF-16 units to match the field limit. */
 internal fun composerNearLimit(length: Int, limit: Int): Boolean =
     limit > 0 && length >= limit - minOf(200, limit / 10)
+
+internal fun canSuggest(draft: String, enabled: Boolean, sending: Boolean, stopping: Boolean, showStop: Boolean) =
+    draft.isEmpty() && enabled && !sending && !stopping && !showStop
+
+/** Keep stable keys and omit prompts the field would truncate. */
+internal fun composerSuggestions(items: List<Suggestion>, limit: Int?): List<Suggestion> =
+    items.distinctBy { it.id }.filter {
+        it.id.isNotBlank() && it.label.isNotBlank() && it.prompt.isNotBlank() &&
+            (limit == null || it.prompt.length <= limit)
+    }

@@ -1,7 +1,10 @@
 package com.gearui.components.aiblocks
 
+import com.gearui.components.aicomposer.canSuggest
 import com.gearui.components.aicomposer.composerActionEnabled
 import com.gearui.components.aicomposer.composerNearLimit
+import com.gearui.components.aicomposer.composerSuggestions
+import com.gearui.components.suggestion.Suggestion
 import com.gearui.components.artifactpreview.artifactSummary
 import com.gearui.components.agenttrace.AgentStep
 import com.gearui.components.agenttrace.traceWindow
@@ -27,6 +30,29 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AiBlocksLogicTest {
+    @Test
+    fun suggestOnlyOnIdleEmptyInput() {
+        assertTrue(canSuggest("", true, false, false, false))
+        assertFalse(canSuggest(" ", true, false, false, false))
+        assertFalse(canSuggest("draft", true, false, false, false))
+        assertFalse(canSuggest("", false, false, false, false))
+        assertFalse(canSuggest("", true, true, false, false))
+        assertFalse(canSuggest("", true, false, true, false))
+        assertFalse(canSuggest("", true, false, false, true))
+    }
+
+    @Test
+    fun suggestionsPreserveEditablePromptsAndStableKeys() {
+        val summary = Suggestion("summary", "摘要", prompt = "总结进度")
+        val next = Suggestion("next", "下一步")
+        val items = listOf(Suggestion("", "x"), summary, Suggestion("summary", "x"),
+            Suggestion("blank", " "), Suggestion("empty", "x", prompt = " "), next)
+        assertEquals(listOf(summary, next), composerSuggestions(items, null))
+        assertEquals(listOf(next), composerSuggestions(items, 3))
+        assertEquals("下一步", next.prompt)
+        assertTrue(composerSuggestions(items, 0).isEmpty())
+    }
+
     @Test
     fun lengthHintUsesTheFieldLimit() {
         assertFalse(composerNearLimit(7799, 8000))

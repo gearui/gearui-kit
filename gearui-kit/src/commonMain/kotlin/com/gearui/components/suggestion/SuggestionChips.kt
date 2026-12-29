@@ -20,6 +20,8 @@ class Suggestion(
     val id: String,
     val label: String,
     val icon: IconSource? = null,
+    /** Editable draft, which may be longer than the visible label. */
+    val prompt: String = label,
 )
 
 /**

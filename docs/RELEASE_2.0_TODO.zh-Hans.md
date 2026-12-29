@@ -365,7 +365,8 @@
 - [ ] 验收主动重试只提交一次、窄窗与读屏。完善工具详情与产物差异审阅，补齐 ThinkingIndicator、AgentTimeline。
 - [ ] 逐项核对 Workspace 旧脚本基线中的 24 项失败、3 项错误，按现有业务行为补替代测试。
 - [x] 扩展现有 AIComposer 的前置操作、焦点回调与长度提示，Workspace 复用 8,000 长度限制。
-- [ ] 验证 Workspace 长草稿提示和焦点交互、建设 SuggestionBar，覆盖附件、引用、多模态输入、键盘和读屏。用 B2 验证用户阅读历史时内容持续增长。
+- [x] 复用 SuggestionChips 为 AIComposer 增加建议栏，Workspace 暂停任务支持五种语言的进度及风险提示。仅填入空草稿，不自动发送。AI 控件 15 项和 Workspace 6 项单测通过。
+- [ ] 验证 Workspace 建议栏点选、长草稿提示和焦点交互，覆盖附件、引用、多模态输入、键盘和读屏。用 B2 验证用户阅读历史时内容持续增长。
 
 ### B4 · 质量工程与开发工具
 

@@ -1257,3 +1257,18 @@ Android 28+ 在 privchat-app 图片适配层包装 AnimatedImageDrawable。沿�
 |回装原实现 single5|0.286%|8.127%|6.81 ms|
 
 纯静图 static2 未创建动画包装，仍有 369 次 queueBuffer 睡眠至少 4 ms。该组 gfxinfo 的 legacy 卡顿计数为 344，而 Frame deadline missed (legacy) 只有 1。回装原实现 single5 仍有 256/3150 帧 legacy 卡顿。相同负载下出现明显的运行次序差异，不能把回退归给动图包装，也无法用这组顺序样本估算可见动图的净性能收益。系统未给出上述长睡眠的 waker，后续需要同时观察缓冲区释放、显示合成和线程唤醒。
+
+## 小米 13 的提交、释放和唤醒复验
+
+[五轮原始汇总](TIMELINE_ADRENO_RELEASE_CHAIN.csv)。独立 Release 包、120 Hz、两个 CPU 负载进程、每轮六趟共 111744 px，关闭缩略图复用。按实际顺序 single、outside、single2、static、single3，legacy 为 1.209%、0.063%、0.687%、7.950%、11.978%。single 系列为同一单动图方案，outside 将动图移出回顶视口。每轮七张回顶截图通过静态区域和动图状态校验。顺序与系统状态可能混杂，尚不能选出稳定胜者。
+
+在 privchat-app 的 scripts/verification/timeline-native 使用 release-chain.pbtxt 录制 43 秒，设置 TRACE_PROCESSOR，运行 python3 release_chain.py RUN（目录包含 pid 和 1.trace）。限定单一 MainActivity 图层，按帧号关联外层 queueBuffer、latchBuffer、releasePendingBuffer 和带 frame 的应用释放回调。数据丢失、重复帧号或多层时拒绝分析。时间为微秒，缺失留空。
+
+- 7948 次入队均找到同帧 latch。priorPending 表示进入队列时前帧还未 latch。627 次队列内累计 S 睡眠至少 4 ms，其中 626 次满足此条件。前三轮分别有 407、435、438 次前帧未 latch，却均无长睡眠。队列 P95 在前三轮为 562–640 µs，末两轮升至 7244、7433 µs。
+- 后续统计限于长睡眠。以最后一次 S → R 为唤醒点，threeBefore 和 twoAfter 分别计数 N−3 已回调和 N−2 尚未回调的帧，时间差为唤醒减回调。627 次均已收到 N−3，581 次尚未收到 N−2。应用回调无法代表硬件 fence 信号。597 次唤醒上下文为 swapper，不能据此认定唤醒源。队列中 runnable 累计等待 P95 为 71、52 µs。
+- 362 次与 SF composite 重叠，341 次与 HwcPresentOrValidateDisplay 重叠，两类不可相加。无法将全部长尾归因于合成。另有 single 和 single3 的 7、6 次非首帧间隔超过 100 ms，均在入队前出现超过 1 ms 的 D 等待。连续滚动没有此类入队前长等待。下一步分别核对系统节流定时器、显示相位、实际 fence 和间歇动画唤醒，保留原始 gfxinfo 分母，不以系统帧数替代。未开启保活、强制降帧或修改生产调度。
+
+## 媒体控件分层验收
+
+- 在隔离副本依次应用 android-lists.patch、timeline-native 下的 equal-scroll、sustained、attachment-scroll、media-acceptance 补丁。在 Android assets/attachments 提供 voice.wav（5 秒静音）、check.mp4（480×320 移动色条）和 0.webp。小米 13 Debug 直接挂载正式 MessageContent、VideoPreviewPage、ImagePreviewPage。语音首次播放约 1 秒点停，再播约 5.5 秒后自然清空；视频两次截图色条位置变化，右上关闭返回；图片下滑返回。独立包已卸载，刷新率设置已复原。
+- iPhone 17 模拟器运行 bash scripts/verification/ios-voice-playback.sh UDID，正式控制器停止再播，正常结束 1 次、远程地址和缺失文件预期错误各 1 次。OHOS 新增本地 AVPlayer 桥，node scripts/verification/ohos-voice-player.mjs 使用替身验证异步切换和销毁。未签名 HAP 构建和 UI 模块复编通过。以上均不覆盖登录后真实下载与三端完整页面。

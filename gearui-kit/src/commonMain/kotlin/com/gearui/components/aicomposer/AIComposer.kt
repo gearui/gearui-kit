@@ -52,6 +52,8 @@ fun AIComposer(
     onFocusChanged: ((Boolean) -> Unit)? = null,
     showLengthHint: Boolean = false,
     suggestions: List<Suggestion> = emptyList(),
+    /** Set only while resubmitting the same failed draft. The host owns idempotency. */
+    retryLabel: String? = null,
     leadingAction: (@Composable () -> Unit)? = null,
 ) {
     val inputFocus = focusRequester ?: remember { FocusRequester() }
@@ -102,8 +104,8 @@ fun AIComposer(
                 theme = ButtonTheme.DEFAULT, contentDescription = stopLabel, disabled = !enabled,
                 loading = stopping, onClick = { if (enabled) onStop() })
         } else {
-            Button(icon = Icons.arrowUp, shape = ButtonShape.CIRCLE, size = ButtonSize.SMALL,
-                contentDescription = sendLabel, disabled = !enabled, loading = sending,
+            Button(icon = if (retryLabel == null) Icons.arrowUp else Icons.arrowClockwise, shape = ButtonShape.CIRCLE, size = ButtonSize.SMALL,
+                contentDescription = retryLabel ?: sendLabel, disabled = !enabled, loading = sending,
                 onClick = { if (enabled) onSend() })
         }
     }

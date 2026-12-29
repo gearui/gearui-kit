@@ -1160,3 +1160,20 @@ Adreno 740，独立 localRelease 图片消息页，未启用复用、预热或�
 - [逐段 gfxinfo](TIMELINE_ADRENO_LAPS_ANDROID.csv) 共 8/23,268 帧卡顿（0.034%）。22:46:13 起加两路 sha256sum CPU 压力，窗口 4–14 共 1/18,398（0.0054%）。窗口 1–2 的 legacy 指标分别 14.47%、13.48%。PSS 峰值 207,011 KiB，Graphics 峰值 83,796 KiB。
 - [三段 20 秒 Perfetto](TIMELINE_ADRENO_GEOMETRY_ANDROID.csv) 按 MainActivity FrameTimeline 非 None 计，首段 45/576（7.81%，含 Display HAL 30、未知 13、应用和合成各 1），加压两段 3/747、5/754。不同计数域不可相加。首段异常仍需控制刷新率复测，无法据此判定 CPU 压力改善显示。
 - RenderThread 的 64,993 次顶点属性设置均为零绑定、非空地址。14,723 次范围索引绘制中 8,198 次绑定元素缓冲，6,525 次使用客户端内存。未见 BufferData、SubData、MapBufferRange 或 CopyBufferSubData。当前 VBO 复用实验没有命中条件。绑定查询本身有开销，驱动内部暂存和传输量仍未知。下轮优先对照客户端数组的 draw 调用耗时，保留关闭探针、固定刷新率及上下文重建对照。
+
+### 12 月 30 日 · 小米 13 固定 120 Hz 与缩略图复用
+
+同一台 Adreno 740、同一个独立 localRelease 验收包，真实 MessageRow 布局，合成 480×320 本地 JPEG。两次冷启分别关闭和开启现有 ThumbnailCache，不启用预热、对齐或 VBO 替换。每组进程内连续滚动 48 轮，193 个位置往返一次，步长 97 px，延时 32 ms。启动两路 sha256sum 持续压 CPU。两个组都挂载 GLES 观察层。60 Hz 设置未生效，改为上下限 120 Hz，约每三秒核对 SurfaceFlinger 周期和两个压力进程。压力采样不能证明频率在采样间隔内从未改变。
+
+基线实时读取漏掉 3 个位置点，结束时从相同 PID 的 logcat 缓冲区独立重读，逐行核对时间戳、顺序和已记录事件。校验器仅接受完整的一份日志，禁止拼接推断。上次测试的缺口不追溯补齐。
+
+- 基线的[逐窗计数](TIMELINE_ADRENO_120_LAPS.csv)、[几何来源](TIMELINE_ADRENO_120_GEOM.csv)、[渲染线程耗时](TIMELINE_ADRENO_120_DRAW.csv)和[最长换帧调度](TIMELINE_ADRENO_120_SWAP.csv)。
+- 复用组的[逐窗计数](TIMELINE_ADRENO_120_CACHE_LAPS.csv)、[几何来源](TIMELINE_ADRENO_120_CACHE_GEOM.csv)、[渲染线程耗时](TIMELINE_ADRENO_120_CACHE_DRAW.csv)和[最长换帧调度](TIMELINE_ADRENO_120_CACHE_SWAP.csv)。
+
+基线三段均观察到 TextureOp 调用 glDrawArrays，CircularRRectOp 使用客户端索引，AtlasTextOp 使用元素缓冲。客户端索引调用 P95 在 22.72–24.70 μs，flush commands P95 在 0.823–0.847 ms。最长 eglSwapBuffersWithDamageKHR 为 9.811 ms，调度记录覆盖运行 2.442 ms、就绪 0.629 ms、69 段不可中断等待合计 6.740 ms。缺少阻塞函数，无法归因到具体 fence。查询绑定会产生额外开销，嵌套计时不可相加，CPU 调用返回时间不代表 GPU 完成时间。
+
+[同包两组验收结果](TIMELINE_ADRENO_120_COMPARISON.csv)。每组 893,952 px，98 次周期采样均为 8,333,333 ns。基线 PID 17831，应用卡顿 5/23,126（0.022%），三段 FrameTimeline 非 None 为 0.45%、1.071%、1.083%。复用组 PID 18972，应用卡顿 2/22,974（0.009%），对应 1.051%、0.809%、0.537%。每组 14 个 gfxinfo 区间和三个 20 秒系统采样段均低于 3%。应用帧数包含窗口内的其他绘制，系统时间线只统计匹配图层。不能把采样外的显示帧视为已验证。
+
+三段采样合计，复用组命中 145 次，解码标记由 361 降至 221，glTexSubImage2D 由 335 降至 213（减少 36.4%），调用累计耗时 122.52 → 108.21 ms。Graphics 峰值 83,804 → 69,612 KiB。flush commands 累计 1,507.00 → 1,494.65 ms，换帧累计 1,430.42 → 1,436.11 ms。复用组最慢换帧 12.432 ms，D 状态占 9.157 ms。两组仅一次先后对照，起始温度不同，无法证明复用消除驱动等待。保留默认关闭，优先做反序对照、无观察层复测和动态 WebP 保真验收。
+
+上下文回收单独测试。首组通过不同启动 Intent 打开了新 Activity，排除。复用组从桌面返回原任务，PID 18972、任务 1547、ActivityRecord 90360335 均不变。后台发送 COMPLETE 并等待后，gfxinfo 报告 No GrContext；恢复前后 Skia OpenGL 显存 44,549,344 → 8,549,920 字节。1080×2400 原始 RGBA 排除上下各 120 px，2,332,800 个像素完全一致。这验证了静止图片页 HWUI 回收后重绘，未验证驱动强制重置或滚动中丢失上下文。

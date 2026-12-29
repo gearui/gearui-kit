@@ -289,6 +289,8 @@
 - [x] [隔离 GLES 实验层八槽静态池、代次失效和动态回退](TIMELINE_POOL_BINDINGS_ANDROID.csv)。离屏三上下文 576 帧一致，应用四轮首尾视口匹配。高压两对卡顿均低于 3%，未证明耗时收益。
 - [x] [隔离层延迟空存储与同槽免绑定](TIMELINE_DEFER_BINDINGS_ANDROID.csv)。两对合格、首尾像素一致，动态与静态均零卡顿，静态仍多 84 次绑定/轮，未证实端到端收益。
 - [x] [单索引缓冲区与顶点存储实验](TIMELINE_PACKED_SCROLL_ANDROID.csv)。六对负载合格，仅合并索引槽仍有 19.01% 回退，保留顶点存储后两轮为 0% 和 0.83%。未进入正式渲染器。
+- [x] [扩大固定负载样本](TIMELINE_REUSE_SCROLL_ANDROID.csv)及[Adreno 740 整页同步等待](TIMELINE_ADRENO_WAIT_ANDROID.csv)。模拟器五个合格复用轮均低于 1%，小米八轮均未触发 glBufferData，按原生基线归档。
+- [ ] 追踪 Adreno 当前几何上传路径，验证同进程长时滚动、真机固定高压与上下文丢失。不得由离屏结果推断整页复用。
 - [ ] 正式渲染器端优化空存储请求和绑定，验证应用内上下文丢失、全程像素及实际耗时收益。继续 Stream / Dynamic 整页交错配对及真实移动 GPU 复验 3%。
 - [ ] 验证同一缓冲区释放 fence 的内核身份及等待原因。模拟器只有 HWC 跟踪编号，未确认硬件释放信号。
 - [ ] 在可控宿主完成预上传三方案同负载对照。细分 flush 执行、前帧 dequeue 与缓冲区释放，核对逐显示帧偏移、纹理重传和硬件 GPU 淘汰，真机验证 WebP、内存压力和账号切换。卡顿率仍未低于 3%。
@@ -364,12 +366,13 @@
 - [ ] iOS 和 OHOS 正式页对等交互、执行中异常断连恢复及产物回放。
 - [x] Workspace 按审批请求隔离待重试意图，增加相反决定提示，Android 单测 9 项通过。独立真实执行器通过批准、拒绝、取消及重启恢复测试。
 - [x] [双窗相反审批、真实执行器终态与重启后重读](WORKSPACE_AI_2.0.zh-Hans.md)。单条命令、单次写入、两窗均完成。
-- [ ] 验收主动重试只提交一次、窄窗与读屏。完善工具详情与产物差异审阅，补齐 ThinkingIndicator、AgentTimeline。
+- [ ] 验收审批主动重试只提交一次、窄窗与读屏。完善工具详情与产物差异审阅，补齐 ThinkingIndicator、AgentTimeline。
 - [ ] 逐项核对 Workspace 旧脚本基线中的 24 项失败、3 项错误，按现有业务行为补替代测试。
 - [x] 扩展现有 AIComposer 的前置操作、焦点回调与长度提示，Workspace 复用 8,000 长度限制。
 - [x] 复用 SuggestionChips 为 AIComposer 增加建议栏，Workspace 暂停任务支持五种语言的进度及风险提示。仅填入空草稿，不自动发送。AI 控件 15 项和 Workspace 6 项单测通过。
 - [x] Android 正式任务页使用隔离暂停任务验证[建议栏](evidence/workspace-suggestions/start.png)、[多行填入与键盘](evidence/workspace-suggestions/risk.png)、[清除](evidence/workspace-suggestions/clear.png)及[直接编辑](evidence/workspace-suggestions/edit.png)。沿用 AIComposer、SuggestionChips 和 Button。16 项 AI 控件测试通过。
-- [ ] 验证真实登录任务的建议发送、长草稿提示和焦点交互，覆盖附件、引用、多模态输入、键盘和读屏。用 B2 验证用户阅读历史时内容持续增长。
+- [x] [真实账号建议发送、主动重试去重与进程重建后重读](WORKSPACE_AI_2.0.zh-Hans.md)。隔离服务 API 登录，Android 正式任务页，第一次回执被改为 503，重试后仅一条记录。
+- [ ] 验证正式登录入口下的真实执行器续跑与终态、长草稿提示和焦点交互，覆盖附件、引用、多模态输入、键盘和读屏。用 B2 验证用户阅读历史时内容持续增长。
 
 ### B4 · 质量工程与开发工具
 

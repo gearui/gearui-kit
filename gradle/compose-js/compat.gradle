@@ -2,7 +2,7 @@
 // consumes the repaired copies. Maven artifacts and the Gradle cache stay intact.
 def tool = new File(buildscript.sourceFile.parentFile, 'RepairComposeJs.java')
 def compiler = configurations.create('composeJsRepairCompiler')
-dependencies.add(compiler.name, 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.4.21')
+dependencies.add(compiler.name, 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.5.0')
 def output = layout.buildDirectory.dir('compose-js/1.7.3')
 def affected = ['runtime', 'animation-core', 'foundation', 'ui', 'ui-text']
     .collect { it + '-js-1.7.3.klib' }

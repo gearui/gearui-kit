@@ -1,4 +1,4 @@
-// Build tool only. Uses the protobuf schema from Kotlin 2.4.21, isolated from Gradle's own Kotlin.
+// Build tool only. Uses the protobuf schema from Kotlin 2.5.0, isolated from Gradle's own Kotlin.
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;

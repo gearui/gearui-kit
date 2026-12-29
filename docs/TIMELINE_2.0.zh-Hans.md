@@ -1272,3 +1272,19 @@ Android 28+ 在 privchat-app 图片适配层包装 AnimatedImageDrawable。沿�
 
 - 在隔离副本依次应用 android-lists.patch、timeline-native 下的 equal-scroll、sustained、attachment-scroll、media-acceptance 补丁。在 Android assets/attachments 提供 voice.wav（5 秒静音）、check.mp4（480×320 移动色条）和 0.webp。小米 13 Debug 直接挂载正式 MessageContent、VideoPreviewPage、ImagePreviewPage。语音首次播放约 1 秒点停，再播约 5.5 秒后自然清空；视频两次截图色条位置变化，右上关闭返回；图片下滑返回。独立包已卸载，刷新率设置已复原。
 - iPhone 17 模拟器运行 bash scripts/verification/ios-voice-playback.sh UDID，正式控制器停止再播，正常结束 1 次、远程地址和缺失文件预期错误各 1 次。OHOS 新增本地 AVPlayer 桥，node scripts/verification/ohos-voice-player.mjs 使用替身验证异步切换和销毁。未签名 HAP 构建和 UI 模块复编通过。以上均不覆盖登录后真实下载与三端完整页面。
+
+## Kotlin 2.5.0 主构建回归
+
+[小米 13 等距滚动](TIMELINE_KOTLIN_250.csv)。独立 localRelease 使用 R8、调试证书、此前的 Android arm64 FFI。正常入口分支调用 PrivChatApp，图片基准分支按 android-lists、equal-scroll、sustained、attachment-scroll 补丁挂载正式消息行。在上述补丁之后应用 kotlin25-host.patch，正常入口传 --ez normalEntry true，PulseKit 离线检查再传 --ez pulseSmoke true，滚动分支使用 --ez messages true --ez images true --ez reuse false 和 --es motion static、single 或 outside。两条分支共用同一验收包。没有登录、访问个人相册或上传遥测。设备设置已恢复，独立包已卸载。
+
+- 启动用 am start -W -S，5 次均为 COLD，TotalTime 依次为 367、286、282、422、272 ms，中位 286 ms。截图确认本地版登录页。这个指标不代表首个可交互时刻，也不代表登录后会话就绪时间。
+- 单独一轮使用本机回环地址启动 PulseKit 0.3.1，发起 track、flush 和 1 秒更新查询，isRunning 为真，返回非空结果。离线时 SDK 也能返回默认对象，不代表服务端已收到事件。
+- 120 Hz，每轮两路 CPU 负载、14 组刷新率与进程采样、6 趟、111744 px，关闭缩略图复用。4 张 480×320 静态图与 1 张每帧 600 ms 的双帧 WebP。gfxinfo 新口径 0.031%–0.278%，旧口径 0.124%–0.619%。Perfetto 帧数独立列出，不参与 gfxinfo 分母。
+- 5 轮回顶七张采样均通过，包括两轮可见动图往返。single 首次采样在第 2 张后中断，同进程补采 7 张，第 2 张五块区域亮度均约为首张的 76%，保留全组像素失败记录。无法据此判断是否有系统遮罩。未将其计作通过。
+- 使用本机系统图片制作的输入，与上次原始附件并非同一批。既往 2.4.21 的[五轮结果](TIMELINE_ADRENO_RELEASE_CHAIN.csv)包含 7.95% 和 11.98% 两次回退。本次没有同素材双版本交错测试，不推断升级收益或长期稳定性。后续应在同一 FFI、同一素材下做双版本对照。
+
+### 主应用产物和启动范围
+
+- 正式 localRelease 使用本次 Rust 重编产物。APK SHA-256 为 `1f781ed8bbe9cf91c76595a6378233097831c172c51cda3725dea8ace94fdda2`。v2 签名验证通过，R8 9.6.3 映射中包含 PulseSDK 和 AppUpdate，arm64-v8a/libprivchat_sdk_ffi.so 为 20044712 字节。SDK 模块原有 NDK 路径和版本不一致，单独重试剥离任务已通过。
+- Android 16 arm64 临时模拟器，原包冷启动 4201、10630、5981 ms，均到登录页。退出记录只有两次测试命令强停，无崩溃、ANR 或 UnsatisfiedLinkError。第二轮观察到跳帧，三轮后 CPU 总负载采样 94%。缺少逐帧归因，不能据此判定 Kotlin 版本影响。该组不与小米硬件成绩混合。
+- iOS 27.2 模拟器使用 prepare-app-simulator.rb 隔离宿主、PrivChat 新框架、PulseKit 0.3.1 动态框架与 libpag 4.5.98。启用 PRIVCHAT_TEST_PULSE_OFFLINE=true 的等效回环配置，观察更新检查后进入登录页；移除端点、保留 ID 后也进入登录页。宿主使用临时 Bundle ID，未验正式签名或远程升级。嵌入库重签后解决初次运行 Invalid Page。链接时仍有调试符号读取告警，Rust 构建脚本提示 rust-objcopy 未找到 libLLVM，未影响本次应用启动。

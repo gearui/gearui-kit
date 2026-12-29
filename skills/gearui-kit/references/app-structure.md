@@ -20,7 +20,7 @@ rather than writing them from memory.
 
 | | Version |
 | --- | --- |
-| Kotlin | **2.4.21** |
+| Kotlin | **2.5.0** |
 | KuiklyUI | 2.33.1, artifacts `com.tencent.kuikly-open:*:2.33.1-2.1.21` |
 | Compose Multiplatform plugin | 1.7.3 |
 | KSP | 2.3.15 (Kuikly's `@Page` processor) |

@@ -65,7 +65,7 @@ sample 每个页面在明暗两种主题下都能加载、滚动、缩放（`scr
 
 开发版 bundle 为 23MB，production 体积尚未测量。
 
-## Kotlin 2.4.21 与 Compose JS 1.7.3
+## Kotlin 2.5.0 与 Compose JS 1.7.3
 
 旧版 AtomicFU 生成的部分 getter 在 Kotlin 2.4.21 链接后返回 undefined，导致首次读取 Snapshot 时页面无法启动。Kit 浏览器测试和 Sample 业务包已应用 [compat.gradle](../../gradle/compose-js/compat.gradle)。独立 Web 应用须复制整个 `gradle/compose-js` 目录，并在**最终链接 Compose 的 JS 模块**的 `build.gradle.kts` 末尾加上以下配置。Maven 依赖不会传递这段构建逻辑。
 

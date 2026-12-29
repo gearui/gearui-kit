@@ -4,7 +4,7 @@
 
 | 工程 | 实测 | 边界 |
 | --- | --- | --- |
-| KMP 2.4.21 | commonMain 纯函数在 JVM 执行 11 例，JS 编译成功 | 未测试 Compose 或 Kuikly UI，JS 仅编译 |
+| KMP 2.5.0 | commonMain 纯函数在 JVM 执行 11 例，JS 编译成功 | 未测试 Compose 或 Kuikly UI，JS 仅编译 |
 | Flutter 3.50.3 stable，Dart 3.14.3 | Widget Test 测量列表与编辑器矩形，连续调整窗口后草稿保留 | 合成 MediaQuery，未连接系统折叠事件 |
 | React / React DOM 19.3.1 | Chromium Headless 156.0.8078.4 通过 ResizeObserver 观察父容器，核对实际 DOM 位置与输入值 | 铰链数据由夹具注入，未测试 Safari |
 

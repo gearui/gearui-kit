@@ -1,6 +1,7 @@
 package com.gearui.components.aiblocks
 
 import com.gearui.components.aicomposer.canSuggest
+import com.gearui.components.aicomposer.isSuggestedDraft
 import com.gearui.components.aicomposer.composerActionEnabled
 import com.gearui.components.aicomposer.composerNearLimit
 import com.gearui.components.aicomposer.composerSuggestions
@@ -30,6 +31,15 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AiBlocksLogicTest {
+    @Test
+    fun onlyAnUneditedSelectedSuggestionOffersClear() {
+        val items = listOf(Suggestion("a", "summary", prompt = "Summarize"))
+        assertTrue(isSuggestedDraft("Summarize", "Summarize", items))
+        assertFalse(isSuggestedDraft("Summarize", null, items))
+        assertFalse(isSuggestedDraft("Summarize progress", "Summarize", items))
+        assertFalse(isSuggestedDraft("Summarize", "Summarize", emptyList()))
+    }
+
     @Test
     fun suggestOnlyOnIdleEmptyInput() {
         assertTrue(canSuggest("", true, false, false, false))

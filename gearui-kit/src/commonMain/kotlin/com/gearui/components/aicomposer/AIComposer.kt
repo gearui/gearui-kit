@@ -2,6 +2,10 @@ package com.gearui.components.aicomposer
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import com.gearui.i18n.I18n
 import com.gearui.components.button.Button
 import com.gearui.components.button.ButtonShape
 import com.gearui.components.button.ButtonSize
@@ -50,6 +54,14 @@ fun AIComposer(
     suggestions: List<Suggestion> = emptyList(),
     leadingAction: (@Composable () -> Unit)? = null,
 ) {
+    val inputFocus = focusRequester ?: remember { FocusRequester() }
+    val selected = remember { mutableStateOf<String?>(null) }
+    val unchanged = isSuggestedDraft(value, selected.value, suggestions)
+    // Focus only after the host has accepted the draft and the field has recomposed.
+    LaunchedEffect(unchanged) {
+        if (unchanged && !sending && !stopping && !showStop && sendEnabled) inputFocus.requestFocus()
+        else selected.value = null
+    }
     val shape = RoundedCornerShape(20.dp)
     val colors = Theme.colors
     Row(modifier.fillMaxWidth().clip(shape).background(colors.surface)
@@ -60,14 +72,17 @@ fun AIComposer(
             if (suggestions.isNotEmpty() && canSuggest(value, sendEnabled, sending, stopping, showStop)) {
                 val available = composerSuggestions(suggestions, maxLength)
                 if (available.isNotEmpty()) {
-                    SuggestionChips(available, onSelect = { onValueChange(it.prompt) },
+                    SuggestionChips(available, onSelect = {
+                        selected.value = it.prompt
+                        onValueChange(it.prompt)
+                    },
                         modifier = Modifier.padding(bottom = Spacing.xs))
                 }
             }
             CompositionLocalProvider(LocalSurfaceShadowStyles provides surfaceShadowStyles().copy(field = emptyList())) {
                 AutoResizeTextarea(value = value, onValueChange = onValueChange, modifier = Modifier.fillMaxWidth(),
                     variant = FieldVariant.PRIMARY, outlined = false, maxLines = maxLines, enabled = !sending,
-                    placeholder = placeholder, maxLength = maxLength, focusRequester = focusRequester,
+                    placeholder = placeholder, maxLength = maxLength, focusRequester = inputFocus,
                     onFocusChanged = onFocusChanged, minHeight = 36.dp)
             }
             if (showLengthHint && maxLength != null && composerNearLimit(value.length, maxLength)) {
@@ -75,6 +90,11 @@ fun AIComposer(
                     style = Theme.typography.bodyExtraSmall, maxLines = 1,
                     color = if (value.length >= maxLength) colors.destructive else colors.mutedForeground)
             }
+        }
+        if (unchanged && !sending && !stopping && !showStop && sendEnabled) {
+            Button(icon = Icons.x, shape = ButtonShape.CIRCLE, size = ButtonSize.SMALL,
+                theme = ButtonTheme.DEFAULT, contentDescription = I18n.strings.field.clear,
+                onClick = { selected.value = null; onValueChange("") })
         }
         val enabled = composerActionEnabled(value, showStop, sending, stopping, sendEnabled, maxLength)
         if (showStop) {
@@ -106,3 +126,6 @@ internal fun composerSuggestions(items: List<Suggestion>, limit: Int?): List<Sug
         it.id.isNotBlank() && it.label.isNotBlank() && it.prompt.isNotBlank() &&
             (limit == null || it.prompt.length <= limit)
     }
+
+internal fun isSuggestedDraft(value: String, selected: String?, suggestions: List<Suggestion>): Boolean =
+    selected != null && selected == value && suggestions.any { it.prompt == selected }

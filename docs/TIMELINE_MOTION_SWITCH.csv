@@ -1,0 +1,6 @@
+page,mode,missingLogPositions,samples,transitions,finishPssKiB,finishGraphicsKiB,restPssKiB,restGraphicsKiB
+1,single,0,12,9,136072,60524,136064,60524
+2,static,1,12,0,194411,88860,168319,88860
+3,single,0,12,8,215144,95784,146292,61216
+4,static,1,12,0,196985,89820,168729,89820
+5,background,,,,,,88809,17676

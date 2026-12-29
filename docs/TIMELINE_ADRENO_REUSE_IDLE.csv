@@ -1,0 +1,7 @@
+trace,phase,swaps,incomplete,maxMs,p95Ms,blockedOver1ms,maxBlockedMs
+1,continuous,671,0,1.903700,0.834000,0,0.000000
+1,firstObserved,1,0,9.849000,9.849000,1,6.511400
+13,continuous,736,0,8.066300,5.027200,0,0.000000
+13,firstObserved,1,0,0.962600,0.962600,0,0.000000
+7,continuous,752,0,9.479800,5.151300,0,0.000000
+7,firstObserved,1,1,2.209400,2.209400,0,[NULL]

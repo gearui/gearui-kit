@@ -1,0 +1,3 @@
+mode,swaps,swapP95us,flushP95us,slowestOrdinal,worstNs,preQueueNs,coveredNs,runningNs,runnableNs,sleepNs,sleepInQueueNs,blockedNs,blockedBeforeQueueNs,frames,nonNone,probeEvents
+mediaOff,1698,7719.760000,782.170000,1695,11183750,10371614,11183750,2765000,910311,0,0,7508439,7508439,1697,28,0
+mediaOn,1649,7625.170000,736.740000,1644,10485885,9881614,10485885,2384785,1157764,0,0,6943336,6943336,1648,23,0

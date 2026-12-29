@@ -1,0 +1,3 @@
+run,distance,captures,window,frames,jank,pct,legacy,legacyPct,pssKiB,graphicsKiB
+mediaOff,111744,9,1,3410,11,0.323,550,16.129,222571,105048
+mediaOn,111744,9,1,3310,10,0.302,398,12.024,154834,79152

@@ -11,6 +11,7 @@ import com.gearui.components.textarea.AutoResizeTextarea
 import com.gearui.foundation.border.BorderWidth
 import com.gearui.foundation.field.FieldVariant
 import com.gearui.foundation.layout.Spacing
+import com.gearui.foundation.primitives.Text
 import com.gearui.foundation.material.LocalSurfaceShadowStyles
 import com.gearui.foundation.material.surfaceShadowStyles
 import com.gearui.theme.Theme
@@ -42,16 +43,28 @@ fun AIComposer(
     maxLength: Int? = null,
     maxLines: Int = 6,
     focusRequester: FocusRequester? = null,
+    onFocusChanged: ((Boolean) -> Unit)? = null,
+    showLengthHint: Boolean = false,
+    leadingAction: (@Composable () -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(20.dp)
     val colors = Theme.colors
     Row(modifier.fillMaxWidth().clip(shape).background(colors.surface)
         .border(BorderWidth.thin, colors.border, shape).padding(Spacing.xs),
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.Bottom) {
-        CompositionLocalProvider(LocalSurfaceShadowStyles provides surfaceShadowStyles().copy(field = emptyList())) {
-            AutoResizeTextarea(value = value, onValueChange = onValueChange, modifier = Modifier.weight(1f),
-                variant = FieldVariant.PRIMARY, outlined = false, maxLines = maxLines, enabled = !sending,
-                placeholder = placeholder, maxLength = maxLength, focusRequester = focusRequester, minHeight = 36.dp)
+        leadingAction?.invoke()
+        Column(Modifier.weight(1f)) {
+            CompositionLocalProvider(LocalSurfaceShadowStyles provides surfaceShadowStyles().copy(field = emptyList())) {
+                AutoResizeTextarea(value = value, onValueChange = onValueChange, modifier = Modifier.fillMaxWidth(),
+                    variant = FieldVariant.PRIMARY, outlined = false, maxLines = maxLines, enabled = !sending,
+                    placeholder = placeholder, maxLength = maxLength, focusRequester = focusRequester,
+                    onFocusChanged = onFocusChanged, minHeight = 36.dp)
+            }
+            if (showLengthHint && maxLength != null && composerNearLimit(value.length, maxLength)) {
+                Text("${value.length} / $maxLength", modifier = Modifier.align(Alignment.End),
+                    style = Theme.typography.bodyExtraSmall, maxLines = 1,
+                    color = if (value.length >= maxLength) colors.destructive else colors.mutedForeground)
+            }
         }
         val enabled = composerActionEnabled(value, showStop, sending, stopping, sendEnabled, maxLength)
         if (showStop) {
@@ -69,3 +82,7 @@ fun AIComposer(
 internal fun composerActionEnabled(value: String, stop: Boolean, sending: Boolean, stopping: Boolean,
     sendEnabled: Boolean, maxLength: Int?): Boolean =
     !sending && !stopping && (stop || (sendEnabled && value.isNotBlank() && (maxLength == null || value.length <= maxLength)))
+
+/** Show the final tenth, capped at 200 UTF-16 units to match the field limit. */
+internal fun composerNearLimit(length: Int, limit: Int): Boolean =
+    limit > 0 && length >= limit - minOf(200, limit / 10)

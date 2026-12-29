@@ -1,0 +1,5 @@
+run,pid,stores,writes,seed,extend,hit,different,bankhit,bankmiss,gpuhit,gpufill,staticUploads,gpufailed,startDifferentPixels,endDifferentPixels
+P3,5040,250,250,0,0,0,0,0,0,0,0,0,0,0,0
+P4,5142,248,248,0,0,0,0,0,0,0,0,0,0,0,0
+R3,4882,250,0,0,0,0,0,0,0,234,16,16,0,0,0
+R4,5244,243,0,0,0,0,0,0,0,227,16,16,0,0,0

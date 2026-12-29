@@ -1,6 +1,7 @@
 package com.gearui.components.aiblocks
 
 import com.gearui.components.aicomposer.composerActionEnabled
+import com.gearui.components.aicomposer.composerNearLimit
 import com.gearui.components.artifactpreview.artifactSummary
 import com.gearui.components.agenttrace.AgentStep
 import com.gearui.components.agenttrace.traceWindow
@@ -26,6 +27,16 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AiBlocksLogicTest {
+    @Test
+    fun lengthHintUsesTheFieldLimit() {
+        assertFalse(composerNearLimit(7799, 8000))
+        assertTrue(composerNearLimit(7800, 8000))
+        assertFalse(composerNearLimit(8, 10))
+        assertTrue(composerNearLimit(9, 10))
+        assertTrue(composerNearLimit(11, 10))
+        assertFalse(composerNearLimit(0, 0))
+    }
+
     @Test fun composerGuardsBothBusyStatesAndSendOnlyLimits() {
         fun send(text: String, sending: Boolean = false, stopping: Boolean = false, enabled: Boolean = true) =
             composerActionEnabled(text, false, sending, stopping, enabled, 3)

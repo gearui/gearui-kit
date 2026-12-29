@@ -47,10 +47,9 @@ fun LinearProgress(
 
     val normalizedProgress = progress.coerceIn(0f, 1f)
 
-    val animatedProgress by animateFloatAsState(
-        targetValue = if (animated) normalizedProgress else normalizedProgress,
-        animationSpec = tween(durationMillis = 300)
-    )
+    val animatedProgress = if (animated) {
+        animateFloatAsState(normalizedProgress, animationSpec = tween(durationMillis = 300)).value
+    } else normalizedProgress
 
     val progressColor = when (status) {
         ProgressStatus.PRIMARY -> colors.primary
@@ -142,16 +141,17 @@ fun CircularProgress(
     size: Dp = ControlGeometry.progressCircleSize,
     strokeWidth: Dp = ControlGeometry.progressCircleStroke,
     showLabel: Boolean = true,
-    animated: Boolean = true
+    animated: Boolean = true,
+    indicatorColor: Color? = null,
+    trackColor: Color? = null
 ) {
     val colors = Theme.colors
 
     val normalizedProgress = progress.coerceIn(0f, 1f)
 
-    val animatedProgress by animateFloatAsState(
-        targetValue = if (animated) normalizedProgress else normalizedProgress,
-        animationSpec = tween(durationMillis = 300)
-    )
+    val animatedProgress = if (animated) {
+        animateFloatAsState(normalizedProgress, animationSpec = tween(durationMillis = 300)).value
+    } else normalizedProgress
 
     val progressColor = when (status) {
         ProgressStatus.PRIMARY -> colors.primary
@@ -169,13 +169,13 @@ fun CircularProgress(
 
             // Background ring
             drawCircle(
-                color = colors.muted,
+                color = trackColor ?: colors.muted,
                 style = Stroke(width = strokeWidth.toPx())
             )
 
             // Progress ring
             drawArc(
-                color = progressColor,
+                color = indicatorColor ?: progressColor,
                 startAngle = -90f,
                 sweepAngle = sweepAngle,
                 useCenter = false,

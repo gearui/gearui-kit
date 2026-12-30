@@ -47,3 +47,9 @@ privchat-app 的 release-phase.sql 按 RenderThread、同一时段的嵌套关�
 120 Hz、两路负载，每轮 6 圈 111,744 px，进程、刷新率及 8 张截屏逐轮校验。动图、静图、静图、动图共 12,750 帧，旧口径分别 1.478%、0.124%、0.249%、0.747%。6,370 对嵌套提交的入口前 P95 为 57–59 µs，内层 P95 为 451–460 µs，无数据丢失。
 
 用 privchat-app 的 release-wake.sql 按目标 TID 和睡眠结束时间匹配 sched_waking。提交前共 31 次睡眠，最长 484 µs。30 次记录在 GrallocUploadTh 上下文，1 次在 privchat-image- 上下文。中断可能借用当前线程上下文。未复现超过 4 ms 的等待，无法外推至历史慢组，释放 fence 与显示唤醒归因继续保留。
+
+### 唤醒现场与硬件位图分配
+
+小米 13，120 Hz、两路负载，动图与静图交错。4 轮中首轮静图少一条位置日志，剔除。其余 3 轮各 111,744 px、8 张截屏，旧口径为 2.114%、0.125%、0.871%。4,764 对嵌套提交中未复现超过 4 ms 的提交前休眠，trace 未报告数据丢失。
+
+privchat-app 的 release-wake-context.sql 将 1 ms 以上的休眠匹配到原始 sched_waking 上下文和当时的切片。唯一一次 3.506 ms 等待对应应用 privchat-image- 线程的 ImageDecoder_nDecodeBitmap → Decoding 480x320 bitmap → allocateHardwareBitmap → allocateHelper，期间没有完整的 releaseBufferCallbackLocked，唤醒后约 43 µs 进入内层提交。该上下文可能被中断借用，不能据此归因。后续保持图像、刷新率和距离相同，比较硬件位图分配与复用，保留显示唤醒和释放 fence 长尾项。

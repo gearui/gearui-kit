@@ -68,6 +68,9 @@ fun AgentTrace(
     modifier: Modifier = Modifier,
     title: String? = null,
     previewCount: Int = 0,
+    /** A group symbol can distinguish the disclosure from the step status markers. */
+    headerIcon: (@Composable () -> Unit)? = null,
+    stepTitle: (@Composable (AgentStep) -> Unit)? = null,
 ) {
     val colors = Theme.colors
     val strings = I18n.activity
@@ -82,7 +85,7 @@ fun AgentTrace(
             padding = PaddingValues(vertical = Spacing.xs),
             gap = Spacing.sm,
         ) {
-            StatusGlyph(outcome)
+            if (headerIcon == null) StatusGlyph(outcome) else headerIcon()
             Text(summary, style = Theme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                 color = colors.foreground, modifier = Modifier.weight(1f))
         }
@@ -91,7 +94,7 @@ fun AgentTrace(
                 visible.forEachIndexed { index, step ->
                     key(step.id) {
                         RailRow(isLast = index == visible.lastIndex, marker = { StatusGlyph(step.status) }) {
-                            Text(step.title, style = Theme.typography.bodySmall,
+                            if (stepTitle != null) stepTitle(step) else Text(step.title, style = Theme.typography.bodySmall,
                                 color = if (step.status == ActivityStatus.Pending) colors.mutedForeground else colors.foreground)
                             step.description?.let {
                                 Text(it, style = Theme.typography.bodyExtraSmall, color = colors.mutedForeground)

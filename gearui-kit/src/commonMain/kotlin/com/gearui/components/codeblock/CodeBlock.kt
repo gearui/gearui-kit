@@ -79,7 +79,7 @@ fun CodeBlock(
     ) {
         if (language != null || onCopy != null) {
             Row(
-                Modifier.fillMaxWidth().padding(start = Spacing.md),
+                Modifier.fillMaxWidth().padding(start = Spacing.md, top = Spacing.xs, bottom = Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(language.orEmpty(), style = Theme.typography.bodyExtraSmall, color = colors.mutedForeground,
@@ -90,12 +90,12 @@ fun CodeBlock(
         }
         val body = remember(lines, shown) { lines.subList(0, shown) }
         val numbers = remember(body) { body.indices.joinToString("\n") { (it + 1).toString() } }
-        val added = colors.success
-        val removed = colors.destructive
+        val added = colors.successSoftForeground
+        val removed = colors.destructiveSoftForeground
         val addedFill = colors.successSoft
         val removedFill = colors.destructiveSoft
         val hunk = colors.mutedForeground
-        val text = remember(body, diff, added, removed) {
+        val text = remember(body, diff, added, removed, addedFill, removedFill, hunk) {
             buildAnnotatedString {
                 body.forEachIndexed { index, line ->
                     if (index > 0) append('\n')

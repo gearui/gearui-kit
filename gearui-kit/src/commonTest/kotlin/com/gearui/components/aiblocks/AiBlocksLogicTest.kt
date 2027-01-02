@@ -31,6 +31,13 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AiBlocksLogicTest {
+    @Test fun attachmentOnlySendStillRequiresPermissionAndIdleState() {
+        assertTrue(composerActionEnabled("", false, false, false, true, 3, hasAttachment = true))
+        assertFalse(composerActionEnabled("", false, true, false, true, 3, hasAttachment = true))
+        assertFalse(composerActionEnabled("", false, false, false, false, 3, hasAttachment = true))
+        assertFalse(composerActionEnabled("long", false, false, false, true, 3, hasAttachment = true))
+    }
+
     @Test
     fun onlyAnUneditedSelectedSuggestionOffersClear() {
         val items = listOf(Suggestion("a", "summary", prompt = "Summarize"))

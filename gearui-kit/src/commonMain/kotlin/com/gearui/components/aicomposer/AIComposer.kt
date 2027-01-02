@@ -55,6 +55,10 @@ fun AIComposer(
     suggestions: List<Suggestion> = emptyList(),
     /** Set only while resubmitting the same failed draft. The host owns idempotency. */
     retryLabel: String? = null,
+    /** Full-width context inside the field, e.g. selected files or suggested replies. */
+    contextContent: (@Composable () -> Unit)? = null,
+    stopIcon: IconSource = Icons.stop.filled,
+    hasAttachment: Boolean = false,
     leadingAction: (@Composable () -> Unit)? = null,
 ) {
     val inputFocus = focusRequester ?: remember { FocusRequester() }
@@ -75,50 +79,52 @@ fun AIComposer(
     }
     val shape = RoundedCornerShape(20.dp)
     val colors = Theme.colors
-    Row(modifier.fillMaxWidth().clip(shape).background(colors.surface)
-        .border(BorderWidth.thin, colors.border, shape).padding(Spacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.Bottom) {
-        leadingAction?.invoke()
-        Column(Modifier.weight(1f)) {
-            if (suggestions.isNotEmpty() && canSuggest(value, sendEnabled, sending, stopping, showStop)) {
-                if (available.isNotEmpty()) {
-                    SuggestionChips(available, onSelect = { select.value(it) },
-                        modifier = Modifier.padding(bottom = Spacing.xs))
+    Column(modifier.fillMaxWidth().clip(shape).background(colors.surface)
+        .border(BorderWidth.thin, colors.border, shape).padding(Spacing.xs)) {
+        contextContent?.invoke()
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.Bottom) {
+            leadingAction?.invoke()
+            Column(Modifier.weight(1f)) {
+                if (suggestions.isNotEmpty() && canSuggest(value, sendEnabled, sending, stopping, showStop)) {
+                    if (available.isNotEmpty()) {
+                        SuggestionChips(available, onSelect = { select.value(it) },
+                            modifier = Modifier.padding(bottom = Spacing.xs))
+                    }
+                }
+                CompositionLocalProvider(LocalSurfaceShadowStyles provides surfaceShadowStyles().copy(field = emptyList())) {
+                    AutoResizeTextarea(value = value, onValueChange = onValueChange, modifier = Modifier.fillMaxWidth(),
+                        variant = FieldVariant.PRIMARY, outlined = false, maxLines = maxLines, enabled = !sending,
+                        placeholder = placeholder, maxLength = maxLength, focusRequester = inputFocus,
+                        onFocusChanged = onFocusChanged, minHeight = 36.dp)
+                }
+                if (showLengthHint && maxLength != null && composerNearLimit(value.length, maxLength)) {
+                    Text("${value.length} / $maxLength", modifier = Modifier.align(Alignment.End),
+                        style = Theme.typography.bodyExtraSmall, maxLines = 1,
+                        color = if (value.length >= maxLength) colors.destructive else colors.mutedForeground)
                 }
             }
-            CompositionLocalProvider(LocalSurfaceShadowStyles provides surfaceShadowStyles().copy(field = emptyList())) {
-                AutoResizeTextarea(value = value, onValueChange = onValueChange, modifier = Modifier.fillMaxWidth(),
-                    variant = FieldVariant.PRIMARY, outlined = false, maxLines = maxLines, enabled = !sending,
-                    placeholder = placeholder, maxLength = maxLength, focusRequester = inputFocus,
-                    onFocusChanged = onFocusChanged, minHeight = 36.dp)
+            if (unchanged && !sending && !stopping && !showStop && sendEnabled) {
+                Button(icon = Icons.x, shape = ButtonShape.CIRCLE, size = ButtonSize.SMALL,
+                    theme = ButtonTheme.DEFAULT, contentDescription = I18n.strings.field.clear,
+                    onClick = { selected.value = null; onValueChange("") })
             }
-            if (showLengthHint && maxLength != null && composerNearLimit(value.length, maxLength)) {
-                Text("${value.length} / $maxLength", modifier = Modifier.align(Alignment.End),
-                    style = Theme.typography.bodyExtraSmall, maxLines = 1,
-                    color = if (value.length >= maxLength) colors.destructive else colors.mutedForeground)
+            val enabled = composerActionEnabled(value, showStop, sending, stopping, sendEnabled, maxLength, hasAttachment)
+            if (showStop) {
+                Button(icon = stopIcon, shape = ButtonShape.CIRCLE, size = ButtonSize.SMALL,
+                    theme = ButtonTheme.DEFAULT, contentDescription = stopLabel, disabled = !enabled,
+                    loading = stopping, onClick = { if (enabled) onStop() })
+            } else {
+                Button(icon = if (retryLabel == null) Icons.arrowUp else Icons.arrowClockwise, shape = ButtonShape.CIRCLE, size = ButtonSize.SMALL,
+                    contentDescription = retryLabel ?: sendLabel, disabled = !enabled, loading = sending,
+                    onClick = { if (enabled) onSend() })
             }
-        }
-        if (unchanged && !sending && !stopping && !showStop && sendEnabled) {
-            Button(icon = Icons.x, shape = ButtonShape.CIRCLE, size = ButtonSize.SMALL,
-                theme = ButtonTheme.DEFAULT, contentDescription = I18n.strings.field.clear,
-                onClick = { selected.value = null; onValueChange("") })
-        }
-        val enabled = composerActionEnabled(value, showStop, sending, stopping, sendEnabled, maxLength)
-        if (showStop) {
-            Button(icon = Icons.stop.filled, shape = ButtonShape.CIRCLE, size = ButtonSize.SMALL,
-                theme = ButtonTheme.DEFAULT, contentDescription = stopLabel, disabled = !enabled,
-                loading = stopping, onClick = { if (enabled) onStop() })
-        } else {
-            Button(icon = if (retryLabel == null) Icons.arrowUp else Icons.arrowClockwise, shape = ButtonShape.CIRCLE, size = ButtonSize.SMALL,
-                contentDescription = retryLabel ?: sendLabel, disabled = !enabled, loading = sending,
-                onClick = { if (enabled) onSend() })
         }
     }
 }
 
 internal fun composerActionEnabled(value: String, stop: Boolean, sending: Boolean, stopping: Boolean,
-    sendEnabled: Boolean, maxLength: Int?): Boolean =
-    !sending && !stopping && (stop || (sendEnabled && value.isNotBlank() && (maxLength == null || value.length <= maxLength)))
+    sendEnabled: Boolean, maxLength: Int?, hasAttachment: Boolean = false): Boolean =
+    !sending && !stopping && (stop || (sendEnabled && (value.isNotBlank() || hasAttachment) && (maxLength == null || value.length <= maxLength)))
 
 /** Show the final tenth, capped at 200 UTF-16 units to match the field limit. */
 internal fun composerNearLimit(length: Int, limit: Int): Boolean =
